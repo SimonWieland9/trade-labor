@@ -225,6 +225,7 @@ ul.tips li{margin:6px 0}
   <div class="box"><h3>Streaming</h3>
    <label for="pslots">Kaderplätze fürs Streaming</label><input type="number" id="pslots" min="0" max="4">
    <label for="padds">Adds pro Woche</label><input type="number" id="padds" min="0" max="7">
+   <label class="chk" style="margin-top:10px"><input type="checkbox" id="poppstream"> Gegner streamen auch (empfohlen, sonst bist du im Vorteil)</label>
    <p class="muted">Diese Spieler gibst du für Streaming-Plätze frei (zählen nicht mehr):</p><div id="drops"></div>
   </div>
   <div class="box"><h3>Gegner für die Bewertung</h3><p class="muted">Gegen diese Teams werden Trades bewertet.</p><div id="opps"></div></div>
@@ -245,7 +246,7 @@ ul.tips li{margin:6px 0}
   <li>z-Werte gegen die besten Spieler des Pools, FG% und FT% nach Wurfvolumen gewichtet.</li>
   <li>Jeder Playoff-Tag wird einzeln aufgestellt: die besten Spieler mit Spiel auf die 10 Positionsplätze (PG, SG, G, SF, PF, F, C, C, Util, Util).</li>
   <li>Siegchance pro Kategorie über eine Normalverteilung der Wochensummen. Matchup gewonnen ab 5 Kategorien, bei Gleichstand gewinnt der höhere Seed.</li>
-  <li>Gegner werden ohne Streaming gerechnet, du mit deinem Streaming-Plan. Stell den Plan deshalb eher vorsichtig ein.</li>
+  <li>Alle Teams werden gleich gerechnet: tägliche beste Aufstellung und Streaming mit denselben Plätzen und Adds. So ergänzen sich die Siegchancen von A gegen B und B gegen A zu 100 %.</li>
  </ul>
  <h3>Einstellungen sichern</h3>
  <p class="muted">Kopiere den Text, um Parameter und Notizen auf ein anderes Gerät zu bringen.</p>
@@ -331,15 +332,15 @@ function lineup(t,scn){
  return {W,days};
 }
 // streaming DP
-function streamPlan(L,scn){
+function streamPlan(L,scn,key='gB'){
  const ros=new Set(BASE.filter(p=>ownerOf(p,scn)>=0).map(p=>p.n));
- let cands=BASE.filter(p=>!ros.has(p.n)&&avail(p)>0).sort((a,b)=>V[b.n].gB-V[a.n].gB).slice(0,30);
+ let cands=BASE.filter(p=>!ros.has(p.n)&&avail(p)>0).sort((a,b)=>V[b.n][key]-V[a.n][key]).slice(0,30);
  const days=L.days.map(x=>({pl:x.pl.slice(),match:x.match.slice()}));
  const addsLeft=[S.adds,S.adds,S.adds],plans=[],W=[ZERO(),ZERO(),ZERO()];
  for(let sl=0;sl<S.slots;sl++){
   const C=cands.length,ND=DK.length,A=S.adds;
   if(!C)break;
-  const val=cands.map(p=>DK.map((d,di)=>{if(!V[p.n].days.includes(di))return 0;const pl=days[di].pl.concat([p]),m=days[di].match.slice();return tryP(pl,pl.length-1,m,{})?V[p.n].gB*avail(p):0}));
+  const val=cands.map(p=>DK.map((d,di)=>{if(!V[p.n].days.includes(di))return 0;const pl=days[di].pl.concat([p]),m=days[di].match.slice();return tryP(pl,pl.length-1,m,{})?V[p.n][key]*avail(p):0}));
   // dp[d][c][k]
   const NEG=-1e9,dp=[],bk=[];
   for(let d=0;d<ND;d++){dp.push(new Float64Array(C*(A+1)).fill(NEG));bk.push(new Int32Array(C*(A+1)).fill(-1))}
@@ -369,8 +370,10 @@ function probs(A,B){const p={};
 function pwin(p){let d=[1];for(const c of CATS){const n=new Array(d.length+1).fill(0);d.forEach((v,i)=>{n[i]+=v*(1-p[c]);n[i+1]+=v*p[c]});d=n}return d.slice(5).reduce((a,b)=>a+b,0)}
 const sumT=(a,b)=>{const r=ZERO();for(const k in r)r[k]=a[k]+b[k];return r};
 let BASEC=null;
+// Gegner bekommen dasselbe Streaming wie du (gleiche Plätze und Adds), sonst ist der Vergleich einseitig
+function oppLine(t,scn){const L=lineup(t,scn);if(t===ME||S.oppstream===false)return L;const sp=streamPlan(L,scn,'g9');return {...L,W:[0,1,2].map(w=>sumT(L.W[w],sp.W[w]))}}
 function compute(scn,fixedStream){
- const L={};for(let t=0;t<TEAMS.length;t++)L[t]=lineup(t,scn);
+ const L={};for(let t=0;t<TEAMS.length;t++)L[t]=oppLine(t,scn);
  const SP=fixedStream||streamPlan(L[ME],scn);
  const me=[0,1,2].map(w=>sumT(L[ME].W[w],SP.W[w]));
  return {L,SP,me};
@@ -475,7 +478,7 @@ function runFinder(){
  const base=oppAvg(BASEC),res=[];let i=0;const st=document.getElementById('fstatus');
  const step=()=>{if(id!==finderRun)return;const end=Math.min(i+40,filtered.length);
   for(;i<end;i++){const [t,g,r]=filtered[i],scn={};g.forEach(n=>scn[n]=t);r.forEach(n=>scn[n]=ME);
-   const L={...BASEC.L};L[ME]=lineup(ME,scn);if(S.opps.includes(t))L[t]=lineup(t,scn);
+   const L={...BASEC.L};L[ME]=lineup(ME,scn);if(S.opps.includes(t))L[t]=oppLine(t,scn);
    const me=[0,1,2].map(w=>sumT(L[ME].W[w],BASEC.SP.W[w]));const a=oppAvg({L,me});
    const dc={};CATS.forEach(c=>dc[c]=a.p[c]-base.p[c]);res.push({t,g,r,dE:a.E-base.E,dP:a.P-base.P,f:fairness(g,r),dc})}
   st.textContent=`${i} von ${filtered.length} Varianten geprüft`;
@@ -576,6 +579,7 @@ function renderInj(){
 function renderParams(){
  document.getElementById('wts').innerHTML=CATS.map(c=>`<label for="w-${c}">${CL[c]}</label><input type="number" step="0.1" id="w-${c}" data-w="${c}" value="${S.w[c]}">`).join('');
  document.getElementById('cvs').innerHTML=`<label for="sdfg">FG%</label><input type="number" step="0.005" id="sdfg" value="${S.sdfg}"><label for="sdft">FT%</label><input type="number" step="0.005" id="sdft" value="${S.sdft}">`+Object.keys(S.cv).map(c=>`<label for="cv-${c}">${CL[c]}</label><input type="number" step="0.01" id="cv-${c}" data-cv="${c}" value="${S.cv[c]}">`).join('');
+ document.getElementById('poppstream').checked=S.oppstream!==false;
  for(const [id,k] of [['ppool','pool'],['pavail','avail'],['ptrend','trend'],['pfair','fair'],['pslots','slots'],['padds','adds']])document.getElementById(id).value=S[k];
  document.getElementById('opps').innerHTML=TEAMS.map((n,i)=>i).filter(i=>i!==ME).map(i=>`<label class="chk"><input type="checkbox" data-opp="${i}"${S.opps.includes(i)?' checked':''}>${esc(TEAMS[i])}<small>${esc(window.STANDINGS[TEAMS[i]])}</small></label>`).join('');
  document.getElementById('drops').innerHTML=BASE.filter(p=>owner0(p)===ME).sort((a,b)=>V[b.n].vB-V[a.n].vB).map(p=>`<label class="chk"><input type="checkbox" data-drop="${esc(p.n)}"${S.drop[p.n]?' checked':''}>${esc(p.n)}<small>Build ${V[p.n].rkB}</small></label>`).join('');
@@ -636,6 +640,7 @@ function bind(){
   if(el.dataset.w)S.w[el.dataset.w]=+el.value||0;else if(el.dataset.cv)S.cv[el.dataset.cv]=+el.value||.1;
   else if(el.dataset.opp){const i=+el.dataset.opp;S.opps=el.checked?[...S.opps,i]:S.opps.filter(x=>x!==i)}
   else if(el.dataset.drop){if(el.checked)S.drop[el.dataset.drop]=1;else delete S.drop[el.dataset.drop]}
+  else if(el.id==='poppstream')S.oppstream=el.checked;
   else{const m={ppool:'pool',pavail:'avail',ptrend:'trend',pfair:'fair',pslots:'slots',padds:'adds',sdfg:'sdfg',sdft:'sdft'}[el.id];if(!m)return;S[m]=+el.value;if(m==='pool')S.pool=Math.max(50,Math.min(BASE.length,S.pool||156))}
   changed()});
  document.getElementById('preset').onclick=()=>{const ov=S.ov;S=clone(DEF);S.ov=ov;changed()};
