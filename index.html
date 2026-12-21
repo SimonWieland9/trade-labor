@@ -343,6 +343,26 @@ const stOf=p=>INJS[nk(p.n)]||p.s;
 function avDay(p,d){const a=ovA(p);if(a!==null)return a;const s0=stOf(p);if(s0==='OFS')return 0;const r=retOf(p);if(r&&d<r)return 0;const h=health(p);
  if(!r&&OUTS.includes(s0)){if(d<addD(TODAY,7))return 0;if(d<addD(TODAY,14))return .5*h;return h*(S.outpo??60)/100*endF(p,d)}
  if(DTD.includes(s0)&&d<addD(TODAY,3))return .6*h*b2bF(p,d)*endF(p,d);return h*b2bF(p,d)*endF(p,d)}
+// Mitspieler fehlen: Zuwachs pro Spiel aus den Spielen ohne ihn (Supabase injury_boost, zur Null gezogen mit 4 Spielen).
+// Pro Tag: (Fehl-Chance des gemeldet verletzten Mitspielers an diesem Tag - wie oft er bisher fehlte) x Zuwachs, höchstens +8 Minuten pro Spieler.
+// Backtest Vorsaison 21.12. (3517 Fälle, 14 Tage): mit bekanntem Ausfall Minutenfehler -6 %, Punkte -2 %.
+let IBM=null,XBY=null;const IB=()=>{if(!IBM){IBM={};for(const r of window.IBOOST_RAW||[])(IBM[nk(r.yname)]??=[]).push(r)}return IBM};
+const xP=n=>{if(!XBY){XBY={};for(const p of BASE)XBY[nk(p.n)]=p}return XBY[nk(n)]};
+const BKEY={fgm:'dfgm',fga:'dfga',ftm:'dftm',fta:'dfta',tpm:'dtpm',pts:'dpts',reb:'dreb',ast:'dast',stl:'dstl',blk:'dblk',to:'dtov'};
+function boostAt(p,d){if(S.ibst===0)return null;const L=IB()[nk(p.n)];if(!L||S.ov[p.n]?.f!=null&&S.ov[p.n]?.f!=='')return null;let o=null;
+ for(const r of L){const x=xP(r.xname);if(!x||team(x)!==team(p))continue;// Nur wenn der Mitspieler gemeldet fehlt (so im Backtest geprüft). Sonst steckt sein übliches Fehlen schon im Saisonschnitt.
+  const nowOut=OUTS.includes(stOf(x))||retOf(x)>TODAY;if(!nowOut)continue;
+  const past=r.n_out/(r.n_out+r.n_with);let e=(1-avDay(x,d))-past;if(e<.05)continue;
+  // Seine Ausfälle stecken schon in den Minuten der letzten 7 Tage: der Zuwachs zählt nur für den Saisonteil
+  e*=1-(S.mrec??.4);
+  o??={_min:0};o._min+=e*(r.dmin||0);for(const k in BKEY)o[k]=(o[k]||0)+e*(r[BKEY[k]]||0)}
+ // Mehrere Mitspieler fehlen gleichzeitig: Zuwachs nicht einfach addieren, höchstens 8 Minuten mehr
+ if(o&&o._min>8){const f=8/o._min;for(const k in BKEY)o[k]*=f}if(o)delete o._min;
+ return o}
+let STDC={};function stD(p,d){const key=p.n+'|'+d;if(key in STDC)return STDC[key];const v=V[p.n],b=boostAt(p,d);let r=v.st0||v.st;
+ if(b){r={...r};for(const k in b)r[k]=Math.max(0,r[k]+b[k])}return STDC[key]=r}
+// Projizierte Spiele übrig (diese Saison inkl. Playoffs), Summe der Tages-Verfügbarkeit
+function gamesLeft(p,to='2027-04-04'){const t=team(p),D={...(window.SEASON?.REGDAYS||{}),...(window.DAYS||{})};let s=0;for(const d in D)if(d>=TODAY&&d<=to&&D[d].includes(t))s+=avDay(p,d);return s}
 // Durchschnitt über die Playoff-Tage (für Ranglisten und Anzeige)
 let AVC={};const avail=p=>{if(p.n in AVC)return AVC[p.n];let s=0;for(const d of DK)s+=avDay(p,d);return AVC[p.n]=DK.length?s/DK.length:0};
 const availWhy=p=>{if(ovA(p)!==null)return 'eigene Eingabe';if(stOf(p)==='OFS')return 'Saison vorbei';const r=retOf(p);const h=Math.round(health(p)*100);
@@ -387,6 +407,8 @@ function calcValues(){LGR=null;
   const st={};for(const k in p.st)st[k]=src[k]*f*tr;
   V[p.n]={st,proj:!!pj};
  }
+ STDC={};for(const p of BASE){const v=V[p.n];v.st0=v.st;if(!IB()[nk(p.n)])continue;const acc={};let n=0;for(const d of DK){const b=boostAt(p,d);n++;if(b)for(const k in b)acc[k]=(acc[k]||0)+b[k]}
+  if(Object.keys(acc).length){v.st={...v.st0};for(const k in acc)v.st[k]=Math.max(0,v.st[k]+acc[k]/n);v.ib=acc.pts/n}}
  let pool=[...BASE].sort((a,b)=>V[b.n].st.pts-V[a.n].st.pts).slice(0,S.pool);
  let mu,sd,lgf,lgt;
  for(let it=0;it<3;it++){
@@ -428,7 +450,7 @@ function lineup(t,scn,X=PCTX){
   const pl=ros.filter(p=>X.plays(p,di)&&X.av(p,di)>0).sort((a,b)=>V[b.n][key]-V[a.n][key]);
   const match=SL.map(()=>-1),on=[];
   pl.forEach((p,i)=>{if(tryP(pl,i,match,{}))on.push(p)});
-  for(const p of on)addTo(W[X.wk(d)],V[p.n].st,X.av(p,di));
+  for(const p of on)addTo(W[X.wk(d)],stD(p,d),X.av(p,di));
   days.push({pl,match,on});
  });
  return {W,days};
@@ -462,7 +484,7 @@ function streamPlan(L,scn,key='gB',X=PCTX){
   if(bv<=0)break;
   const seq=[];let i=best;for(let d=ND-1;d>=0;d--){seq[d]=Math.floor(i/(A+1));i=bk[d][i]}
   const plan=seq.map((c,d)=>{const add=d===0?!X.free0:seq[d-1]!==c;return {p:cands[c],plays:val[c][d]>0&&!(add&&lag),add}});
-  plan.forEach((x,d)=>{if(x.add)addsLeft[X.wk(X.dk[d])]--;if(x.plays){addTo(W[X.wk(X.dk[d])],V[x.p.n].st,X.av(x.p,d));days[d].pl.push(x.p);tryP(days[d].pl,days[d].pl.length-1,days[d].match,{})}});
+  plan.forEach((x,d)=>{if(x.add)addsLeft[X.wk(X.dk[d])]--;if(x.plays){addTo(W[X.wk(X.dk[d])],stD(x.p,X.dk[d]),X.av(x.p,d));days[d].pl.push(x.p);tryP(days[d].pl,days[d].pl.length-1,days[d].match,{})}});
   plans.push(plan);
   const used=new Set(seq);cands=cands.filter((_,c)=>!used.has(c));
  }
@@ -834,7 +856,7 @@ function tips(){
 }
 
 // ---------- flow ----------
-function recalc(){AVC={};calcValues();BASEC=compute(null);SEAC=null;SIM=null;}
+function recalc(){AVC={};STDC={};calcValues();BASEC=compute(null);SEAC=null;SIM=null;}
 function renderAll(){renderKPIs();if(!document.getElementById('v-saison').hidden){renderSeason();renderSim()}renderOverview();renderTradeLists();renderTrade();renderStreaming();renderPlan();renderPlayers();renderInj();renderParams();tips();document.getElementById('exp').value=JSON.stringify(S);}
 function changed(){save();recalc();renderAll();snap()}
 function snap(){window.claude?.hot?.snapshot?.(()=>({UI}))}
@@ -891,7 +913,7 @@ function start(d){
  recalc();bind();renderAll();show();
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-window.TL_API={get V(){return V},BASE,BY,owner0,availWhy,avail,get ME(){return ME},TEAMS,esc,openEditor:typeof openEditor==='function'?openEditor:null};
+window.TL_API={get V(){return V},boostAt,gamesLeft,stD,get IBOOST(){return IB()},BASE,BY,owner0,availWhy,avail,get ME(){return ME},TEAMS,esc,openEditor:typeof openEditor==='function'?openEditor:null};
 }
 </script>
 <script>
@@ -900,7 +922,7 @@ const SB='https://halkucubhnaesmfhcmxv.supabase.co',PK='sb_publishable_grsPpMeqm
 const CK='trade-labor-live',TK='trade-labor-team';
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Verletzungen und Saison gelten auch, wenn das Yahoo-Modell noch fehlt
-const apply=d=>{if(!d)return;if(d.season)window.SEASON=d.season;if(d.rmin)window.RMIN_RAW=d.rmin;if(d.pform)window.PFORM_RAW=d.pform;if(d.twp)window.TEAMWP_RAW=d.twp;window.INJ=d.inj||[];if(!d.model)return;for(const k of ['ASOF','TEAMS','STANDINGS','GAMES','PLAYERS','POS','DAYS','COMP'])if(d.model[k])window[k]=d.model[k];window.LIVE_AT=d.at};
+const apply=d=>{if(!d)return;if(d.season)window.SEASON=d.season;if(d.rmin)window.RMIN_RAW=d.rmin;if(d.pform)window.PFORM_RAW=d.pform;if(d.twp)window.TEAMWP_RAW=d.twp;if(d.ib)window.IBOOST_RAW=d.ib;window.INJ=d.inj||[];if(!d.model)return;for(const k of ['ASOF','TEAMS','STANDINGS','GAMES','PLAYERS','POS','DAYS','COMP'])if(d.model[k])window[k]=d.model[k];window.LIVE_AT=d.at};
 async function rest(){
  // Höchstens 8 Sekunden warten, sonst gespeicherte Daten zeigen (Supabase kann kurz langsam sein)
  const h={apikey:PK,Authorization:'Bearer '+PK},ac=new AbortController(),tm=setTimeout(()=>ac.abort(),8000),fetch=(u,o)=>window.fetch(u,{...o,signal:ac.signal});
@@ -908,9 +930,9 @@ async function rest(){
 }
 async function rest0(h,fetch){
  const [m,i]=await Promise.all([fetch(SB+'/rest/v1/snapshots?kind=in.(model,season)&select=kind,data,fetched_at',{headers:h}),fetch(SB+'/rest/v1/injuries?select=name,nba_team,status,detail,return_date,source,first_seen,last_changed&order=last_changed.desc',{headers:h})]);
- let rmin=null,pform=null,twp=null;try{const [r,f,tw]=await Promise.all([fetch(SB+'/rest/v1/recent_min?select=name,gp,min',{headers:h}),fetch(SB+'/rest/v1/player_form?select=*',{headers:h}),fetch(SB+'/rest/v1/team_wp?select=*',{headers:h})]);if(r.ok)rmin=await r.json();if(f.ok)pform=await f.json();if(tw.ok)twp=await tw.json()}catch(e){}
+ let rmin=null,pform=null,twp=null,ib=null;try{const [r,f,tw,bo]=await Promise.all([fetch(SB+'/rest/v1/recent_min?select=name,gp,min',{headers:h}),fetch(SB+'/rest/v1/player_form?select=*',{headers:h}),fetch(SB+'/rest/v1/team_wp?select=*',{headers:h}),fetch(SB+'/rest/v1/injury_boost?select=*',{headers:h})]);if(r.ok)rmin=await r.json();if(f.ok)pform=await f.json();if(tw.ok)twp=await tw.json();if(bo.ok)ib=await bo.json()}catch(e){}
  if(!m.ok||!i.ok)throw new Error('rest');const mj=await m.json(),ij=await i.json(),mo=mj.find(r=>r.kind==='model'),se=mj.find(r=>r.kind==='season');if(!mo&&!ij.length)throw new Error('leer');
- return {model:mo?.data||null,at:mo?.fetched_at||null,inj:ij,season:se?.data||null,rmin,pform,twp};
+ return {model:mo?.data||null,at:mo?.fetched_at||null,inj:ij,season:se?.data||null,rmin,pform,twp,ib};
 }
 function rows(payload){let t=typeof payload==='string'?payload:(payload?.result??JSON.stringify(payload));
  if(typeof t==='string'&&t.trim().startsWith('{')){try{t=JSON.parse(t).result??t}catch(e){}}
@@ -922,7 +944,8 @@ async function viaMcp(){
  const se=await q("select data from snapshots where kind='season'");
  const inj=await q("select name,nba_team,status,detail,return_date,source,first_seen,last_changed from injuries order by last_changed desc");
  let rmin=null,pform=null,twp=null;try{rmin=await q("select name,gp,min from recent_min");pform=await q("select * from player_form");twp=await q("select * from team_wp")}catch(e){}
- return {model:m[0].data,at:m[0].fetched_at,inj,season:se[0]?.data||null,rmin,pform,twp};
+ let ib=null;try{ib=await q("select * from injury_boost")}catch(e){}
+ return {model:m[0].data,at:m[0].fetched_at,inj,season:se[0]?.data||null,rmin,pform,twp,ib};
 }
 const st=t=>{const e=document.getElementById('livestate');if(e)e.textContent=t};
 function chooseTeam(){
