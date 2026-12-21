@@ -136,6 +136,8 @@ async function fetchYahoo() {
       } catch (e) { await log("yahoo-stats", false, `${tag} ${i}: ${e}`); }
     }
   }
+  // Liga-Spielplan (wer gegen wen) und laufende Woche
+  try { await fetchLeagueWeeks(token, lk); } catch (e) { await log("yahoo-wochen", false, String(e)); }
   const plist = Object.values(players).map((p: any) => ({ ...p, owner: owner[p.key] ?? null }));
   await saveSnap("yahoo", { league_key: lk, season: game.season, my_team_id: MY_TEAM_ID, teams, players: plist });
   // Yahoo-Status in Verletzungsliste
@@ -143,6 +145,31 @@ async function fetchYahoo() {
     player_key: "y:" + p.name, name: p.name, nba_team: p.team, status: p.status, detail: p.injury || p.status_full, return_date: null, source: "Yahoo",
   })), "Yahoo");
   return `${plist.length} Spieler, ${teams.length} Teams`;
+}
+
+async function fetchLeagueWeeks(token: string, lk: string) {
+  const meta = merge((await yget(token, `league/${lk}`)).league);
+  const cur = Number(meta.current_week), last = Math.min(Number(meta.end_week) || 22, 19);
+  const weeks: any[] = [];
+  for (let w = cur; w <= last; w++) {
+    const fc = (await yget(token, `league/${lk}/scoreboard;week=${w}`)).league;
+    const sb = fc[1]?.scoreboard ?? {};
+    const ms = list(sb["0"]?.matchups ?? sb.matchups, "matchup");
+    const pairs: string[][] = [], live: Record<string, Record<string, string>> = {};
+    let start = "", end = "";
+    for (const m of ms) {
+      start = m.week_start ?? start; end = m.week_end ?? end;
+      const tms = list(m["0"]?.teams ?? m.teams, "team");
+      const names: string[] = [];
+      for (const t of tms) {
+        const info = merge(t[0]); names.push(info.name);
+        if (w === cur) { const st: Record<string, string> = {}; for (const x of t[1]?.team_stats?.stats ?? []) st[x.stat.stat_id] = x.stat.value; live[info.name] = st; }
+      }
+      if (names.length === 2) pairs.push(names);
+    }
+    weeks.push({ week: w, start, end, pairs, live: w === cur ? live : null });
+  }
+  await saveSnap("yahoo_weeks", { current: cur, weeks });
 }
 
 // ---------- injuries (change tracking) ----------
@@ -246,6 +273,41 @@ async function buildModel() {
   return `${PLAYERS.length} Spieler im Modell`;
 }
 
+// ---------- season snapshot: Spieltage + Fantasy-Wochen bis zu den Playoffs ----------
+const ymd = (d: Date) => d.toISOString().slice(0, 10);
+const addDays = (s: string, n: number) => { const d = new Date(s + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return ymd(d); };
+async function buildSeason() {
+  const { data: rows } = await db.from("snapshots").select("kind,data").in("kind", ["schedule", "yahoo_weeks"]);
+  const SC: any = rows?.find((r: any) => r.kind === "schedule")?.data;
+  const YW: any = rows?.find((r: any) => r.kind === "yahoo_weeks")?.data;
+  if (!SC) throw new Error("Spielplan fehlt");
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Zurich" });
+  const REGDAYS: Record<string, string[]> = {};
+  for (const d of Object.keys(SC.all).sort()) if (d >= addDays(today, -7) && d < PO_START) REGDAYS[d] = SC.all[d];
+  let WEEKS: any[] = [];
+  let source = "heuristik";
+  if (YW?.weeks?.length && YW.weeks.every((w: any) => w.start && w.end)) {
+    source = "yahoo";
+    WEEKS = YW.weeks.filter((w: any) => w.end >= today).map((w: any) => ({ week: w.week, start: w.start, end: w.end, pairs: w.pairs, live: w.live }));
+  } else {
+    // Wochen Mo–So rückwärts ab Playoff-Start (Woche 20); die All-Star-Pause wird mit der Folgewoche zusammengelegt
+    const mondays: string[] = [];
+    for (let m = addDays(PO_START, -7); m >= addDays(today, -6); m = addDays(m, -7)) mondays.unshift(m);
+    let gapStart = "", gap = 0, run = 0, runStart = "";
+    for (let d = mondays[0]; d < PO_START; d = addDays(d, 1)) {
+      if (!SC.all[d]) { if (!run) runStart = d; run++; if (run > gap) { gap = run; gapStart = runStart; } } else run = 0;
+    }
+    let blocks: string[][] = mondays.map((m) => [m, addDays(m, 6)]);
+    if (gap >= 3) {
+      const i = blocks.findIndex((b) => gapStart >= b[0] && gapStart <= b[1]);
+      if (i >= 0 && i + 1 < blocks.length) blocks = [...blocks.slice(0, i), [blocks[i][0], blocks[i + 1][1]], ...blocks.slice(i + 2)];
+    }
+    WEEKS = blocks.map((b, i) => ({ week: 20 - blocks.length + i, start: b[0], end: b[1], pairs: null, live: null }));
+  }
+  await saveSnap("season", { REGDAYS, WEEKS, source, today });
+  return `${WEEKS.length} Wochen (${source})`;
+}
+
 // ---------- main ----------
 Deno.serve(async (req) => {
   const key = req.headers.get("x-cron-key") ?? new URL(req.url).searchParams.get("k");
@@ -255,6 +317,7 @@ Deno.serve(async (req) => {
   if (part === "all" || part === "public") jobs.push(["Spielplan", fetchSchedule]);
   if (part === "all" || part === "yahoo") jobs.push(["Yahoo", fetchYahoo]);
   if (part !== "public") jobs.push(["Modell", buildModel]);
+  jobs.push(["Saison", buildSeason]);
   const res: Record<string, string> = {};
   for (const [n, f] of jobs) {
     try { res[n] = await f(); await log(n, true, res[n]); }
