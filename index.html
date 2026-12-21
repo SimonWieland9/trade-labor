@@ -242,6 +242,7 @@ ul.tips li{margin:6px 0}
   <div class="box"><h3>Modell</h3>
    <label for="paddlag">Neu geholte Spieler spielen</label><select id="paddlag"><option value="1">erst am nächsten Tag (Yahoo „Daily – Tomorrow“, so in dieser Liga)</option><option value="0">am selben Tag („Daily – Today“)</option></select>
    <label for="pb2b">Rest-Pausen am 2. Abend eines Back-to-backs</label><select id="pb2b"><option value="1">pro Spieler aus den NBA-Boxscores (Backtest 21.12.)</option><option value="0">nicht berücksichtigen</option></select>
+   <label for="pend">Schonung am Saisonende (ab 15. März)</label><select id="pend"><option value="1">nach Tabellenlage des NBA-Teams (Vorsaison gemessen)</option><option value="0">nicht berücksichtigen</option></select>
    <label for="poutpo">Verletzte ohne Rückkehrdatum: Chance in den Playoffs, %</label><input type="number" id="poutpo" min="0" max="100">
    <label for="ppool">Spielerpool für z-Werte (12 Teams × 13)</label><input type="number" id="ppool">
    <label for="pavail">Standard-Verfügbarkeit, falls keine Spielzahlen bekannt, %</label><input type="number" id="pavail">
@@ -331,16 +332,22 @@ let PFM=null;const PF=p=>{if(!PFM){PFM={};for(const x of window.PFORM_RAW||[])PF
 const QLG=.12,playsOn=(t,d)=>((window.DAYS||{})[d]||(window.SEASON?.REGDAYS||{})[d]||[]).includes(t);
 function b2bF(p,d){if(S.b2b===0)return 1;const f=PF(p);if(!f||!f.b2b_n)return 1;if(!playsOn(team(p),addD(d,-1)))return 1;
  const q=(f.b2b_m+8*QLG)/(f.b2b_n+8);return Math.max(0,Math.min(1.05,(1-q)/(1-QLG)))}
+// Saisonende: Vorsaison 15.3.-12.4. fehlten Stammspieler von Teams unter 35 % Siegen in 62 % der Spiele (vorher 22 %),
+// Mitte 29 % (vorher 18 %), Top-Teams 19 % (vorher 14 %). Faktor auf die Verfügbarkeit, Siegquote mit 10 Spielen zu 50 % gezogen.
+let TWP=null;const teamWp=t=>{if(!TWP){TWP={};for(const x of window.TEAMWP_RAW||[])TWP[x.team]=(x.w+5)/(x.gp+10)}return TWP[t]};
+const lerp=(x,x0,x1,y0,y1)=>y0+(y1-y0)*Math.max(0,Math.min(1,(x-x0)/(x1-x0)));
+function endF(p,d){if(S.endr===0||d<'2027-03-15')return 1;const w=teamWp(team(p));if(w===undefined)return 1;return w<.45?lerp(w,.25,.45,.49,.88):lerp(w,.45,.7,.88,.95)}
 // Verfügbarkeit an einem Tag (0..1)
 // Status: CBS (aktueller) vor Yahoo
 const stOf=p=>INJS[nk(p.n)]||p.s;
 function avDay(p,d){const a=ovA(p);if(a!==null)return a;const s0=stOf(p);if(s0==='OFS')return 0;const r=retOf(p);if(r&&d<r)return 0;const h=health(p);
- if(!r&&OUTS.includes(s0)){if(d<addD(TODAY,7))return 0;if(d<addD(TODAY,14))return .5*h;return h*(S.outpo??60)/100}
- if(DTD.includes(s0)&&d<addD(TODAY,3))return .6*h*b2bF(p,d);return h*b2bF(p,d)}
+ if(!r&&OUTS.includes(s0)){if(d<addD(TODAY,7))return 0;if(d<addD(TODAY,14))return .5*h;return h*(S.outpo??60)/100*endF(p,d)}
+ if(DTD.includes(s0)&&d<addD(TODAY,3))return .6*h*b2bF(p,d)*endF(p,d);return h*b2bF(p,d)*endF(p,d)}
 // Durchschnitt über die Playoff-Tage (für Ranglisten und Anzeige)
 let AVC={};const avail=p=>{if(p.n in AVC)return AVC[p.n];let s=0;for(const d of DK)s+=avDay(p,d);return AVC[p.n]=DK.length?s/DK.length:0};
 const availWhy=p=>{if(ovA(p)!==null)return 'eigene Eingabe';if(stOf(p)==='OFS')return 'Saison vorbei';const r=retOf(p);const h=Math.round(health(p)*100);
- if(r)return `fehlt mindestens bis ${dd(r)}${S.ov[p.n]?.ret?' (eigene Eingabe)':' (CBS)'}, danach ${h} %`;if(OUTS.includes(stOf(p)))return `out ohne Datum: ${S.outpo??60} % von ${h} %`;return `spielt ${h} % der Spiele`+restNote(p)};
+ if(r)return `fehlt mindestens bis ${dd(r)}${S.ov[p.n]?.ret?' (eigene Eingabe)':' (CBS)'}, danach ${h} %`;if(OUTS.includes(stOf(p)))return `out ohne Datum: ${S.outpo??60} % von ${h} %`;return `spielt ${h} % der Spiele`+restNote(p)+endNote(p)};
+const endNote=p=>{if(S.endr===0)return '';const w=teamWp(team(p));if(w===undefined)return '';const f=endF(p,'2027-03-20');return f<.9?`, ab 15. März nur ${Math.round(f*100)} % davon (Team ${Math.round(w*100)} % Siege, Schonung am Saisonende)`:''};
 const restNote=p=>{if(S.b2b===0)return '';const f=PF(p);if(!f||!f.b2b_n)return '';const q=(f.b2b_m+8*QLG)/(f.b2b_n+8);return q>=.2?`, am 2. Abend eines Back-to-backs nur ${Math.round(100*(1-q))} % (fehlte ${f.b2b_m} von ${f.b2b_n})`:''};
 const owner0=p=>{const o=S.ov[p.n]?.o;return o===undefined||o===null||o===''?p.o:+o};
 // ---------- Projektion ----------
@@ -787,7 +794,7 @@ function renderParams(){
  document.getElementById('wts').innerHTML=CATS.map(c=>{const v=+S.w[c],o=[[1,'zählt voll'],[.5,'zählt halb'],[0,'Punt']];if(!o.some(x=>x[0]===v))o.push([v,'eigener Wert '+v]);return `<label for="w-${c}">${CL[c]}</label><select id="w-${c}" data-w="${c}">${o.map(([x,l])=>`<option value="${x}"${x===v?' selected':''}>${l}</option>`).join('')}</select>`}).join('');
  document.getElementById('cvs').innerHTML=`<label for="sdfg">FG%</label><input type="number" step="0.005" id="sdfg" value="${S.sdfg}"><label for="sdft">FT%</label><input type="number" step="0.005" id="sdft" value="${S.sdft}">`+Object.keys(S.cv).map(c=>`<label for="cv-${c}">${CL[c]}</label><input type="number" step="0.01" id="cv-${c}" data-cv="${c}" value="${S.cv[c]}">`).join('');
  document.getElementById('poppstream').checked=S.oppstream!==false;
- document.getElementById('poutpo').value=S.outpo??60;document.getElementById('pb2b').value=String(S.b2b===0?0:1);
+ document.getElementById('poutpo').value=S.outpo??60;document.getElementById('pb2b').value=String(S.b2b===0?0:1);document.getElementById('pend').value=String(S.endr===0?0:1);
  const pw=S.pw||DEF.pw,setS=(id,v,t)=>{document.getElementById(id).value=v;document.getElementById('o-'+id).textContent=t};
  setS('pwc',pw.cur,pw.cur.toFixed(1));setS('pwl',pw.l30,pw.l30.toFixed(2));setS('pwp',pw.prev,pw.prev.toFixed(1));setS('pmrec',S.mrec,Math.round(S.mrec*100)+' %');setS('pregk',S.regf??1,Math.round((S.regf??1)*100)+' %');
  document.getElementById('projinfo').textContent=COMP?'Aktiv mit Live-Daten aus Yahoo. Werte pro Minute werden gewichtet und mit den erwarteten Minuten multipliziert. Standardwerte = Sieger im Backtest mit allen NBA-Spielen dieser Saison (Stand 21.12.).':'Noch ohne Wirkung: die gespeicherten Daten vom 20.12. enthalten nur fertige Mittelwerte. Sobald Yahoo freigeschaltet ist, rechnet die Seite mit diesen Reglern.';document.getElementById('paddlag').value=String(S.addlag===0?0:1);
@@ -857,7 +864,7 @@ function bind(){
   else if(el.id==='poppstream')S.oppstream=el.checked;
   else if(['pwc','pwl','pwp'].includes(el.id)){S.pw={...(S.pw||DEF.pw),[{pwc:'cur',pwl:'l30',pwp:'prev'}[el.id]]:+el.value}}
   else if(el.id==='pmrec')S.mrec=+el.value;else if(el.id==='pregk')S.regf=+el.value;
-  else{const m={pb2b:'b2b',poutpo:'outpo',paddlag:'addlag',proster:'roster',ppool:'pool',pavail:'avail',ptrend:'trend',pfair:'fair',pslots:'slots',padds:'adds',sdfg:'sdfg',sdft:'sdft'}[el.id];if(!m)return;S[m]=+el.value;if(m==='pool')S.pool=Math.max(50,Math.min(BASE.length,S.pool||156))}
+  else{const m={pend:'endr',pb2b:'b2b',poutpo:'outpo',paddlag:'addlag',proster:'roster',ppool:'pool',pavail:'avail',ptrend:'trend',pfair:'fair',pslots:'slots',padds:'adds',sdfg:'sdfg',sdft:'sdft'}[el.id];if(!m)return;S[m]=+el.value;if(m==='pool')S.pool=Math.max(50,Math.min(BASE.length,S.pool||156))}
   changed()});
  document.getElementById('v-parameter').addEventListener('input',e=>{const o=document.getElementById('o-'+e.target.id);if(!o)return;const v=+e.target.value;o.textContent=e.target.id==='pmrec'||e.target.id==='pregk'?Math.round(v*100)+' %':v.toFixed(e.target.id==='pwl'?2:1)});
  document.getElementById('preset').onclick=()=>{const ov=S.ov;S=clone(DEF);S.ov=ov;changed()};
@@ -873,7 +880,7 @@ function start(d){
  recalc();bind();renderAll();show();
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-window.TL_API={get V(){return V},BASE,BY,owner0,get ME(){return ME},TEAMS,esc,openEditor:typeof openEditor==='function'?openEditor:null};
+window.TL_API={get V(){return V},BASE,BY,owner0,availWhy,avail,get ME(){return ME},TEAMS,esc,openEditor:typeof openEditor==='function'?openEditor:null};
 }
 </script>
 <script>
@@ -882,7 +889,7 @@ const SB='https://halkucubhnaesmfhcmxv.supabase.co',PK='sb_publishable_grsPpMeqm
 const CK='trade-labor-live',TK='trade-labor-team';
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Verletzungen und Saison gelten auch, wenn das Yahoo-Modell noch fehlt
-const apply=d=>{if(!d)return;if(d.season)window.SEASON=d.season;if(d.rmin)window.RMIN_RAW=d.rmin;if(d.pform)window.PFORM_RAW=d.pform;window.INJ=d.inj||[];if(!d.model)return;for(const k of ['ASOF','TEAMS','STANDINGS','GAMES','PLAYERS','POS','DAYS','COMP'])if(d.model[k])window[k]=d.model[k];window.LIVE_AT=d.at};
+const apply=d=>{if(!d)return;if(d.season)window.SEASON=d.season;if(d.rmin)window.RMIN_RAW=d.rmin;if(d.pform)window.PFORM_RAW=d.pform;if(d.twp)window.TEAMWP_RAW=d.twp;window.INJ=d.inj||[];if(!d.model)return;for(const k of ['ASOF','TEAMS','STANDINGS','GAMES','PLAYERS','POS','DAYS','COMP'])if(d.model[k])window[k]=d.model[k];window.LIVE_AT=d.at};
 async function rest(){
  // Höchstens 8 Sekunden warten, sonst gespeicherte Daten zeigen (Supabase kann kurz langsam sein)
  const h={apikey:PK,Authorization:'Bearer '+PK},ac=new AbortController(),tm=setTimeout(()=>ac.abort(),8000),fetch=(u,o)=>window.fetch(u,{...o,signal:ac.signal});
@@ -890,9 +897,9 @@ async function rest(){
 }
 async function rest0(h,fetch){
  const [m,i]=await Promise.all([fetch(SB+'/rest/v1/snapshots?kind=in.(model,season)&select=kind,data,fetched_at',{headers:h}),fetch(SB+'/rest/v1/injuries?select=name,nba_team,status,detail,return_date,source,first_seen,last_changed&order=last_changed.desc',{headers:h})]);
- let rmin=null,pform=null;try{const [r,f]=await Promise.all([fetch(SB+'/rest/v1/recent_min?select=name,gp,min',{headers:h}),fetch(SB+'/rest/v1/player_form?select=*',{headers:h})]);if(r.ok)rmin=await r.json();if(f.ok)pform=await f.json()}catch(e){}
+ let rmin=null,pform=null,twp=null;try{const [r,f,tw]=await Promise.all([fetch(SB+'/rest/v1/recent_min?select=name,gp,min',{headers:h}),fetch(SB+'/rest/v1/player_form?select=*',{headers:h}),fetch(SB+'/rest/v1/team_wp?select=*',{headers:h})]);if(r.ok)rmin=await r.json();if(f.ok)pform=await f.json();if(tw.ok)twp=await tw.json()}catch(e){}
  if(!m.ok||!i.ok)throw new Error('rest');const mj=await m.json(),ij=await i.json(),mo=mj.find(r=>r.kind==='model'),se=mj.find(r=>r.kind==='season');if(!mo&&!ij.length)throw new Error('leer');
- return {model:mo?.data||null,at:mo?.fetched_at||null,inj:ij,season:se?.data||null,rmin,pform};
+ return {model:mo?.data||null,at:mo?.fetched_at||null,inj:ij,season:se?.data||null,rmin,pform,twp};
 }
 function rows(payload){let t=typeof payload==='string'?payload:(payload?.result??JSON.stringify(payload));
  if(typeof t==='string'&&t.trim().startsWith('{')){try{t=JSON.parse(t).result??t}catch(e){}}
@@ -903,8 +910,8 @@ async function viaMcp(){
  const m=await q("select data, fetched_at from snapshots where kind='model'");if(!m[0])return null;
  const se=await q("select data from snapshots where kind='season'");
  const inj=await q("select name,nba_team,status,detail,return_date,source,first_seen,last_changed from injuries order by last_changed desc");
- let rmin=null,pform=null;try{rmin=await q("select name,gp,min from recent_min");pform=await q("select * from player_form")}catch(e){}
- return {model:m[0].data,at:m[0].fetched_at,inj,season:se[0]?.data||null,rmin,pform};
+ let rmin=null,pform=null,twp=null;try{rmin=await q("select name,gp,min from recent_min");pform=await q("select * from player_form");twp=await q("select * from team_wp")}catch(e){}
+ return {model:m[0].data,at:m[0].fetched_at,inj,season:se[0]?.data||null,rmin,pform,twp};
 }
 const st=t=>{const e=document.getElementById('livestate');if(e)e.textContent=t};
 function chooseTeam(){
