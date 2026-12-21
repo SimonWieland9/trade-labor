@@ -404,7 +404,7 @@ function streamPlan(L,scn,key='gB',X=PCTX){
   for(let d=1;d<ND;d++){const nw=X.wk(X.dk[d])!==X.wk(X.dk[d-1]),lim=Math.min(A,addsLeft[X.wk(X.dk[d])]);
    for(let c=0;c<C;c++)for(let k=0;k<=A;k++){const cur=dp[d-1][c*(A+1)+k];if(cur<=NEG/2)continue;const k0=nw?0:k;
     const i=c*(A+1)+k0;if(cur+val[c][d]>dp[d][i]){dp[d][i]=cur+val[c][d];bk[d][i]=c*(A+1)+k}
-    if(k0+1<=lim)for(let c2=0;c2<C;c2++){if(c2===c)continue;const j=c2*(A+1)+k0+1,v=cur+(lag?0:val[c2][d]);if(v>dp[d][j]){dp[d][j]=v;bk[d][j]=c*(A+1)+k}}}}
+    if(k0+1<=lim)for(let c2=0;c2<C;c2++){if(c2===c)continue;const j=c2*(A+1)+k0+1,v=cur+(lag?0:val[c2][d])-1e-3;if(v>dp[d][j]){dp[d][j]=v;bk[d][j]=c*(A+1)+k}}}}
   let best=-1,bv=NEG;dp[ND-1].forEach((v,i)=>{if(v>bv){bv=v;best=i}});
   if(bv<=0)break;
   const seq=[];let i=best;for(let d=ND-1;d>=0;d--){seq[d]=Math.floor(i/(A+1));i=bk[d][i]}
