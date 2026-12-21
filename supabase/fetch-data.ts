@@ -246,6 +246,9 @@ async function buildModel() {
   const STANDINGS: Record<string, string> = {};
   for (const t of [...Y.teams].sort((a: any, b: any) => a.rank - b.rank)) STANDINGS[TEAMS[idx[t.id]]] = `${t.w}-${t.l}${t.t ? "-" + t.t : ""}`;
   const PLAYERS: any[] = [], POS: Record<string, string> = {};
+  // Einzelteile für die Projektion auf der Seite: [Spiele, Minuten/Spiel, 11 Werte pro Spiel] für Saison, Vorsaison, 30 Tage
+  const COMP: Record<string, any> = {};
+  const cp = (x: any) => x ? [x.gp, r2(x.min), ...x.v.map(r2)] : null;
   // Teamspiele bisher (für Ausfallquote / Load Management)
   const todayET = new Date(Date.now() - 2 * 3600e3).toLocaleDateString("sv-SE", { timeZone: "America/New_York" });
   const TGP: Record<string, number> = {};
@@ -264,6 +267,7 @@ async function buildModel() {
     const own = p.owner != null && idx[p.owner] !== undefined ? idx[p.owner] : -1;
     PLAYERS.push([p.name, p.team, own, p.status || "", ...v.map(r2), Math.round(c?.min ?? pv?.min ?? 0), Math.round(l?.min ?? c?.min ?? 0), c?.gp ?? 0, pv?.gp ?? 0, TGP[p.team] ?? 0]);
     if (p.pos?.length) POS[p.name] = p.pos.join(",");
+    COMP[p.name] = [cp(c), cp(pv), cp(l)];
   }
   const DAYS = SC.playoff_days;
   const GAMES: Record<string, number[]> = {};
@@ -273,7 +277,7 @@ async function buildModel() {
   }
   const now = new Date();
   const ASOF = now.toLocaleString("de-CH", { timeZone: "Europe/Zurich", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
-  await saveSnap("model", { ASOF, TEAMS, STANDINGS, GAMES, PLAYERS, POS, DAYS, ME: ME_IDX });
+  await saveSnap("model", { ASOF, TEAMS, STANDINGS, GAMES, PLAYERS, POS, DAYS, COMP, ME: ME_IDX });
   return `${PLAYERS.length} Spieler im Modell`;
 }
 

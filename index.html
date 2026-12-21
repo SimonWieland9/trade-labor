@@ -62,6 +62,7 @@ tr.me td{background:var(--mist);font-weight:600}
 .pill.good{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
 .heat{display:block;padding:6px 8px;border-radius:6px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.sl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;margin:8px 0}.sl label{grid-column:1/-1;margin:0}.sl input{width:100%;min-height:32px}.sl output{font-weight:600;min-width:3.5em;text-align:right}
 .stratbox{background:var(--mist);border-radius:8px;padding:8px 12px;font-weight:600}
 .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
 label{display:block;font-size:14px;color:var(--mute);margin:8px 0 4px}
@@ -230,12 +231,20 @@ ul.tips li{margin:6px 0}
  <p class="muted">Alles wird in diesem Browser gespeichert und bleibt auch nach einer Datenaktualisierung erhalten.</p>
  <div class="grid2">
   <div class="box"><h3>Deine Strategie: welche Kategorien zählen?</h3><p class="muted">Wähle pro Kategorie, ob sie für dein Team voll zählt, halb oder gepuntet wird (du gibst sie bewusst auf). Daraus entsteht „Dein Rang“, und danach richten sich Trades, Aufstellung und Streamer. Die Gegner werden immer mit allen 9 Kategorien bewertet.</p><div id="wts"></div></div>
+  <div class="box"><h3>Projektion (wie ein Spieler pro Spiel eingeschätzt wird)</h3>
+   <p class="muted" id="projinfo"></p>
+   <div class="sl"><label for="pwc">Gewicht diese Saison</label><input type="range" id="pwc" min="0" max="2" step="0.1"><output id="o-pwc"></output></div>
+   <div class="sl"><label for="pwl">Gewicht letzte 30 Tage (zusätzlich)</label><input type="range" id="pwl" min="0" max="2" step="0.1"><output id="o-pwl"></output></div>
+   <div class="sl"><label for="pwp">Gewicht letzte Saison</label><input type="range" id="pwp" min="0" max="2" step="0.1"><output id="o-pwp"></output></div>
+   <div class="sl"><label for="pmrec">Minuten: Anteil der letzten 30 Tage, %</label><input type="range" id="pmrec" min="0" max="1" step="0.05"><output id="o-pmrec"></output></div>
+   <div class="sl"><label for="pregk">Schutz vor kleinen Stichproben (Minuten Liga-Schnitt)</label><input type="range" id="pregk" min="0" max="1500" step="50"><output id="o-pregk"></output></div>
+  </div>
   <div class="box"><h3>Modell</h3>
    <label for="paddlag">Neu geholte Spieler spielen</label><select id="paddlag"><option value="1">erst am nächsten Tag (Yahoo „Daily – Tomorrow“, so in dieser Liga)</option><option value="0">am selben Tag („Daily – Today“)</option></select>
    <label for="poutpo">Verletzte ohne Rückkehrdatum: Chance in den Playoffs, %</label><input type="number" id="poutpo" min="0" max="100">
    <label for="ppool">Spielerpool für z-Werte (12 Teams × 13)</label><input type="number" id="ppool">
    <label for="pavail">Standard-Verfügbarkeit, falls keine Spielzahlen bekannt, %</label><input type="number" id="pavail">
-   <label for="ptrend">Minuten-Trend zusätzlich gewichten (0 = nur Mischung, 1 = voll nach Minuten der letzten 30 Tage)</label><input type="number" id="ptrend" step="0.1">
+   <label for="ptrend">Minuten-Trend, nur für gespeicherte Daten ohne Einzelteile (0 = aus, 1 = voll nach letzten 30 Tagen)</label><input type="number" id="ptrend" step="0.1">
    <label for="pfair">Trade realistisch, wenn der Partner höchstens so viel 9-Cat-Wert verliert</label><input type="number" id="pfair" step="0.1">
   </div>
   <div class="box"><h3>Streaming</h3>
@@ -285,7 +294,7 @@ const WEEK=d=>d<'2027-03-22'?0:d<'2027-03-29'?1:2;
 const NBA=Object.keys(window.GAMES).sort();
 const SL=['PG','SG','G','SF','PF','F','C','C','UT','UT'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const DEF={w:{fg:1,ft:1,tpm:1,pts:1,reb:1,ast:1,stl:1,blk:1,to:1},pool:156,avail:90,trend:0,fair:.5,slots:1,adds:4,
+const DEF={w:{fg:1,ft:1,tpm:1,pts:1,reb:1,ast:1,stl:1,blk:1,to:1},pool:156,avail:90,trend:0,pw:{cur:1,prev:.4,l30:.6},mrec:.5,regk:300,fair:.5,slots:1,adds:4,
  cv:{tpm:.22,pts:.12,reb:.12,ast:.15,stl:.25,blk:.28,to:.18},sdfg:.025,sdft:.04,opps:STORD.filter(i=>i!==ME).slice(0,4),drop:{},nt:{},ov:{},roster:13,addlag:1,seed:Math.max(1,Math.min(8,STORD.indexOf(ME)+1||8))};
 const KEY='trade-labor-v1:'+TEAMS[ME],OLDKEY='trade-labor-v1';
 let S, UI={tab:'matchups',partner:5,give:[],get:[],fa:'',fadrop:'',pweek:0,popp:3};
@@ -326,13 +335,30 @@ let AVC={};const avail=p=>{if(p.n in AVC)return AVC[p.n];let s=0;for(const d of 
 const availWhy=p=>{if(ovA(p)!==null)return 'eigene Eingabe';if(stOf(p)==='OFS')return 'Saison vorbei';const r=retOf(p);const h=Math.round(health(p)*100);
  if(r)return `fehlt mindestens bis ${dd(r)}${S.ov[p.n]?.ret?' (eigene Eingabe)':' (CBS)'}, danach ${h} %`;if(OUTS.includes(stOf(p)))return `out ohne Datum: ${S.outpo??60} % von ${h} %`;return `spielt ${h} % der Spiele`};
 const owner0=p=>{const o=S.ov[p.n]?.o;return o===undefined||o===null||o===''?p.o:+o};
-function calcValues(){
+// ---------- Projektion ----------
+// Pro Minute: gewichtete Summe aus Saison, letzten 30 Tagen und Vorsaison, plus S.regk Minuten Liga-Schnitt (zieht kleine Stichproben zur Mitte).
+// Minuten pro Spiel: Mischung aus Saison und letzten 30 Tagen. Ergebnis = Rate × Minuten.
+// Ohne Vorsaison (Rookies) zählen die letzten 30 Tage 1,5-mal, weil junge Spieler sich in der Saison meist steigern.
+const SK=['fgm','fga','ftm','fta','tpm','pts','reb','ast','stl','blk','to'],COMP=window.COMP||null;
+let LGR=null;
+function lgRates(){const T=Object.fromEntries(SK.map(k=>[k,0]));let M=0;
+ for(const n in COMP){const c=COMP[n][0];if(!c||c[0]<10)continue;const m=c[0]*c[1];M+=m;SK.forEach((k,i)=>T[k]+=c[0]*c[2+i])}
+ return Object.fromEntries(SK.map(k=>[k,M?T[k]/M:0]))}
+function project(p){const C=COMP?.[p.n];if(!C)return null;if(!LGR)LGR=lgRates();
+ const [c,pv,l]=C,w=S.pw||DEF.pw,wc=Math.max(.05,w.cur),parts=[[c,w.cur],[pv,w.prev],[l,(w.l30)*(pv?1:1.5)]];
+ let WM=0;const WT=Object.fromEntries(SK.map(k=>[k,0]));
+ for(const [x,wi] of parts){if(!x||!x[0]||!wi)continue;const m=x[0]*x[1];WM+=wi/wc*m;SK.forEach((k,i)=>WT[k]+=wi/wc*x[0]*x[2+i])}
+ const K=+S.regk||0;if(WM+K<=0)return null;
+ const lm=l&&l[0]>=3?l[1]:null,cm=c&&c[0]>0?c[1]:null,pm=pv&&pv[0]>0?pv[1]:0;
+ const mins=lm!==null&&cm!==null?S.mrec*lm+(1-S.mrec)*cm:cm??lm??pm;
+ const st={};SK.forEach(k=>st[k]=(WT[k]+K*LGR[k])/(WM+K)*mins);return st}
+function calcValues(){LGR=null;
  V={};
  for(const p of BASE){
-  const f=(S.ov[p.n]?.f??100)/100;
-  const tr=p.ms>0?1+S.trend*(p.ml/p.ms-1):1;
-  const st={};for(const k in p.st)st[k]=p.st[k]*f*tr;
-  V[p.n]={st};
+  const f=(S.ov[p.n]?.f??100)/100,pj=project(p);
+  const tr=!pj&&p.ms>0?1+S.trend*(p.ml/p.ms-1):1,src=pj||p.st;
+  const st={};for(const k in p.st)st[k]=src[k]*f*tr;
+  V[p.n]={st,proj:!!pj};
  }
  let pool=[...BASE].sort((a,b)=>V[b.n].st.pts-V[a.n].st.pts).slice(0,S.pool);
  let mu,sd,lgf,lgt;
@@ -744,7 +770,10 @@ function renderParams(){
  document.getElementById('wts').innerHTML=CATS.map(c=>{const v=+S.w[c],o=[[1,'zählt voll'],[.5,'zählt halb'],[0,'Punt']];if(!o.some(x=>x[0]===v))o.push([v,'eigener Wert '+v]);return `<label for="w-${c}">${CL[c]}</label><select id="w-${c}" data-w="${c}">${o.map(([x,l])=>`<option value="${x}"${x===v?' selected':''}>${l}</option>`).join('')}</select>`}).join('');
  document.getElementById('cvs').innerHTML=`<label for="sdfg">FG%</label><input type="number" step="0.005" id="sdfg" value="${S.sdfg}"><label for="sdft">FT%</label><input type="number" step="0.005" id="sdft" value="${S.sdft}">`+Object.keys(S.cv).map(c=>`<label for="cv-${c}">${CL[c]}</label><input type="number" step="0.01" id="cv-${c}" data-cv="${c}" value="${S.cv[c]}">`).join('');
  document.getElementById('poppstream').checked=S.oppstream!==false;
- document.getElementById('poutpo').value=S.outpo??60;document.getElementById('paddlag').value=String(S.addlag===0?0:1);
+ document.getElementById('poutpo').value=S.outpo??60;
+ const pw=S.pw||DEF.pw,setS=(id,v,t)=>{document.getElementById(id).value=v;document.getElementById('o-'+id).textContent=t};
+ setS('pwc',pw.cur,pw.cur.toFixed(1));setS('pwl',pw.l30,pw.l30.toFixed(1));setS('pwp',pw.prev,pw.prev.toFixed(1));setS('pmrec',S.mrec,Math.round(S.mrec*100)+' %');setS('pregk',S.regk,String(S.regk));
+ document.getElementById('projinfo').textContent=COMP?'Aktiv mit Live-Daten aus Yahoo. Werte pro Minute werden gewichtet und mit den erwarteten Minuten multipliziert.':'Noch ohne Wirkung: die gespeicherten Daten vom 20.12. enthalten nur fertige Mittelwerte. Sobald Yahoo freigeschaltet ist, rechnet die Seite mit diesen Reglern.';document.getElementById('paddlag').value=String(S.addlag===0?0:1);
  for(const [id,k] of [['proster','roster'],['ppool','pool'],['pavail','avail'],['ptrend','trend'],['pfair','fair'],['pslots','slots'],['padds','adds']])document.getElementById(id).value=S[k];
  document.getElementById('opps').innerHTML=TEAMS.map((n,i)=>i).filter(i=>i!==ME).map(i=>`<label class="chk"><input type="checkbox" data-opp="${i}"${S.opps.includes(i)?' checked':''}>${esc(TEAMS[i])}<small>${esc(window.STANDINGS[TEAMS[i]])}</small></label>`).join('');
  document.getElementById('drops').innerHTML=BASE.filter(p=>owner0(p)===ME).sort((a,b)=>V[b.n].vB-V[a.n].vB).map(p=>`<label class="chk"><input type="checkbox" data-drop="${esc(p.n)}"${S.drop[p.n]?' checked':''}>${esc(p.n)}<small>dein Rang ${V[p.n].rkB}</small></label>`).join('');
@@ -809,8 +838,11 @@ function bind(){
   else if(el.dataset.opp){const i=+el.dataset.opp;S.opps=el.checked?[...S.opps,i]:S.opps.filter(x=>x!==i)}
   else if(el.dataset.drop){if(el.checked)S.drop[el.dataset.drop]=1;else delete S.drop[el.dataset.drop]}
   else if(el.id==='poppstream')S.oppstream=el.checked;
+  else if(['pwc','pwl','pwp'].includes(el.id)){S.pw={...(S.pw||DEF.pw),[{pwc:'cur',pwl:'l30',pwp:'prev'}[el.id]]:+el.value}}
+  else if(el.id==='pmrec')S.mrec=+el.value;else if(el.id==='pregk')S.regk=+el.value;
   else{const m={poutpo:'outpo',paddlag:'addlag',proster:'roster',ppool:'pool',pavail:'avail',ptrend:'trend',pfair:'fair',pslots:'slots',padds:'adds',sdfg:'sdfg',sdft:'sdft'}[el.id];if(!m)return;S[m]=+el.value;if(m==='pool')S.pool=Math.max(50,Math.min(BASE.length,S.pool||156))}
   changed()});
+ document.getElementById('v-parameter').addEventListener('input',e=>{const o=document.getElementById('o-'+e.target.id);if(!o)return;const v=+e.target.value;o.textContent=e.target.id==='pmrec'?Math.round(v*100)+' %':e.target.id==='pregk'?String(v):v.toFixed(1)});
  document.getElementById('preset').onclick=()=>{const ov=S.ov;S=clone(DEF);S.ov=ov;changed()};
  document.getElementById('expcopy').onclick=async()=>{try{await navigator.clipboard.writeText(document.getElementById('exp').value);document.getElementById('expmsg').textContent='Kopiert.'}catch(e){document.getElementById('expmsg').textContent='Kopieren nicht erlaubt. Text markieren und manuell kopieren.'}};
  document.getElementById('expload').onclick=()=>{try{const s=JSON.parse(document.getElementById('exp').value);S=Object.assign(clone(DEF),s);changed();document.getElementById('expmsg').textContent='Geladen.'}catch(e){document.getElementById('expmsg').textContent='Der Text ist kein gültiger Export.'}};
@@ -833,7 +865,7 @@ const SB='https://halkucubhnaesmfhcmxv.supabase.co',PK='sb_publishable_grsPpMeqm
 const CK='trade-labor-live',TK='trade-labor-team';
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Verletzungen und Saison gelten auch, wenn das Yahoo-Modell noch fehlt
-const apply=d=>{if(!d)return;if(d.season)window.SEASON=d.season;window.INJ=d.inj||[];if(!d.model)return;for(const k of ['ASOF','TEAMS','STANDINGS','GAMES','PLAYERS','POS','DAYS'])if(d.model[k])window[k]=d.model[k];window.LIVE_AT=d.at};
+const apply=d=>{if(!d)return;if(d.season)window.SEASON=d.season;window.INJ=d.inj||[];if(!d.model)return;for(const k of ['ASOF','TEAMS','STANDINGS','GAMES','PLAYERS','POS','DAYS','COMP'])if(d.model[k])window[k]=d.model[k];window.LIVE_AT=d.at};
 async function rest(){
  const h={apikey:PK,Authorization:'Bearer '+PK};
  const [m,i]=await Promise.all([fetch(SB+'/rest/v1/snapshots?kind=in.(model,season)&select=kind,data,fetched_at',{headers:h}),fetch(SB+'/rest/v1/injuries?select=name,nba_team,status,detail,return_date,source,first_seen,last_changed&order=last_changed.desc',{headers:h})]);
