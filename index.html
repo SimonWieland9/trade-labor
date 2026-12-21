@@ -234,10 +234,10 @@ ul.tips li{margin:6px 0}
   <div class="box"><h3>Projektion (wie ein Spieler pro Spiel eingeschätzt wird)</h3>
    <p class="muted" id="projinfo"></p>
    <div class="sl"><label for="pwc">Gewicht diese Saison</label><input type="range" id="pwc" min="0" max="2" step="0.1"><output id="o-pwc"></output></div>
-   <div class="sl"><label for="pwl">Gewicht letzte 30 Tage (zusätzlich)</label><input type="range" id="pwl" min="0" max="2" step="0.1"><output id="o-pwl"></output></div>
+   <div class="sl"><label for="pwl">Gewicht letzte 30 Tage (zusätzlich)</label><input type="range" id="pwl" min="0" max="2" step="0.05"><output id="o-pwl"></output></div>
    <div class="sl"><label for="pwp">Gewicht letzte Saison</label><input type="range" id="pwp" min="0" max="2" step="0.1"><output id="o-pwp"></output></div>
-   <div class="sl"><label for="pmrec">Minuten: Anteil der letzten 30 Tage, %</label><input type="range" id="pmrec" min="0" max="1" step="0.05"><output id="o-pmrec"></output></div>
-   <div class="sl"><label for="pregk">Schutz vor kleinen Stichproben (Minuten Liga-Schnitt)</label><input type="range" id="pregk" min="0" max="1500" step="50"><output id="o-pregk"></output></div>
+   <div class="sl"><label for="pmrec">Minuten: Anteil der letzten 7 Tage, %</label><input type="range" id="pmrec" min="0" max="1" step="0.05"><output id="o-pmrec"></output></div>
+   <div class="sl"><label for="pregk">Schutz vor kleinen Stichproben (100 % = getesteter Wert pro Kategorie)</label><input type="range" id="pregk" min="0" max="3" step="0.25"><output id="o-pregk"></output></div>
   </div>
   <div class="box"><h3>Modell</h3>
    <label for="paddlag">Neu geholte Spieler spielen</label><select id="paddlag"><option value="1">erst am nächsten Tag (Yahoo „Daily – Tomorrow“, so in dieser Liga)</option><option value="0">am selben Tag („Daily – Today“)</option></select>
@@ -294,13 +294,13 @@ const WEEK=d=>d<'2027-03-22'?0:d<'2027-03-29'?1:2;
 const NBA=Object.keys(window.GAMES).sort();
 const SL=['PG','SG','G','SF','PF','F','C','C','UT','UT'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const DEF={w:{fg:1,ft:1,tpm:1,pts:1,reb:1,ast:1,stl:1,blk:1,to:1},pool:156,avail:90,trend:0,pw:{cur:1,prev:.4,l30:.6},mrec:.5,regk:300,fair:.5,slots:1,adds:4,
+const DEF={w:{fg:1,ft:1,tpm:1,pts:1,reb:1,ast:1,stl:1,blk:1,to:1},pool:156,avail:90,trend:0,pw:{cur:1,prev:.4,l30:.15},mrec:.4,regf:1,projv:2,fair:.5,slots:1,adds:4,
  cv:{tpm:.22,pts:.12,reb:.12,ast:.15,stl:.25,blk:.28,to:.18},sdfg:.025,sdft:.04,opps:STORD.filter(i=>i!==ME).slice(0,4),drop:{},nt:{},ov:{},roster:13,addlag:1,seed:Math.max(1,Math.min(8,STORD.indexOf(ME)+1||8))};
 const KEY='trade-labor-v1:'+TEAMS[ME],OLDKEY='trade-labor-v1';
 let S, UI={tab:'matchups',partner:5,give:[],get:[],fa:'',fadrop:'',pweek:0,popp:3};
 const clone=o=>JSON.parse(JSON.stringify(o));
 // Einstellungen pro Team und Browser. Ältere Version speicherte ohne Teamnamen: einmalig übernehmen.
-function load(){try{let raw=localStorage.getItem(KEY);if(!raw&&localStorage.getItem(OLDKEY)){raw=localStorage.getItem(OLDKEY);localStorage.setItem(KEY,raw);localStorage.removeItem(OLDKEY)}const s=JSON.parse(raw||'null');if(s)return Object.assign(clone(DEF),s)}catch(e){}return clone(DEF)}
+function load(){try{let raw=localStorage.getItem(KEY);if(!raw&&localStorage.getItem(OLDKEY)){raw=localStorage.getItem(OLDKEY);localStorage.setItem(KEY,raw);localStorage.removeItem(OLDKEY)}const s=JSON.parse(raw||'null');if(s){if(s.projv!==2){delete s.pw;delete s.mrec;delete s.regk;s.projv=2}return Object.assign(clone(DEF),s)}}catch(e){}return clone(DEF)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
 const BASE=window.PLAYERS.map(r=>({n:r[0],t:r[1],o:r[2],s:r[3],st:{fgm:r[4],fga:r[5],ftm:r[6],fta:r[7],tpm:r[8],pts:r[9],reb:r[10],ast:r[11],stl:r[12],blk:r[13],to:r[14]},ms:r[15],ml:r[16],gp:r[17],gpp:r[18],tgp:r[19],pos:(window.POS[r[0]]||'SF,PF').split(',')}));
@@ -337,10 +337,13 @@ const availWhy=p=>{if(ovA(p)!==null)return 'eigene Eingabe';if(stOf(p)==='OFS')r
 const owner0=p=>{const o=S.ov[p.n]?.o;return o===undefined||o===null||o===''?p.o:+o};
 // ---------- Projektion ----------
 // Pro Minute: gewichtete Summe aus Saison, letzten 30 Tagen und Vorsaison, plus S.regk Minuten Liga-Schnitt (zieht kleine Stichproben zur Mitte).
-// Minuten pro Spiel: Mischung aus Saison und letzten 30 Tagen. Ergebnis = Rate × Minuten.
+// Minuten pro Spiel: Mischung aus Saison und letzten 7 Tagen (aus den NBA-Boxscores; fehlen die, letzte 30 Tage). Ergebnis = Rate × Minuten.
+// Schutz vor kleinen Stichproben pro Kategorie: Werte aus dem Backtest 21.12. (14-Tage-Prognosen, 968 Fälle). S.regf skaliert alle.
 // Ohne Vorsaison (Rookies) zählen die letzten 30 Tage 1,5-mal, weil junge Spieler sich in der Saison meist steigern.
 const SK=['fgm','fga','ftm','fta','tpm','pts','reb','ast','stl','blk','to'],COMP=window.COMP||null;
 let LGR=null;
+const KCAT={fgm:150,fga:150,ftm:150,fta:150,tpm:150,pts:0,reb:0,ast:50,stl:400,blk:150,to:150};
+let RMINM=null;const RMIN=()=>{if(!RMINM&&window.RMIN_RAW){RMINM={};for(const x of window.RMIN_RAW)RMINM[nk(x.name)]=[x.gp,x.min]}return RMINM};
 function lgRates(){const T=Object.fromEntries(SK.map(k=>[k,0]));let M=0;
  for(const n in COMP){const c=COMP[n][0];if(!c||c[0]<10)continue;const m=c[0]*c[1];M+=m;SK.forEach((k,i)=>T[k]+=c[0]*c[2+i])}
  return Object.fromEntries(SK.map(k=>[k,M?T[k]/M:0]))}
@@ -348,10 +351,10 @@ function project(p){const C=COMP?.[p.n];if(!C)return null;if(!LGR)LGR=lgRates();
  const [c,pv,l]=C,w=S.pw||DEF.pw,wc=Math.max(.05,w.cur),parts=[[c,w.cur],[pv,w.prev],[l,(w.l30)*(pv?1:1.5)]];
  let WM=0;const WT=Object.fromEntries(SK.map(k=>[k,0]));
  for(const [x,wi] of parts){if(!x||!x[0]||!wi)continue;const m=x[0]*x[1];WM+=wi/wc*m;SK.forEach((k,i)=>WT[k]+=wi/wc*x[0]*x[2+i])}
- const K=+S.regk||0;if(WM+K<=0)return null;
- const lm=l&&l[0]>=3?l[1]:null,cm=c&&c[0]>0?c[1]:null,pm=pv&&pv[0]>0?pv[1]:0;
+ const rf=S.regf??1;if(WM<=0)return null;
+ const r7=RMIN()?.[nk(p.n)],lm=r7&&r7[0]>=2?r7[1]:l&&l[0]>=3?l[1]:null,cm=c&&c[0]>0?c[1]:null,pm=pv&&pv[0]>0?pv[1]:0;
  const mins=lm!==null&&cm!==null?S.mrec*lm+(1-S.mrec)*cm:cm??lm??pm;
- const st={};SK.forEach(k=>st[k]=(WT[k]+K*LGR[k])/(WM+K)*mins);return st}
+ const st={};SK.forEach(k=>{const K=KCAT[k]*rf;st[k]=(WT[k]+K*LGR[k])/(WM+K)*mins});return st}
 function calcValues(){LGR=null;
  V={};
  for(const p of BASE){
@@ -772,8 +775,8 @@ function renderParams(){
  document.getElementById('poppstream').checked=S.oppstream!==false;
  document.getElementById('poutpo').value=S.outpo??60;
  const pw=S.pw||DEF.pw,setS=(id,v,t)=>{document.getElementById(id).value=v;document.getElementById('o-'+id).textContent=t};
- setS('pwc',pw.cur,pw.cur.toFixed(1));setS('pwl',pw.l30,pw.l30.toFixed(1));setS('pwp',pw.prev,pw.prev.toFixed(1));setS('pmrec',S.mrec,Math.round(S.mrec*100)+' %');setS('pregk',S.regk,String(S.regk));
- document.getElementById('projinfo').textContent=COMP?'Aktiv mit Live-Daten aus Yahoo. Werte pro Minute werden gewichtet und mit den erwarteten Minuten multipliziert.':'Noch ohne Wirkung: die gespeicherten Daten vom 20.12. enthalten nur fertige Mittelwerte. Sobald Yahoo freigeschaltet ist, rechnet die Seite mit diesen Reglern.';document.getElementById('paddlag').value=String(S.addlag===0?0:1);
+ setS('pwc',pw.cur,pw.cur.toFixed(1));setS('pwl',pw.l30,pw.l30.toFixed(2));setS('pwp',pw.prev,pw.prev.toFixed(1));setS('pmrec',S.mrec,Math.round(S.mrec*100)+' %');setS('pregk',S.regf??1,Math.round((S.regf??1)*100)+' %');
+ document.getElementById('projinfo').textContent=COMP?'Aktiv mit Live-Daten aus Yahoo. Werte pro Minute werden gewichtet und mit den erwarteten Minuten multipliziert. Standardwerte = Sieger im Backtest mit allen NBA-Spielen dieser Saison (Stand 21.12.).':'Noch ohne Wirkung: die gespeicherten Daten vom 20.12. enthalten nur fertige Mittelwerte. Sobald Yahoo freigeschaltet ist, rechnet die Seite mit diesen Reglern.';document.getElementById('paddlag').value=String(S.addlag===0?0:1);
  for(const [id,k] of [['proster','roster'],['ppool','pool'],['pavail','avail'],['ptrend','trend'],['pfair','fair'],['pslots','slots'],['padds','adds']])document.getElementById(id).value=S[k];
  document.getElementById('opps').innerHTML=TEAMS.map((n,i)=>i).filter(i=>i!==ME).map(i=>`<label class="chk"><input type="checkbox" data-opp="${i}"${S.opps.includes(i)?' checked':''}>${esc(TEAMS[i])}<small>${esc(window.STANDINGS[TEAMS[i]])}</small></label>`).join('');
  document.getElementById('drops').innerHTML=BASE.filter(p=>owner0(p)===ME).sort((a,b)=>V[b.n].vB-V[a.n].vB).map(p=>`<label class="chk"><input type="checkbox" data-drop="${esc(p.n)}"${S.drop[p.n]?' checked':''}>${esc(p.n)}<small>dein Rang ${V[p.n].rkB}</small></label>`).join('');
@@ -839,10 +842,10 @@ function bind(){
   else if(el.dataset.drop){if(el.checked)S.drop[el.dataset.drop]=1;else delete S.drop[el.dataset.drop]}
   else if(el.id==='poppstream')S.oppstream=el.checked;
   else if(['pwc','pwl','pwp'].includes(el.id)){S.pw={...(S.pw||DEF.pw),[{pwc:'cur',pwl:'l30',pwp:'prev'}[el.id]]:+el.value}}
-  else if(el.id==='pmrec')S.mrec=+el.value;else if(el.id==='pregk')S.regk=+el.value;
+  else if(el.id==='pmrec')S.mrec=+el.value;else if(el.id==='pregk')S.regf=+el.value;
   else{const m={poutpo:'outpo',paddlag:'addlag',proster:'roster',ppool:'pool',pavail:'avail',ptrend:'trend',pfair:'fair',pslots:'slots',padds:'adds',sdfg:'sdfg',sdft:'sdft'}[el.id];if(!m)return;S[m]=+el.value;if(m==='pool')S.pool=Math.max(50,Math.min(BASE.length,S.pool||156))}
   changed()});
- document.getElementById('v-parameter').addEventListener('input',e=>{const o=document.getElementById('o-'+e.target.id);if(!o)return;const v=+e.target.value;o.textContent=e.target.id==='pmrec'?Math.round(v*100)+' %':e.target.id==='pregk'?String(v):v.toFixed(1)});
+ document.getElementById('v-parameter').addEventListener('input',e=>{const o=document.getElementById('o-'+e.target.id);if(!o)return;const v=+e.target.value;o.textContent=e.target.id==='pmrec'||e.target.id==='pregk'?Math.round(v*100)+' %':v.toFixed(e.target.id==='pwl'?2:1)});
  document.getElementById('preset').onclick=()=>{const ov=S.ov;S=clone(DEF);S.ov=ov;changed()};
  document.getElementById('expcopy').onclick=async()=>{try{await navigator.clipboard.writeText(document.getElementById('exp').value);document.getElementById('expmsg').textContent='Kopiert.'}catch(e){document.getElementById('expmsg').textContent='Kopieren nicht erlaubt. Text markieren und manuell kopieren.'}};
  document.getElementById('expload').onclick=()=>{try{const s=JSON.parse(document.getElementById('exp').value);S=Object.assign(clone(DEF),s);changed();document.getElementById('expmsg').textContent='Geladen.'}catch(e){document.getElementById('expmsg').textContent='Der Text ist kein gültiger Export.'}};
@@ -865,12 +868,13 @@ const SB='https://halkucubhnaesmfhcmxv.supabase.co',PK='sb_publishable_grsPpMeqm
 const CK='trade-labor-live',TK='trade-labor-team';
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Verletzungen und Saison gelten auch, wenn das Yahoo-Modell noch fehlt
-const apply=d=>{if(!d)return;if(d.season)window.SEASON=d.season;window.INJ=d.inj||[];if(!d.model)return;for(const k of ['ASOF','TEAMS','STANDINGS','GAMES','PLAYERS','POS','DAYS','COMP'])if(d.model[k])window[k]=d.model[k];window.LIVE_AT=d.at};
+const apply=d=>{if(!d)return;if(d.season)window.SEASON=d.season;if(d.rmin)window.RMIN_RAW=d.rmin;window.INJ=d.inj||[];if(!d.model)return;for(const k of ['ASOF','TEAMS','STANDINGS','GAMES','PLAYERS','POS','DAYS','COMP'])if(d.model[k])window[k]=d.model[k];window.LIVE_AT=d.at};
 async function rest(){
  const h={apikey:PK,Authorization:'Bearer '+PK};
  const [m,i]=await Promise.all([fetch(SB+'/rest/v1/snapshots?kind=in.(model,season)&select=kind,data,fetched_at',{headers:h}),fetch(SB+'/rest/v1/injuries?select=name,nba_team,status,detail,return_date,source,first_seen,last_changed&order=last_changed.desc',{headers:h})]);
+ let rmin=null;try{const r=await fetch(SB+'/rest/v1/recent_min?select=name,gp,min',{headers:h});if(r.ok)rmin=await r.json()}catch(e){}
  if(!m.ok||!i.ok)throw new Error('rest');const mj=await m.json(),ij=await i.json(),mo=mj.find(r=>r.kind==='model'),se=mj.find(r=>r.kind==='season');if(!mo&&!ij.length)throw new Error('leer');
- return {model:mo?.data||null,at:mo?.fetched_at||null,inj:ij,season:se?.data||null};
+ return {model:mo?.data||null,at:mo?.fetched_at||null,inj:ij,season:se?.data||null,rmin};
 }
 function rows(payload){let t=typeof payload==='string'?payload:(payload?.result??JSON.stringify(payload));
  if(typeof t==='string'&&t.trim().startsWith('{')){try{t=JSON.parse(t).result??t}catch(e){}}
@@ -881,7 +885,8 @@ async function viaMcp(){
  const m=await q("select data, fetched_at from snapshots where kind='model'");if(!m[0])return null;
  const se=await q("select data from snapshots where kind='season'");
  const inj=await q("select name,nba_team,status,detail,return_date,source,first_seen,last_changed from injuries order by last_changed desc");
- return {model:m[0].data,at:m[0].fetched_at,inj,season:se[0]?.data||null};
+ let rmin=null;try{rmin=await q("select name,gp,min from recent_min")}catch(e){}
+ return {model:m[0].data,at:m[0].fetched_at,inj,season:se[0]?.data||null,rmin};
 }
 const st=t=>{const e=document.getElementById('livestate');if(e)e.textContent=t};
 function chooseTeam(){
