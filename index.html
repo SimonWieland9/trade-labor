@@ -223,7 +223,8 @@ ul.tips li{margin:6px 0}
    <label for="pfair">Trade realistisch, wenn der Partner höchstens so viel 9-Cat-Wert verliert</label><input type="number" id="pfair" step="0.1">
   </div>
   <div class="box"><h3>Streaming</h3>
-   <label for="pslots">Kaderplätze fürs Streaming</label><input type="number" id="pslots" min="0" max="4">
+   <label for="proster">Aktive Kaderplätze (Yahoo: 13, IL zählt nicht)</label><input type="number" id="proster" min="8" max="16">
+   <label for="pslots">Davon fürs Streaming</label><input type="number" id="pslots" min="0" max="4">
    <label for="padds">Adds pro Woche</label><input type="number" id="padds" min="0" max="7">
    <label class="chk" style="margin-top:10px"><input type="checkbox" id="poppstream"> Gegner streamen auch (empfohlen, sonst bist du im Vorteil)</label>
    <p class="muted">Diese Spieler gibst du für Streaming-Plätze frei (zählen nicht mehr):</p><div id="drops"></div>
@@ -268,7 +269,7 @@ const NBA=Object.keys(window.GAMES).sort();
 const SL=['PG','SG','G','SF','PF','F','C','C','UT','UT'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DEF={w:{fg:1,ft:1,tpm:1,pts:1,reb:1,ast:1,stl:1,blk:1,to:1},pool:156,avail:90,trend:0,fair:.5,slots:1,adds:4,
- cv:{tpm:.22,pts:.12,reb:.12,ast:.15,stl:.25,blk:.28,to:.18},sdfg:.025,sdft:.04,opps:STORD.filter(i=>i!==ME).slice(0,4),drop:{},nt:{},ov:{},seed:Math.max(1,Math.min(8,STORD.indexOf(ME)+1||8))};
+ cv:{tpm:.22,pts:.12,reb:.12,ast:.15,stl:.25,blk:.28,to:.18},sdfg:.025,sdft:.04,opps:STORD.filter(i=>i!==ME).slice(0,4),drop:{},nt:{},ov:{},roster:13,seed:Math.max(1,Math.min(8,STORD.indexOf(ME)+1||8))};
 const KEY='trade-labor-v1'+(TEAMS[ME]==="Bronny's Daddy"?'':':'+TEAMS[ME]);
 let S, UI={tab:'matchups',partner:5,give:[],get:[],fa:'',fadrop:'',pweek:0,popp:3};
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -281,7 +282,7 @@ const BY=Object.fromEntries(BASE.map(p=>[p.n,p]));
 // ---------- model ----------
 let V={}, M={};
 const team=p=>S.ov[p.n]?.t||p.t;
-const avail=p=>{const a=S.ov[p.n]?.a;return (a===undefined||a===''||a===null?S.avail:+a)/100};
+const avail=p=>{const a=S.ov[p.n]?.a;if(a===undefined||a===''||a===null)return p.s==='OFS'?0:S.avail/100;return +a/100};
 const owner0=p=>{const o=S.ov[p.n]?.o;return o===undefined||o===null||o===''?p.o:+o};
 function calcValues(){
  V={};
@@ -315,7 +316,11 @@ function calcValues(){
 const elig=(pos,s)=>s==='UT'||(s==='G'?pos.includes('PG')||pos.includes('SG'):s==='F'?pos.includes('SF')||pos.includes('PF'):pos.includes(s));
 function tryP(pl,i,match,seen){for(let s=0;s<SL.length;s++){if(seen[s]||!elig(pl[i].pos,SL[s]))continue;seen[s]=1;if(match[s]<0||tryP(pl,match[s],match,seen)){match[s]=i;return true}}return false}
 const ownerOf=(p,scn)=>scn&&p.n in scn?scn[p.n]:owner0(p);
-function rosterOf(t,scn){return BASE.filter(p=>ownerOf(p,scn)===t&&!(t===ME&&S.drop[p.n]&&!(scn&&p.n in scn&&scn[p.n]===ME&&p.o!==ME)))}
+function rosterAll(t,scn){return BASE.filter(p=>ownerOf(p,scn)===t&&!(t===ME&&S.drop[p.n]&&!(scn&&p.n in scn&&scn[p.n]===ME&&p.o!==ME)))}
+// Kaderlimit: in den Playoffs spielen höchstens S.roster Spieler (Yahoo: 13 aktive Plätze). IL-Spieler, die zurückkommen, brauchen einen Platz.
+// Streaming-Plätze gehen davon ab. Hat ein Team mehr Spieler, zählen nur die besten (der Rest müsste gedroppt werden).
+function rosterOf(t,scn){const key=t===ME?'gB':'g9',streams=(t===ME||S.oppstream!==false)?S.slots:0,lim=Math.max(0,(S.roster||13)-streams);
+ return rosterAll(t,scn).sort((a,b)=>V[b.n][key]*avail(b)-V[a.n][key]*avail(a)).slice(0,lim)}
 const ZERO=()=>({fgm:0,fga:0,ftm:0,fta:0,tpm:0,pts:0,reb:0,ast:0,stl:0,blk:0,to:0,g:0});
 function addTo(T,st,a){for(const k in st)T[k]+=st[k]*a;T.g+=a}
 // daily lineups -> weekly totals; returns {W:[3 totals], days:[{pl,match,active}]}
@@ -580,7 +585,7 @@ function renderParams(){
  document.getElementById('wts').innerHTML=CATS.map(c=>`<label for="w-${c}">${CL[c]}</label><input type="number" step="0.1" id="w-${c}" data-w="${c}" value="${S.w[c]}">`).join('');
  document.getElementById('cvs').innerHTML=`<label for="sdfg">FG%</label><input type="number" step="0.005" id="sdfg" value="${S.sdfg}"><label for="sdft">FT%</label><input type="number" step="0.005" id="sdft" value="${S.sdft}">`+Object.keys(S.cv).map(c=>`<label for="cv-${c}">${CL[c]}</label><input type="number" step="0.01" id="cv-${c}" data-cv="${c}" value="${S.cv[c]}">`).join('');
  document.getElementById('poppstream').checked=S.oppstream!==false;
- for(const [id,k] of [['ppool','pool'],['pavail','avail'],['ptrend','trend'],['pfair','fair'],['pslots','slots'],['padds','adds']])document.getElementById(id).value=S[k];
+ for(const [id,k] of [['proster','roster'],['ppool','pool'],['pavail','avail'],['ptrend','trend'],['pfair','fair'],['pslots','slots'],['padds','adds']])document.getElementById(id).value=S[k];
  document.getElementById('opps').innerHTML=TEAMS.map((n,i)=>i).filter(i=>i!==ME).map(i=>`<label class="chk"><input type="checkbox" data-opp="${i}"${S.opps.includes(i)?' checked':''}>${esc(TEAMS[i])}<small>${esc(window.STANDINGS[TEAMS[i]])}</small></label>`).join('');
  document.getElementById('drops').innerHTML=BASE.filter(p=>owner0(p)===ME).sort((a,b)=>V[b.n].vB-V[a.n].vB).map(p=>`<label class="chk"><input type="checkbox" data-drop="${esc(p.n)}"${S.drop[p.n]?' checked':''}>${esc(p.n)}<small>Build ${V[p.n].rkB}</small></label>`).join('');
 }
@@ -641,7 +646,7 @@ function bind(){
   else if(el.dataset.opp){const i=+el.dataset.opp;S.opps=el.checked?[...S.opps,i]:S.opps.filter(x=>x!==i)}
   else if(el.dataset.drop){if(el.checked)S.drop[el.dataset.drop]=1;else delete S.drop[el.dataset.drop]}
   else if(el.id==='poppstream')S.oppstream=el.checked;
-  else{const m={ppool:'pool',pavail:'avail',ptrend:'trend',pfair:'fair',pslots:'slots',padds:'adds',sdfg:'sdfg',sdft:'sdft'}[el.id];if(!m)return;S[m]=+el.value;if(m==='pool')S.pool=Math.max(50,Math.min(BASE.length,S.pool||156))}
+  else{const m={proster:'roster',ppool:'pool',pavail:'avail',ptrend:'trend',pfair:'fair',pslots:'slots',padds:'adds',sdfg:'sdfg',sdft:'sdft'}[el.id];if(!m)return;S[m]=+el.value;if(m==='pool')S.pool=Math.max(50,Math.min(BASE.length,S.pool||156))}
   changed()});
  document.getElementById('preset').onclick=()=>{const ov=S.ov;S=clone(DEF);S.ov=ov;changed()};
  document.getElementById('expcopy').onclick=async()=>{try{await navigator.clipboard.writeText(document.getElementById('exp').value);document.getElementById('expmsg').textContent='Kopiert.'}catch(e){document.getElementById('expmsg').textContent='Kopieren nicht erlaubt. Text markieren und manuell kopieren.'}};
