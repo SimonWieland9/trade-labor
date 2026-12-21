@@ -383,8 +383,13 @@ function lineup(t,scn,X=PCTX){
 // streaming DP
 function streamPlan(L,scn,key='gB',X=PCTX){
  const ros=new Set(BASE.filter(p=>ownerOf(p,scn)>=0).map(p=>p.n));
+ // Vorauswahl: beste nach Spielen im ganzen Zeitraum UND beste für kurze Fenster (Back-to-backs, 2 Spiele in 3 Tagen).
+ // Die eigentliche Wahl macht danach die Tagesrechnung: sie zählt nur Spiele an Tagen mit freiem Platz und wechselt, wenn es mehr bringt.
  const ng=p=>{let n=0;for(let di=0;di<X.dk.length;di++)if(X.plays(p,di))n++;return n};
- let cands=BASE.filter(p=>!ros.has(p.n)&&X.avg(p)>0&&V[p.n][key]>0).map(p=>[p,V[p.n][key]*X.avg(p)*ng(p)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,40).map(x=>x[0]);
+ const nw=p=>{let b=0;for(let di=0;di<X.dk.length;di++){let n=0;for(let k=di;k<Math.min(X.dk.length,di+3);k++)if(X.plays(p,k)&&L.days[k].match.some(m=>m<0))n++;b=Math.max(b,n)}return b};
+ const pool=BASE.filter(p=>!ros.has(p.n)&&X.avg(p)>0&&V[p.n][key]>0);
+ const top=(f)=>pool.map(p=>[p,V[p.n][key]*X.avg(p)*f(p)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,30).map(x=>x[0]);
+ let cands=[...new Set([...top(ng),...top(nw)])];
  const days=L.days.map(x=>({pl:x.pl.slice(),match:x.match.slice()}));
  const addsLeft=Array(X.nW).fill(S.adds),plans=[],W=Array.from({length:X.nW},ZERO);
  for(let sl=0;sl<S.slots;sl++){
