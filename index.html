@@ -870,7 +870,11 @@ const ls={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e)
 // Verletzungen und Saison gelten auch, wenn das Yahoo-Modell noch fehlt
 const apply=d=>{if(!d)return;if(d.season)window.SEASON=d.season;if(d.rmin)window.RMIN_RAW=d.rmin;window.INJ=d.inj||[];if(!d.model)return;for(const k of ['ASOF','TEAMS','STANDINGS','GAMES','PLAYERS','POS','DAYS','COMP'])if(d.model[k])window[k]=d.model[k];window.LIVE_AT=d.at};
 async function rest(){
- const h={apikey:PK,Authorization:'Bearer '+PK};
+ // Höchstens 8 Sekunden warten, sonst gespeicherte Daten zeigen (Supabase kann kurz langsam sein)
+ const h={apikey:PK,Authorization:'Bearer '+PK},ac=new AbortController(),tm=setTimeout(()=>ac.abort(),8000),fetch=(u,o)=>window.fetch(u,{...o,signal:ac.signal});
+ try{return await rest0(h,fetch)}finally{clearTimeout(tm)}
+}
+async function rest0(h,fetch){
  const [m,i]=await Promise.all([fetch(SB+'/rest/v1/snapshots?kind=in.(model,season)&select=kind,data,fetched_at',{headers:h}),fetch(SB+'/rest/v1/injuries?select=name,nba_team,status,detail,return_date,source,first_seen,last_changed&order=last_changed.desc',{headers:h})]);
  let rmin=null;try{const r=await fetch(SB+'/rest/v1/recent_min?select=name,gp,min',{headers:h});if(r.ok)rmin=await r.json()}catch(e){}
  if(!m.ok||!i.ok)throw new Error('rest');const mj=await m.json(),ij=await i.json(),mo=mj.find(r=>r.kind==='model'),se=mj.find(r=>r.kind==='season');if(!mo&&!ij.length)throw new Error('leer');
