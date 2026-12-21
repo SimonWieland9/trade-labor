@@ -544,6 +544,8 @@ const owner0=p=>{const o=S.ov[p.n]?.o;return o===undefined||o===null||o===''?p.o
 // Ohne Vorsaison (Rookies) zählen die letzten 30 Tage 1,5-mal, weil junge Spieler sich in der Saison meist steigern.
 const SK=['fgm','fga','ftm','fta','tpm','pts','reb','ast','stl','blk','to'],COMP=window.COMP||null;
 let LGR=null;
+// Vorsaison-Gewicht pro Kategorie relativ zum Regler (Regler 0,4 = diese Werte). Backtest 21.12. in beiden Saisons: Punkte/Rebounds/Assists ändern sich von Saison zu Saison stärker als Quoten, Steals und Blocks.
+const PREVC={fgm:.45,fga:.45,ftm:.3,fta:.3,tpm:.4,pts:.1,reb:.15,ast:.1,stl:.4,blk:.4,to:.25};
 const KCAT={fgm:150,fga:150,ftm:150,fta:150,tpm:150,pts:0,reb:0,ast:50,stl:400,blk:150,to:150};
 let RMINM=null;const RMIN=()=>{if(!RMINM&&window.RMIN_RAW){RMINM={};for(const x of window.RMIN_RAW)RMINM[nk(x.name)]=[x.gp,x.min]}return RMINM};
 function lgRates(){const T=Object.fromEntries(SK.map(k=>[k,0]));let M=0;
@@ -551,14 +553,14 @@ function lgRates(){const T=Object.fromEntries(SK.map(k=>[k,0]));let M=0;
  return Object.fromEntries(SK.map(k=>[k,M?T[k]/M:0]))}
 function project(p){const C=COMP?.[p.n];if(!C)return null;if(!LGR)LGR=lgRates();
  const [c,pv,l]=C,w=S.pw||DEF.pw,wc=Math.max(.05,w.cur),parts=[[c,w.cur],[pv,w.prev],[l,(w.l30)*(pv?1:1.5)]];
- let WM=0;const WT=Object.fromEntries(SK.map(k=>[k,0]));
- for(const [x,wi] of parts){if(!x||!x[0]||!wi)continue;const m=x[0]*x[1];WM+=wi/wc*m;SK.forEach((k,i)=>WT[k]+=wi/wc*x[0]*x[2+i])}
+ let WM=0;const WT=Object.fromEntries(SK.map(k=>[k,0])),WK=Object.fromEntries(SK.map(k=>[k,0]));
+ for(const [x,wi] of parts){if(!x||!x[0]||!wi)continue;const m=x[0]*x[1],isP=x===pv;WM+=wi/wc*m;SK.forEach((k,i)=>{const wk=isP?wi*PREVC[k]/.4:wi;WK[k]+=wk/wc*m;WT[k]+=wk/wc*x[0]*x[2+i]})}
  const rf=S.regf??1;if(WM<=0)return null;
  const r7=RMIN()?.[nk(p.n)],lm=r7&&r7[0]>=2?r7[1]:l&&l[0]>=3?l[1]:null,cm=c&&c[0]>0?c[1]:null,pm=pv&&pv[0]>0?pv[1]:0;
  let mins=lm!==null&&cm!==null?S.mrec*lm+(1-S.mrec)*cm:cm??lm??pm;
  // Rollenwechsel (Start-Anteil letzte 3 Spiele weicht 50 %+ von der Saison ab): letzte 3 Spiele zählen 25 % (Backtest: Minutenfehler -5 bis -7 %)
  const f=PF(p);if(f&&f.m3!=null&&f.st3!=null&&f.ss!=null&&Math.abs(f.st3-f.ss)>=.5)mins=.75*mins+.25*f.m3;
- const st={};SK.forEach(k=>{const K=KCAT[k]*rf;st[k]=(WT[k]+K*LGR[k])/(WM+K)*mins});
+ const st={};SK.forEach(k=>{const K=KCAT[k]*rf;st[k]=WK[k]+K>0?(WT[k]+K*LGR[k])/(WK[k]+K)*mins:0});
  // 3er: Versuche sind stabil, die Quote kaum -> Quote mit 100 Versuchen zur eigenen Vorsaison-Quote ziehen (die selbst mit 100 Versuchen Liga-Schnitt),
  // ohne Vorsaison zum Liga-Schnitt (Backtest: 3er-Fehler -3 %, eigene Quote als Ziel etwas besser als Liga)
  if(f&&f.tpa>0&&f.tpm>0){const L=lg3(),tg=f.ptpa>0?((f.ptpm||0)+100*L)/(f.ptpa+100):L;st.tpm*=((f.tpm+100*tg)/(f.tpa+100))/(f.tpm/f.tpa)}
@@ -660,13 +662,21 @@ const Phi=x=>.5*(1+erf(x/Math.SQRT2));
 // T.p = noch offener (projizierter) Teil, T.vg = noch offene Einsätze; bei laufender Woche ist der Rest schon fix.
 const GREF=44;
 const cmp=(d,s)=>s>0?Phi(d/s):d>0?1:d<0?0:.5;
-function probs(A,B){const p={};
+// Kategorien schwanken gemeinsam (verpasste Spiele, Minuten): ein gemeinsamer Faktor pro Matchup. Ladungen aus echten Wochen der Vorsaison
+// (z. B. Punkte/3er 0,79 korreliert), mal 0,75 (bester Wert im Test 2024-25 und 2025-26: Siegchancen besser kalibriert). TO zählt umgekehrt.
+const LOAD={fg:.25,ft:0,tpm:.85,pts:.9,reb:.83,ast:.8,stl:.6,blk:.5,to:-.72},LOADK=.75;
+const GH=[[-2.0201828705,.0199532421],[-.9585724646,.3936193232],[0,.9453087205],[.9585724646,.3936193232],[2.0201828705,.0199532421]].map(([x,w])=>[x*Math.SQRT2,w/Math.sqrt(Math.PI)]);
+function probs(A,B){const p={},z={};Object.defineProperty(p,'_z',{value:z,enumerable:false});
+ const cmpz=(c,d,s)=>{z[c]=s>0?d/s:d>0?9:d<0?-9:0;return cmp(d,s)};
  const sc=T=>{const g=T.vg??T.g;return g>0?Math.sqrt(GREF/g):0}, P=T=>T.p||T;
- const pct=(m,a,sd)=>{const ra=A[a]?A[m]/A[a]:0,rb=B[a]?B[m]/B[a]:0;const sa=A[a]?sd*sc(A)*P(A)[a]/A[a]:0,sb=B[a]?sd*sc(B)*P(B)[a]/B[a]:0;return cmp(ra-rb,Math.sqrt(sa*sa+sb*sb))};
- p.fg=pct('fgm','fga',S.sdfg);p.ft=pct('ftm','fta',S.sdft);
- for(const c of ['tpm','pts','reb','ast','stl','blk','to']){const sa=S.cv[c]*P(A)[c]*sc(A),sb=S.cv[c]*P(B)[c]*sc(B),s=Math.sqrt(sa*sa+sb*sb);p[c]=c==='to'?cmp(B[c]-A[c],s):cmp(A[c]-B[c],s)}
+ const pct=(m,a,sd)=>{const ra=A[a]?A[m]/A[a]:0,rb=B[a]?B[m]/B[a]:0;const sa=A[a]?sd*sc(A)*P(A)[a]/A[a]:0,sb=B[a]?sd*sc(B)*P(B)[a]/B[a]:0;return [ra-rb,Math.sqrt(sa*sa+sb*sb)]};
+ {const [d,s]=pct('fgm','fga',S.sdfg);p.fg=cmpz('fg',d,s)}{const [d,s]=pct('ftm','fta',S.sdft);p.ft=cmpz('ft',d,s)}
+ for(const c of ['tpm','pts','reb','ast','stl','blk','to']){const sa=S.cv[c]*P(A)[c]*sc(A),sb=S.cv[c]*P(B)[c]*sc(B),s=Math.sqrt(sa*sa+sb*sb);p[c]=c==='to'?cmpz(c,B[c]-A[c],s):cmpz(c,A[c]-B[c],s)}
  return p}
-function pwin(p){let d=[1];for(const c of CATS){const n=new Array(d.length+1).fill(0);d.forEach((v,i)=>{n[i]+=v*(1-p[c]);n[i+1]+=v*p[c]});d=n}return d.slice(5).reduce((a,b)=>a+b,0)}
+function pwin0(p){let d=[1];for(const c of CATS){const n=new Array(d.length+1).fill(0);d.forEach((v,i)=>{n[i]+=v*(1-p[c]);n[i+1]+=v*p[c]});d=n}return d.slice(5).reduce((a,b)=>a+b,0)}
+// Gemeinsamer Faktor x: pro Kategorie Siegchance gegeben x, dann über x mitteln (Gauss-Hermite, 5 Punkte)
+function condP(p,x){const z=p._z,q={};for(const c of CATS){const l=LOAD[c]*LOADK;q[c]=Math.abs(z[c])>=9?p[c]:Phi((z[c]+l*x)/Math.sqrt(1-l*l))}return q}
+function pwin(p){if(!p._z||!LOADK)return pwin0(p);let r=0;for(const [x,w] of GH)r+=w*pwin0(condP(p,x));return r}
 const sumT=(a,b)=>{const r=ZERO();for(const k in r)r[k]=a[k]+b[k];return r};
 let BASEC=null;
 // Gegner bekommen dasselbe Streaming wie du (gleiche Plätze und Adds), sonst ist der Vergleich einseitig
@@ -720,7 +730,7 @@ function simulate(N){
    const pairs=known[i].pairs.slice(),rest=known[i].rest.slice();
    for(let k=rest.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[rest[k],rest[j]]=[rest[j],rest[k]]}
    for(let k=0;k+1<rest.length;k+=2)pairs.push([rest[k],rest[k+1]]);
-   for(const [a,b] of pairs){const p=probs(scaleT(r.T[a],m[a]),scaleT(r.T[b],m[b]));for(const c of CATS){const x=Math.random();if(x<p[c]){rec[a].w++;rec[b].l++}else{rec[b].w++;rec[a].l++}}}
+   for(const [a,b] of pairs){const p0=probs(scaleT(r.T[a],m[a]),scaleT(r.T[b],m[b])),p=LOADK?condP(p0,gauss()):p0;for(const c of CATS){const x=Math.random();if(x<p[c]){rec[a].w++;rec[b].l++}else{rec[b].w++;rec[a].l++}}}
   });
   const ord=[...Array(n).keys()].map(t=>({t,r:(rec[t].w+.5*rec[t].t)/Math.max(1,rec[t].w+rec[t].l+rec[t].t)+Math.random()*1e-9})).sort((a,b)=>b.r-a.r);
   ord.forEach((x,k)=>{const o=out[x.t];o.dist[k]++;o.seed+=k+1;if(k<8)o.po++;if(k<4)o.top4++;if(k===0)o.first++});
