@@ -372,8 +372,9 @@ function project(p){const C=COMP?.[p.n];if(!C)return null;if(!LGR)LGR=lgRates();
  // Rollenwechsel (Start-Anteil letzte 3 Spiele weicht 50 %+ von der Saison ab): letzte 3 Spiele zählen 25 % (Backtest: Minutenfehler -5 bis -7 %)
  const f=PF(p);if(f&&f.m3!=null&&f.st3!=null&&f.ss!=null&&Math.abs(f.st3-f.ss)>=.5)mins=.75*mins+.25*f.m3;
  const st={};SK.forEach(k=>{const K=KCAT[k]*rf;st[k]=(WT[k]+K*LGR[k])/(WM+K)*mins});
- // 3er: Versuche sind stabil, die Quote kaum -> Quote mit 100 Versuchen Liga-Quote schrumpfen (Backtest: 3er-Fehler -1 bis -3 %)
- if(f&&f.tpa>0&&f.tpm>0){const L=lg3();st.tpm*=((f.tpm+100*L)/(f.tpa+100))/(f.tpm/f.tpa)}
+ // 3er: Versuche sind stabil, die Quote kaum -> Quote mit 100 Versuchen zur eigenen Vorsaison-Quote ziehen (die selbst mit 100 Versuchen Liga-Schnitt),
+ // ohne Vorsaison zum Liga-Schnitt (Backtest: 3er-Fehler -3 %, eigene Quote als Ziel etwas besser als Liga)
+ if(f&&f.tpa>0&&f.tpm>0){const L=lg3(),tg=f.ptpa>0?((f.ptpm||0)+100*L)/(f.ptpa+100):L;st.tpm*=((f.tpm+100*tg)/(f.tpa+100))/(f.tpm/f.tpa)}
  return st}
 let LG3=null;const lg3=()=>{if(LG3===null){let m=0,a=0;for(const x of window.PFORM_RAW||[]){m+=x.tpm||0;a+=x.tpa||0}LG3=a?m/a:.36}return LG3};
 function calcValues(){LGR=null;
