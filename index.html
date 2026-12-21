@@ -586,7 +586,8 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 function load(){try{let raw=localStorage.getItem(KEY);if(!raw&&localStorage.getItem(OLDKEY)){raw=localStorage.getItem(OLDKEY);localStorage.setItem(KEY,raw);localStorage.removeItem(OLDKEY)}const s=JSON.parse(raw||'null');if(s){if((s.projv||0)<2){delete s.pw;delete s.mrec;delete s.regk}if((s.projv||0)<3){delete s.cv;delete s.sdfg;delete s.sdft}s.projv=3;return Object.assign(clone(DEF),s)}}catch(e){}return clone(DEF)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
-const BASE=window.PLAYERS.map(r=>({n:r[0],t:r[1],o:r[2],s:r[3],st:{fgm:r[4],fga:r[5],ftm:r[6],fta:r[7],tpm:r[8],pts:r[9],reb:r[10],ast:r[11],stl:r[12],blk:r[13],to:r[14]},ms:r[15],ml:r[16],gp:r[17],gpp:r[18],tgp:r[19],pos:(window.POS[r[0]]||'SF,PF').split(',')}));
+const BASE=window.PLAYERS.map(r=>({n:r[0],t:r[1],o:r[2],s:r[3],st:{fgm:r[4],fga:r[5],ftm:r[6],fta:r[7],tpm:r[8],pts:r[9],reb:r[10],ast:r[11],stl:r[12],blk:r[13],to:r[14]},ms:r[15],ml:r[16]>0||!(r[15]>0)?r[16]:r[15],// ohne Spiel in den letzten 30 Tagen liefert Yahoo 0: dann Saisonminuten
+ gp:r[17],gpp:r[18],tgp:r[19],pos:(window.POS[r[0]]||'SF,PF').split(',')}));
 const BY=Object.fromEntries(BASE.map(p=>[p.n,p]));
 
 // ---------- model ----------
@@ -689,6 +690,7 @@ const COMP=(()=>{const R=window.PCOMP_RAW;if(!R||!R.length)return window.COMP||n
  const seg=(x,pre,suf,gp,mn)=>gp>0?[gp,mn||0,...['fgm','fga','ftm','fta','tpm','pts','reb','ast','stl','blk','tov'].map(k=>x[pre+k+suf]||0)]:null;
  for(const p of BASE){const x=by[nk(p.n)]||by['~'+ini(p.n)];if(!x)continue;// Yahoo kürzt manchmal den Vornamen (N. Alexander-Walker)
   if(p.tgp===undefined){p.gp=x.gp;p.tgp=x.tgp;p.gpp=x.pgp}
+  if(x.min>0){p.ms=x.min;p.ml=x.gp30>0?x.min30:x.min}
   if(own){if(x.team)p.t=x.team;out[p.n]=[seg(x,'','',x.gp,x.min),seg(x,'p','',x.pgp,x.pmin),seg(x,'','30',x.gp30,x.min30)]}}
  return out})();
 let LGR=null;
