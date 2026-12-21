@@ -230,7 +230,7 @@ ul.tips li{margin:6px 0}
  <div class="grid2">
   <div class="box"><h3>Deine Strategie: welche Kategorien zählen?</h3><p class="muted">Wähle pro Kategorie, ob sie für dein Team voll zählt, halb oder gepuntet wird (du gibst sie bewusst auf). Daraus entsteht „Dein Rang“, und danach richten sich Trades, Aufstellung und Streamer. Die Gegner werden immer mit allen 9 Kategorien bewertet.</p><div id="wts"></div></div>
   <div class="box"><h3>Modell</h3>
-   <label for="paddlag">Neu geholte Spieler spielen</label><select id="paddlag"><option value="0">am selben Tag (Yahoo „Daily – Today“)</option><option value="1">erst am nächsten Tag („Daily – Tomorrow“)</option></select>
+   <label for="paddlag">Neu geholte Spieler spielen</label><select id="paddlag"><option value="1">erst am nächsten Tag (Yahoo „Daily – Tomorrow“, so in dieser Liga)</option><option value="0">am selben Tag („Daily – Today“)</option></select>
    <label for="ppool">Spielerpool für z-Werte (12 Teams × 13)</label><input type="number" id="ppool">
    <label for="pavail">Standard-Verfügbarkeit, % der Spiele</label><input type="number" id="pavail">
    <label for="ptrend">Minuten-Trend zusätzlich gewichten (0 = nur Mischung, 1 = voll nach Minuten der letzten 30 Tage)</label><input type="number" id="ptrend" step="0.1">
@@ -284,7 +284,7 @@ const NBA=Object.keys(window.GAMES).sort();
 const SL=['PG','SG','G','SF','PF','F','C','C','UT','UT'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DEF={w:{fg:1,ft:1,tpm:1,pts:1,reb:1,ast:1,stl:1,blk:1,to:1},pool:156,avail:90,trend:0,fair:.5,slots:1,adds:4,
- cv:{tpm:.22,pts:.12,reb:.12,ast:.15,stl:.25,blk:.28,to:.18},sdfg:.025,sdft:.04,opps:STORD.filter(i=>i!==ME).slice(0,4),drop:{},nt:{},ov:{},roster:13,seed:Math.max(1,Math.min(8,STORD.indexOf(ME)+1||8))};
+ cv:{tpm:.22,pts:.12,reb:.12,ast:.15,stl:.25,blk:.28,to:.18},sdfg:.025,sdft:.04,opps:STORD.filter(i=>i!==ME).slice(0,4),drop:{},nt:{},ov:{},roster:13,addlag:1,seed:Math.max(1,Math.min(8,STORD.indexOf(ME)+1||8))};
 const KEY='trade-labor-v1:'+TEAMS[ME],OLDKEY='trade-labor-v1';
 let S, UI={tab:'matchups',partner:5,give:[],get:[],fa:'',fadrop:'',pweek:0,popp:3};
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -362,7 +362,7 @@ function streamPlan(L,scn,key='gB',X=PCTX){
  const days=L.days.map(x=>({pl:x.pl.slice(),match:x.match.slice()}));
  const addsLeft=Array(X.nW).fill(S.adds),plans=[],W=Array.from({length:X.nW},ZERO);
  for(let sl=0;sl<S.slots;sl++){
-  const C=cands.length,ND=X.dk.length,A=S.adds,lag=+S.addlag===1;
+  const C=cands.length,ND=X.dk.length,A=S.adds,lag=S.addlag!==0;
   if(!C||!ND)break;
   const val=cands.map(p=>X.dk.map((d,di)=>{if(!X.plays(p,di))return 0;const pl=days[di].pl.concat([p]),m=days[di].match.slice();return tryP(pl,pl.length-1,m,{})?V[p.n][key]*X.av(p):0}));
   // dp[d][c][k]
@@ -716,7 +716,7 @@ function renderParams(){
  document.getElementById('wts').innerHTML=CATS.map(c=>{const v=+S.w[c],o=[[1,'zählt voll'],[.5,'zählt halb'],[0,'Punt']];if(!o.some(x=>x[0]===v))o.push([v,'eigener Wert '+v]);return `<label for="w-${c}">${CL[c]}</label><select id="w-${c}" data-w="${c}">${o.map(([x,l])=>`<option value="${x}"${x===v?' selected':''}>${l}</option>`).join('')}</select>`}).join('');
  document.getElementById('cvs').innerHTML=`<label for="sdfg">FG%</label><input type="number" step="0.005" id="sdfg" value="${S.sdfg}"><label for="sdft">FT%</label><input type="number" step="0.005" id="sdft" value="${S.sdft}">`+Object.keys(S.cv).map(c=>`<label for="cv-${c}">${CL[c]}</label><input type="number" step="0.01" id="cv-${c}" data-cv="${c}" value="${S.cv[c]}">`).join('');
  document.getElementById('poppstream').checked=S.oppstream!==false;
- document.getElementById('paddlag').value=String(+S.addlag||0);
+ document.getElementById('paddlag').value=String(S.addlag===0?0:1);
  for(const [id,k] of [['proster','roster'],['ppool','pool'],['pavail','avail'],['ptrend','trend'],['pfair','fair'],['pslots','slots'],['padds','adds']])document.getElementById(id).value=S[k];
  document.getElementById('opps').innerHTML=TEAMS.map((n,i)=>i).filter(i=>i!==ME).map(i=>`<label class="chk"><input type="checkbox" data-opp="${i}"${S.opps.includes(i)?' checked':''}>${esc(TEAMS[i])}<small>${esc(window.STANDINGS[TEAMS[i]])}</small></label>`).join('');
  document.getElementById('drops').innerHTML=BASE.filter(p=>owner0(p)===ME).sort((a,b)=>V[b.n].vB-V[a.n].vB).map(p=>`<label class="chk"><input type="checkbox" data-drop="${esc(p.n)}"${S.drop[p.n]?' checked':''}>${esc(p.n)}<small>dein Rang ${V[p.n].rkB}</small></label>`).join('');
