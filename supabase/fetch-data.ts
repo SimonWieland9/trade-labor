@@ -246,6 +246,10 @@ async function buildModel() {
   const STANDINGS: Record<string, string> = {};
   for (const t of [...Y.teams].sort((a: any, b: any) => a.rank - b.rank)) STANDINGS[TEAMS[idx[t.id]]] = `${t.w}-${t.l}${t.t ? "-" + t.t : ""}`;
   const PLAYERS: any[] = [], POS: Record<string, string> = {};
+  // Teamspiele bisher (für Ausfallquote / Load Management)
+  const todayET = new Date(Date.now() - 2 * 3600e3).toLocaleDateString("sv-SE", { timeZone: "America/New_York" });
+  const TGP: Record<string, number> = {};
+  for (const d of Object.keys(SC.all)) if (d < todayET) for (const t of SC.all[d]) TGP[t] = (TGP[t] ?? 0) + 1;
   for (const p of Y.players) {
     if (!p.name) continue;
     const parts: [number, any][] = [];
@@ -258,7 +262,7 @@ async function buildModel() {
     const v = Array(11).fill(0);
     for (const [w, x] of parts) x.v.forEach((y: number, i: number) => (v[i] += (w / W) * y));
     const own = p.owner != null && idx[p.owner] !== undefined ? idx[p.owner] : -1;
-    PLAYERS.push([p.name, p.team, own, p.status || "", ...v.map(r2), Math.round(c?.min ?? pv?.min ?? 0), Math.round(l?.min ?? c?.min ?? 0)]);
+    PLAYERS.push([p.name, p.team, own, p.status || "", ...v.map(r2), Math.round(c?.min ?? pv?.min ?? 0), Math.round(l?.min ?? c?.min ?? 0), c?.gp ?? 0, pv?.gp ?? 0, TGP[p.team] ?? 0]);
     if (p.pos?.length) POS[p.name] = p.pos.join(",");
   }
   const DAYS = SC.playoff_days;
