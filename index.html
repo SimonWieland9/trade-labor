@@ -609,7 +609,7 @@ const stOf=p=>INJS[nk(p.n)]||p.s;
 function avDay(p,d){const a=ovA(p);if(a!==null)return a;const s0=stOf(p);if(s0==='OFS')return 0;const r=retOf(p);if(r&&d<r)return 0;const h=health(p);
  if(!r&&OUTS.includes(s0)){if(d<addD(TODAY,7))return 0;if(d<addD(TODAY,14))return .5*h;return h*(S.outpo??60)/100*endF(p,d)}
  if(DTD.includes(s0)&&d<addD(TODAY,3))return .6*h*b2bF(p,d)*endF(p,d);return h*b2bF(p,d)*endF(p,d)}
-// Mitspieler fehlen: Zuwachs pro Spiel aus den Spielen ohne ihn (Supabase injury_boost_mv, alle 3 Stunden neu, zur Null gezogen mit 4 Spielen).
+// Mitspieler fehlen: Zuwachs pro Spiel aus den Spielen ohne ihn (Supabase injury_boost_all, alle 3 Stunden neu, zur Null gezogen mit 4 Spielen).
 // Pro Tag: (Fehl-Chance des gemeldet verletzten Mitspielers an diesem Tag - wie oft er bisher fehlte) x Zuwachs, höchstens +8 Minuten pro Spieler.
 // Backtest Vorsaison 21.12. (3517 Fälle, 14 Tage): mit bekanntem Ausfall Minutenfehler -6 %, Punkte -2 %.
 let IBM=null,XBY=null;const IB=()=>{if(!IBM){IBM={};for(const r of window.IBOOST_RAW||[])(IBM[nk(r.yname)]??=[]).push(r)}return IBM};
@@ -1296,7 +1296,7 @@ async function rest(){
 }
 async function rest0(h,fetch){
  const [m,i]=await Promise.all([fetch(SB+'/rest/v1/snapshots?kind=in.(model,season)&select=kind,data,fetched_at',{headers:h}),fetch(SB+'/rest/v1/injuries?select=name,nba_team,status,detail,return_date,source,first_seen,last_changed&order=last_changed.desc',{headers:h})]);
- let rmin=null,pform=null,twp=null,ib=null;try{const [r,f,tw,bo]=await Promise.all([fetch(SB+'/rest/v1/recent_min?select=name,gp,min',{headers:h}),fetch(SB+'/rest/v1/player_form?select=*',{headers:h}),fetch(SB+'/rest/v1/team_wp?select=*',{headers:h}),fetch(SB+'/rest/v1/injury_boost_mv?select=*',{headers:h})]);if(r.ok)rmin=await r.json();if(f.ok)pform=await f.json();if(tw.ok)twp=await tw.json();if(bo.ok)ib=await bo.json()}catch(e){}
+ let rmin=null,pform=null,twp=null,ib=null;try{const [r,f,tw,bo]=await Promise.all([fetch(SB+'/rest/v1/recent_min?select=name,gp,min',{headers:h}),fetch(SB+'/rest/v1/player_form?select=*',{headers:h}),fetch(SB+'/rest/v1/team_wp?select=*',{headers:h}),fetch(SB+'/rest/v1/injury_boost_all?select=*',{headers:h})]);if(r.ok)rmin=await r.json();if(f.ok)pform=await f.json();if(tw.ok)twp=await tw.json();if(bo.ok)ib=await bo.json()}catch(e){}
  if(!m.ok||!i.ok)throw new Error('rest');const mj=await m.json(),ij=await i.json(),mo=mj.find(r=>r.kind==='model'),se=mj.find(r=>r.kind==='season');if(!mo&&!ij.length)throw new Error('leer');
  return {model:mo?.data||null,at:mo?.fetched_at||null,inj:ij,season:se?.data||null,rmin,pform,twp,ib};
 }
@@ -1310,7 +1310,7 @@ async function viaMcp(){
  const se=await q("select data from snapshots where kind='season'");
  const inj=await q("select name,nba_team,status,detail,return_date,source,first_seen,last_changed from injuries order by last_changed desc");
  let rmin=null,pform=null,twp=null;try{rmin=await q("select name,gp,min from recent_min");pform=await q("select * from player_form");twp=await q("select * from team_wp")}catch(e){}
- let ib=null;try{ib=await q("select * from injury_boost_mv")}catch(e){}
+ let ib=null;try{ib=await q("select * from injury_boost_all")}catch(e){}
  return {model:m[0].data,at:m[0].fetched_at,inj,season:se[0]?.data||null,rmin,pform,twp,ib};
 }
 const st=t=>{const e=document.getElementById('livestate');if(e)e.textContent=t};
