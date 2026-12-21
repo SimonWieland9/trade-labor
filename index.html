@@ -628,7 +628,7 @@ function boostAt(p,d){if(S.ibst===0)return null;const L=IB()[nk(p.n)];if(!L||S.o
   // Anteil dieser Saison, falls vorhanden (n_out enthält auch Spiele der Vorsaison)
   const past=r.s_out+r.s_with>=5?r.s_out/(r.s_out+r.s_with):r.n_out/(r.n_out+r.n_with);let e=(1-avDay(x,d))-past;if(e<.05)continue;
   // Seine Ausfälle stecken schon in den Minuten der letzten 7 Tage: der Zuwachs zählt nur für den Saisonteil
-  e*=(1-(S.mrec??.4))*ibSh(r);
+  e*=(1-mrecAt(d))*ibSh(r);
   o??={_min:0};o._min+=e*(r.dmin||0);for(const k in BKEY)o[k]=(o[k]||0)+e*(r[BKEY[k]]||0)}
  // Mehrere Mitspieler fehlen gleichzeitig: Zuwachs nicht einfach addieren, höchstens 8 Minuten mehr
  if(o&&o._min>8){const f=8/o._min;for(const k in BKEY)o[k]*=f}if(o)delete o._min;
@@ -647,11 +647,11 @@ function returnCut(p,d,L=IB()[nk(p.n)]){if(!L||S.ibst===0)return null;let best=n
   // Wenige Spiele mit ihm: Vergleichswert unsicher, Abzug zur Null ziehen (4 Spiele, wie beim Zuwachs)
   e*=r.n_with/(r.n_with+4);
   // Spielt er schon wieder, zeigen die Minuten der letzten 7 Tage den Rückgang bereits
-  if(!out)e*=1-(S.mrec??.4);
+  if(!out)e*=1-mrecAt(d);
   if(r.dmin>0&&-e*r.dmin>8)e=-8/r.dmin;
   const g=-e*((r.dpts||0)+(r.dreb||0)*1.2+(r.dast||0)*1.5+(r.dmin||0)*.5);if(g>0&&(!best||g>best.g))best={g,x:r.xname,ret:out?ret:'',e,r}}
  if(!best)return null;const o={};for(const k in BKEY)o[k]=best.e*(best.r[BKEY[k]]||0);return {d:o,x:best.x,ret:best.ret}}
-let STDC={};function stD(p,d){const key=p.n+'|'+d;if(key in STDC)return STDC[key];const v=V[p.n],b=boostAt(p,d);let r=v.st0||v.st;
+let STDC={};function stD(p,d){const key=p.n+'|'+d;if(key in STDC)return STDC[key];const v=V[p.n],b=boostAt(p,d);let r=d<addD(TODAY,14)&&v.stN?v.stN:v.st0||v.st;
  if(b){r={...r};for(const k in b)r[k]=Math.max(0,r[k]+b[k])}return STDC[key]=r}
 // Projizierte Spiele übrig (diese Saison inkl. Playoffs), Summe der Tages-Verfügbarkeit
 function gamesLeft(p,to='2027-04-04'){const t=team(p),D={...(window.SEASON?.REGDAYS||{}),...(window.DAYS||{})};let s=0;for(const d in D)if(d>=TODAY&&d<=to&&D[d].includes(t))s+=avDay(p,d);return s}
@@ -685,13 +685,16 @@ let RMINM=null;const RMIN=()=>{if(!RMINM&&window.RMIN_RAW){RMINM={};for(const x 
 function lgRates(){const T=Object.fromEntries(SK.map(k=>[k,0]));let M=0;
  for(const n in COMP){const c=COMP[n][0];if(!c||c[0]<10)continue;const m=c[0]*c[1];M+=m;SK.forEach((k,i)=>T[k]+=c[0]*c[2+i])}
  return Object.fromEntries(SK.map(k=>[k,M?T[k]/M:0]))}
-function project(p){const C=COMP?.[p.n];if(!C)return null;if(!LGR)LGR=lgRates();
+// Minuten der letzten 7 Tage: für die nächsten 14 Tage Regler (Standard 40 %), weiter weg nur 37,5 % davon (Standard 15 %).
+// Prüfung 22.12. (aus Sicht 21.12. auf Feb./März und Playoffwochen, 2024-25 und 2025-26): mit 40 % Fehler höher, mit 0-20 % tiefer; kurzfristig bleibt 40 % am besten.
+const MRF=.375,mrecAt=d=>(S.mrec??.4)*(d&&d>=addD(TODAY,14)?MRF:1);
+function project(p,mrec=S.mrec){const C=COMP?.[p.n];if(!C)return null;if(!LGR)LGR=lgRates();
  const [c,pv,l]=C,w=S.pw||DEF.pw,wc=Math.max(.05,w.cur),parts=[[c,w.cur],[pv,w.prev],[l,(w.l30)*(pv?1:1.5)]];
  let WM=0;const WT=Object.fromEntries(SK.map(k=>[k,0])),WK=Object.fromEntries(SK.map(k=>[k,0]));
  for(const [x,wi] of parts){if(!x||!x[0]||!wi)continue;const m=x[0]*x[1],isP=x===pv;WM+=wi/wc*m;SK.forEach((k,i)=>{const wk=isP?wi*PREVC[k]/.4:wi;WK[k]+=wk/wc*m;WT[k]+=wk/wc*x[0]*x[2+i]})}
  const rf=S.regf??1;if(WM<=0)return null;
  const r7=RMIN()?.[nk(p.n)],lm=r7&&r7[0]>=2?r7[1]:l&&l[0]>=3?l[1]:null,cm=c&&c[0]>0?c[1]:null,pm=pv&&pv[0]>0?pv[1]:0;
- let mins=lm!==null&&cm!==null?S.mrec*lm+(1-S.mrec)*cm:cm??lm??pm;
+ let mins=lm!==null&&cm!==null?mrec*lm+(1-mrec)*cm:cm??lm??pm;
  // Rollenwechsel (Start-Anteil letzte 3 Spiele weicht 50 %+ von der Saison ab): letzte 3 Spiele zählen 25 % (Backtest: Minutenfehler -5 bis -7 %)
  const f=PF(p);if(f&&f.m3!=null&&f.st3!=null&&f.ss!=null&&Math.abs(f.st3-f.ss)>=.5)mins=.75*mins+.25*f.m3;
  const st={};SK.forEach(k=>{const K=KCAT[k]*rf;st[k]=WK[k]+K>0?(WT[k]+K*LGR[k])/(WK[k]+K)*mins:0});
@@ -703,12 +706,12 @@ let LG3=null;const lg3=()=>{if(LG3===null){let m=0,a=0;for(const x of window.PFO
 function calcValues(){LGR=null;
  V={};
  for(const p of BASE){
-  const f=(S.ov[p.n]?.f??100)/100,pj=project(p);
-  const tr=!pj&&p.ms>0?1+S.trend*(p.ml/p.ms-1):1,src=pj||p.st;
-  const st={};for(const k in p.st)st[k]=src[k]*f*tr;
-  V[p.n]={st,proj:!!pj};
+  const f=(S.ov[p.n]?.f??100)/100,pj=project(p,S.mrec*MRF),pjN=project(p);
+  const tr=!pj&&p.ms>0?1+S.trend*(p.ml/p.ms-1):1,src=pj||p.st,srcN=pjN||p.st;
+  const st={},stN={};for(const k in p.st){st[k]=src[k]*f*tr;stN[k]=srcN[k]*f*tr}
+  V[p.n]={st,stN,proj:!!pj};
  }
- STDC={};for(const p of BASE){const v=V[p.n];v.st0=v.st;if(!IB()[nk(p.n)])continue;const acc={};let n=0;for(const d of DK){const b=boostAt(p,d);n++;if(b)for(const k in b)acc[k]=(acc[k]||0)+b[k]}
+ STDC={};GDC={};for(const p of BASE){const v=V[p.n];v.st0=v.st;if(!IB()[nk(p.n)])continue;const acc={};let n=0;for(const d of DK){const b=boostAt(p,d);n++;if(b)for(const k in b)acc[k]=(acc[k]||0)+b[k]}
   if(Object.keys(acc).length){v.st={...v.st0};for(const k in acc)v.st[k]=Math.max(0,v.st[k]+acc[k]/n);v.ib=acc.pts/n}}
  let pool=[...BASE].sort((a,b)=>V[b.n].st.pts-V[a.n].st.pts).slice(0,S.pool);
  let mu,sd,lgf,lgt;
@@ -731,6 +734,9 @@ function calcValues(){LGR=null;
  for(const p of BASE){const t=team(p);V[p.n].gw=[0,0,0];V[p.n].days=[];
   DK.forEach((d,i)=>{if(DAYS[d].includes(t)){V[p.n].gw[WEEK(d)]++;V[p.n].days.push(i)}})}
 }
+// Wert eines Spielers an einem Tag (mit Zuwachs bei fehlenden Mitspielern, kurz- oder langfristige Minuten), gleiche Skala wie V.g9/V.gB
+let GDC={};function gD(p,d,key){const k=p.n+'|'+d+'|'+key;if(k in GDC)return GDC[k];const x=stD(p,d),{sd,lgf,lgt}=M;let g=0;
+ for(const c of CATS){const r=c==='fg'?x.fgm-lgf*x.fga:c==='ft'?x.ftm-lgt*x.fta:c==='to'?-x.to:x[c];g+=(key==='gB'?S.w[c]:1)*r/sd[c]}return GDC[k]=g}
 const elig=(pos,s)=>s==='UT'||(s==='G'?pos.includes('PG')||pos.includes('SG'):s==='F'?pos.includes('SF')||pos.includes('PF'):pos.includes(s));
 function tryP(pl,i,match,seen){for(let s=0;s<SL.length;s++){if(seen[s]||!elig(pl[i].pos,SL[s]))continue;seen[s]=1;if(match[s]<0||tryP(pl,match[s],match,seen)){match[s]=i;return true}}return false}
 const ownerOf=(p,scn)=>scn&&p.n in scn?scn[p.n]:owner0(p);
@@ -748,7 +754,7 @@ function lineup(t,scn,X=PCTX){
  const ros=rosterOf(t,scn,X),key=t===ME?'gB':'g9';
  const W=Array.from({length:X.nW},ZERO),days=[];
  X.dk.forEach((d,di)=>{
-  const pl=ros.filter(p=>X.plays(p,di)&&X.av(p,di)>0).sort((a,b)=>V[b.n][key]-V[a.n][key]);
+  const pl=ros.filter(p=>X.plays(p,di)&&X.av(p,di)>0).sort((a,b)=>gD(b,d,key)-gD(a,d,key));
   const match=SL.map(()=>-1),on=[];
   pl.forEach((p,i)=>{if(tryP(pl,i,match,{}))on.push(p)});
   for(const p of on)addTo(W[X.wk(d)],stD(p,d),X.av(p,di));
@@ -771,7 +777,7 @@ function streamPlan(L,scn,key='gB',X=PCTX){
  for(let sl=0;sl<S.slots;sl++){
   const C=cands.length,ND=X.dk.length,A=S.adds,lag=S.addlag!==0;
   if(!C||!ND)break;
-  const val=cands.map(p=>X.dk.map((d,di)=>{if(!X.plays(p,di))return 0;const pl=days[di].pl.concat([p]),m=days[di].match.slice();return tryP(pl,pl.length-1,m,{})?V[p.n][key]*X.av(p,di):0}));
+  const val=cands.map(p=>X.dk.map((d,di)=>{if(!X.plays(p,di))return 0;const pl=days[di].pl.concat([p]),m=days[di].match.slice();return tryP(pl,pl.length-1,m,{})?gD(p,d,key)*X.av(p,di):0}));
   // dp[d][c][k]
   const NEG=-1e9,dp=[],bk=[];
   for(let d=0;d<ND;d++){dp.push(new Float64Array(C*(A+1)).fill(NEG));bk.push(new Int32Array(C*(A+1)).fill(-1))}
@@ -802,8 +808,12 @@ const cmp=(d,s)=>s>0?Phi(d/s):d>0?1:d<0?0:.5;
 // (z. B. Punkte/3er 0,79 korreliert), mal 0,75 (bester Wert im Test 2024-25 und 2025-26: Siegchancen besser kalibriert). TO zählt umgekehrt.
 const LOAD={fg:.25,ft:0,tpm:.85,pts:.9,reb:.83,ast:.8,stl:.6,blk:.5,to:-.72},LOADK=.75;
 const GH=[[-2.0201828705,.0199532421],[-.9585724646,.3936193232],[0,.9453087205],[.9585724646,.3936193232],[2.0201828705,.0199532421]].map(([x,w])=>[x*Math.SQRT2,w/Math.sqrt(Math.PI)]);
-function probs(A,B){const p={},z={};Object.defineProperty(p,'_z',{value:z,enumerable:false});
- const cmpz=(c,d,s)=>{z[c]=s>0?d/s:d>0?9:d<0?-9:0;return cmp(d,s)};
+// Vorlauf: je weiter die Woche weg ist, desto unsicherer die Prognose (Verletzungen, Trades, Form). Prüfung 22.12. in 2024-25 und 2025-26:
+// Siegchancen pro Kategorie sind aus Sicht Dezember für März zu sicher, beste Dämpfung z x 0,8; 4 Wochen vorher x 0,87; nächste Woche passt (x 1).
+const zF=d=>{if(!d)return 1;const n=(new Date(d+'T12:00:00Z')-new Date(TODAY+'T12:00:00Z'))/864e5;return n<=7?1:n<=28?lerp(n,7,28,1,.87):lerp(n,28,56,.87,.8)};
+const pwStart=w=>DK.find(d=>WEEK(d)===w);
+function probs(A,B,f=1){const p={},z={};Object.defineProperty(p,'_z',{value:z,enumerable:false});
+ const cmpz=(c,d,s)=>{s=s/f;z[c]=s>0?d/s:d>0?9:d<0?-9:0;return cmp(d,s)};
  const sc=T=>{const g=T.vg??T.g;return g>0?Math.sqrt(GREF/g):0}, P=T=>T.p||T;
  const pct=(m,a,sd)=>{const ra=A[a]?A[m]/A[a]:0,rb=B[a]?B[m]/B[a]:0;const sa=A[a]?sd*sc(A)*P(A)[a]/A[a]:0,sb=B[a]?sd*sc(B)*P(B)[a]/B[a]:0;return [ra-rb,Math.sqrt(sa*sa+sb*sb)]};
  {const [d,s]=pct('fgm','fga',S.sdfg);p.fg=cmpz('fg',d,s)}{const [d,s]=pct('ftm','fta',S.sdft);p.ft=cmpz('ft',d,s)}
@@ -823,7 +833,7 @@ function compute(scn,fixedStream){
  const me=[0,1,2].map(w=>sumT(L[ME].W[w],SP.W[w]));
  return {L,SP,me};
 }
-function vsTeam(C,t,w,meT){return probs(meT||C.me[w],C.L[t].W[w])}
+function vsTeam(C,t,w,meT){return probs(meT||C.me[w],C.L[t].W[w],zF(pwStart(w)))}
 
 
 // ---------- Saison (Regular Season) ----------
@@ -1058,7 +1068,7 @@ function renderPlan(){
  const C=BASEC,w=UI.pweek,t=UI.popp;
  const sel=document.getElementById('popp');sel.innerHTML=TEAMS.map((n,i)=>i).filter(i=>i!==ME).map(i=>`<option value="${i}"${i===t?' selected':''}>${esc(TEAMS[i])}</option>`).join('');
  document.getElementById('pweek').value=w;
- const A=C.me[w],B=C.L[t].W[w],p=probs(A,B);
+ const A=C.me[w],B=C.L[t].W[w],p=probs(A,B,zF(pwStart(w)));
  let h=`<div class="plan2"><div>${duel(A,B,p,esc(TEAMS[t]))}</div><div>`;
  // marginal streamer value for this matchup
  const ros=new Set(BASE.filter(q=>owner0(q)>=0).map(q=>q.n));
@@ -1082,14 +1092,14 @@ function renderSeason(){
  document.getElementById('sinfo').innerHTML=src?'Wochen und Gegner kommen direkt aus Yahoo. Die laufende Woche rechnet mit dem echten Zwischenstand plus Projektion für die restlichen Tage.':'Die Wochen sind aus dem NBA-Spielplan abgeleitet (Montag bis Sonntag, All-Star-Pause mit der Folgewoche zusammen). Die Gegner kennt die Seite erst, wenn Yahoo freigeschaltet ist. Bis dahin wählst du deinen Gegner pro Woche selbst aus.';
  if(UI.swk===undefined||UI.swk>=R.length)UI.swk=0;
  let h=`<thead><tr><th>Woche</th><th>Gegner</th><th class="c">Siegchance</th><th></th></tr></thead><tbody>`;
- R.forEach((r,i)=>{const o=oppOf(i,ME),B=o>=0?r.T[o]:avgOpp(R,i),p=probs(r.T[ME],B),E=CATS.reduce((a,c)=>a+p[c],0),P=pwin(p),wk=r.w.week,note=(S.wnotes||{})[wk];
+ R.forEach((r,i)=>{const o=oppOf(i,ME),B=o>=0?r.T[o]:avgOpp(R,i),p=probs(r.T[ME],B,zF(r.w.start)),E=CATS.reduce((a,c)=>a+p[c],0),P=pwin(p),wk=r.w.week,note=(S.wnotes||{})[wk];
   const sel=r.w.pairs?`<span class="nm">${esc(o>=0?TEAMS[o]:'–')}</span>`:`<select data-wopp="${wk}" aria-label="Gegner Woche ${wk}"><option value="-1">Gegner offen (Liga-Schnitt)</option>${TEAMS.map((n,t)=>t).filter(t=>t!==ME).map(t=>`<option value="${t}"${t===o?' selected':''}>${esc(TEAMS[t])}</option>`).join('')}</select>`;
   h+=`<tr class="${i===UI.swk?'me':''}"><td class="a"><span class="nm">Woche ${wk}${r.live?' <span class="pill mid">läuft</span>':''}</span><span class="sb">${dd(r.w.start)}–${dd(r.w.end)} · ${Math.round(r.T[ME].g)} : ${Math.round(B.g)} Einsätze${note?' · '+esc(note.slice(0,40))+(note.length>40?'…':''):''}</span></td><td class="p" style="flex:1 1 55%;order:1">${sel}</td><td class="c r">${cell(P,f1(E)+' Kat.')}</td><td class="p" style="order:2;text-align:right"><button type="button" class="${i===UI.swk?'':'ghost '}sm" data-swk="${i}">${i===UI.swk?'gewählt':'planen'}</button></td></tr>`});
  box.innerHTML=h+'</tbody>';
  renderWeek();
 }
 function renderWeek(){
- const R=seasonCalc(),i=UI.swk,r=R[i];if(!r)return;const wk=r.w.week,o=oppOf(i,ME),B=o>=0?r.T[o]:avgOpp(R,i),A=r.T[ME],p=probs(A,B);
+ const R=seasonCalc(),i=UI.swk,r=R[i];if(!r)return;const wk=r.w.week,o=oppOf(i,ME),B=o>=0?r.T[o]:avgOpp(R,i),A=r.T[ME],p=probs(A,B,zF(r.w.start));
  const on=o>=0?esc(TEAMS[o]):'Liga-Schnitt';
  let h=`<h2 style="margin:32px 0 14px">Woche ${wk} <span class="muted" style="font-weight:500">${dd(r.w.start)}–${dd(r.w.end)}</span></h2>${duel(A,B,p,on,r.live?' offen':'')}${r.live?'<p class="muted" style="margin-top:8px">Werte sind Zwischenstand plus Projektion der restlichen Tage.</p>':''}`;
  const D=r.D[ME],X=D.X,od=o>=0?r.D[o]:null;
