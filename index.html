@@ -336,7 +336,7 @@ function b2bF(p,d){if(S.b2b===0)return 1;const f=PF(p);if(!f||!f.b2b_n)return 1;
 // Mitte 29 % (vorher 18 %), Top-Teams 19 % (vorher 14 %). Faktor auf die Verfügbarkeit, Siegquote mit 10 Spielen zu 50 % gezogen.
 let TWP=null;const teamWp=t=>{if(!TWP){TWP={};for(const x of window.TEAMWP_RAW||[])TWP[x.team]=(x.w+5)/(x.gp+10)}return TWP[t]};
 const lerp=(x,x0,x1,y0,y1)=>y0+(y1-y0)*Math.max(0,Math.min(1,(x-x0)/(x1-x0)));
-function endF(p,d){const k=(S.tankp??75)/100;if(!k||d<'2027-03-15')return 1;const w=teamWp(team(p));if(w===undefined)return 1;const f=w<.45?lerp(w,.25,.45,.49,.88):lerp(w,.45,.7,.88,.95);return Math.max(0,1-k*(1-f))}
+function endF(p,d){const k=(S.tankp??75)/100;if(!k||d<'2027-03-15')return 1;const w=teamWp(team(p));if(w===undefined)return 1;const f=w<.45?lerp(w,.25,.45,.49,.86):lerp(w,.45,.7,.86,.91);return Math.max(0,1-k*(1-f))}
 // Verfügbarkeit an einem Tag (0..1)
 // Status: CBS (aktueller) vor Yahoo
 const stOf=p=>INJS[nk(p.n)]||p.s;
