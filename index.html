@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trade-Labor</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#00a862">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Trade-Labor">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="claude:search" content="Ein Werkzeug für eine Yahoo-Fantasy-Basketball-Liga (9 Kategorien, Head-to-Head). Man baut Trades, vergleicht Playoff-Matchups vor und nach dem Trade, plant Streamer für die drei Playoff-Wochen mit Tagesspielplan, Back-to-backs und Stash-Liste und passt Modellparameter wie Kategoriegewichte an. Grüne Kopfzeile, Tabellen und Balken wie ein Sport-Dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e8f3ec);--mute:light-dark(#5b6168,#9db3a7);--line:light-dark(#dfe6e2,#1d3328);--mist:light-dark(#eafaf2,#0e2419);--green:#00a862;--band:light-dark(#00a862,#0b3d26);--bad:light-dark(#d23b3b,#ff7a7a);--good:light-dark(#00864e,#3fd68d);--card:light-dark(#f6fbf8,#0c1d14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(30px,5vw,46px)}h2{font-size:26px;margin-top:1.2em}h3{font-size:19px;margin-top:1em}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+header{background:var(--band);color:#fff;padding:26px 16px 0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header .wrap{padding:0}
+[hidden]{display:none!important}
+header{position:sticky;z-index:20}
+@media(max-width:600px){
+ header{padding-top:14px}
+ .sub{display:none}
+ h1{font-size:24px}
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:10px}
+ .kpi{padding:8px 10px}.kpi b{font-size:22px}.kpi span{font-size:12px}
+ nav a{padding:10px 12px;font-size:14px}
+ h2{font-size:22px}
+ td .heat{display:flex;flex-direction:column;align-items:center;line-height:1.2;white-space:nowrap}td .heat i{display:none}td .heat small{font-size:12px}
+ .teampick select{min-width:0;flex:1}
+}
+.teampick label{color:#fff;font-weight:600;margin:0}
+.teampick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;font-size:14px}.teampick select{width:auto;min-width:200px;background:#fff;color:#0b0b10;border:0}#livestate{opacity:.9}
+#pickfirst{padding:30px 0}
+.why{font-size:13px;color:var(--mute);max-width:420px}
+.banner{background:var(--mist);border:1px solid var(--green);border-radius:10px;padding:10px 14px;margin:14px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.sub{opacity:.85;margin:0 0 18px;max-width:70ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;background:rgba(255,255,255,.25);border-radius:10px;overflow:hidden;margin-bottom:18px}
+.kpi{background:var(--band);padding:12px 14px}.kpi b{display:block;font:700 34px/1.1 "Space Grotesk",sans-serif}.kpi span{font-size:13px;opacity:.9}
+nav{display:flex;gap:4px;overflow-x:auto;padding-top:4px}
+nav a{flex:none;color:#fff;text-decoration:none;padding:12px 14px;border-radius:10px 10px 0 0;font-weight:600;font-size:15px}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}
+main{padding:18px 0 60px}
+section[hidden]{display:none}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px;white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.me td{background:var(--mist);font-weight:600}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;background:var(--mist)}
+.pill.bad{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+.pill.good{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
+.heat{display:block;padding:6px 8px;border-radius:6px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+label{display:block;font-size:14px;color:var(--mute);margin:8px 0 4px}
+input,select,button,textarea{font:inherit;font-size:16px;color:inherit}
+input[type=number],input[type=text],input[type=date],input[type=search],select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:44px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);vertical-align:middle}
+button{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--green);background:var(--green);color:#fff;font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+:focus-visible{outline:3px solid #7fdcae;outline-offset:2px}
+.chk{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px;color:var(--ink);margin:0;min-height:40px}
+.chk small{color:var(--mute);margin-left:auto;text-align:right}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--green);border-radius:5px}
+.bar i.b{background:var(--mute);opacity:.45}
+.catrow{display:grid;grid-template-columns:52px 1fr 92px;gap:10px;align-items:center;margin:7px 0;font-size:14px}
+.muted{color:var(--mute);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.row>*{flex:1 1 160px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.day{border:1px solid var(--line);border-radius:8px;padding:6px;font-size:12px;min-height:84px}
+.day b{font-size:13px;display:block}.day.light{background:var(--mist);border-color:var(--green)}
+.day .big{font:700 20px/1 "Space Grotesk",sans-serif}
+.day .open{color:var(--bad);font-weight:600}
+ul.tips li{margin:6px 0}
+.delta.pos{color:var(--good);font-weight:600}.delta.neg{color:var(--bad);font-weight:600}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.day{min-height:70px;padding:4px}.cal{gap:2px}}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="teampick"><label for="myteam">Dein Team</label><select id="myteam"></select><span id="livestate"></span></div>
+  <h1 id="headline">Trade-Labor</h1>
+  <p class="sub" id="subline">Modell für die Fantasy-Playoffs (Wochen 20 bis 22, 15. März bis 4. April 2027). Alle Zahlen sind erwartete Werte aus Yahoo-Daten.</p>
+  <div class="kpis" id="kpis"></div>
+  <nav id="tabs">
+   <a href="#matchups">Matchups</a><a href="#trade">Trade-Labor</a><a href="#streaming">Streaming &amp; Kalender</a><a href="#plan">Matchup-Plan</a><a href="#spieler">Spieler</a><a href="#verletzungen">Verletzungen</a><a href="#parameter">Parameter</a><a href="#daten">Daten &amp; Tipps</a>
+  </nav>
+ </div>
+</header>
+<main class="wrap">
+<div id="newdata" class="banner" hidden><span>Neue Daten sind da.</span><button id="reloadbtn" type="button">Jetzt laden</button></div>
+<section id="pickfirst" hidden><h2>Wähle oben zuerst dein Team</h2><p class="muted">Danach rechnet das Labor deine Playoff-Matchups, Trades und Streaming-Pläne. Deine Einstellungen und Notizen bleiben nur in diesem Browser.</p></section>
+
+<section id="v-matchups">
+ <h2>Erwartete Kategorien gegen jedes Team</h2>
+ <p class="muted">Pro Playoff-Woche: erwartete gewonnene Kategorien von 9 und Siegchance für das Matchup. Tägliche Aufstellung mit Positionen, deine Streamer eingerechnet. Grün heisst du bist Favorit.</p>
+ <div class="scroll"><table id="t-overview"></table></div>
+ <h3>Kategorien im Schnitt gegen deine gewählten Gegner</h3>
+ <p class="muted" id="oppnames"></p>
+ <div id="catbars" style="max-width:640px"></div>
+ <h3>Wahrscheinlicher Playoff-Weg</h3>
+ <div class="row" style="max-width:640px"><div><label for="seed">Dein Seed</label><select id="seed"></select></div></div>
+ <div id="path"></div>
+</section>
+
+<section id="v-trade" hidden>
+ <h2>Trade bauen</h2>
+ <p class="muted">Wähle einen Partner, hake an, wer geht und wer kommt. Optional einen Free Agent holen und jemanden droppen. Die Wirkung siehst du sofort unten. In Yahoo wird nichts geändert.</p>
+ <div class="row" style="max-width:640px"><div><label for="partner">Trade-Partner</label><select id="partner"></select></div></div>
+ <div class="grid2">
+  <div class="box"><h3>Du gibst</h3><div id="give"></div></div>
+  <div class="box"><h3>Du bekommst</h3><div id="get"></div></div>
+ </div>
+ <div class="row" style="margin-top:12px">
+  <div><label for="faadd">Free Agent holen</label><select id="faadd"></select></div>
+  <div><label for="fadrop">Dafür droppen</label><select id="fadrop"></select></div>
+ </div>
+ <div id="tradeout" style="margin-top:18px"></div>
+ <div class="row" style="margin-top:10px"><button id="tradeapply" class="ghost" type="button">Trade ist passiert: Kader übernehmen</button><button id="tradeclear" class="ghost" type="button">Auswahl leeren</button></div>
+
+ <h2>Tradevorschläge</h2>
+ <p class="muted">Sucht alle 1-für-1- und 2-für-1-Trades und sortiert nach deinem Gewinn gegen die gewählten Gegner. Realistisch heisst: der Partner bekommt den bestplatzierten Spieler (Yahoo-Rang 9 Kategorien) und verliert höchstens den eingestellten Wert.</p>
+ <div class="row" style="max-width:820px">
+  <div><label for="fpartner">Partner</label><select id="fpartner"></select></div>
+  <div><label for="ftype">Art</label><select id="ftype"><option value="1">1 für 1</option><option value="2">2 für 1 (du gibst 2)</option><option value="3">beides</option></select></div>
+  <div><label class="chk" style="border:0;margin-top:30px"><input type="checkbox" id="freal" checked> nur realistische</label></div>
+  <div><button id="fgo" type="button">Suchen</button></div>
+ </div>
+ <p class="muted" id="fstatus"></p>
+ <div class="scroll"><table id="t-finder" class="stack"></table></div>
+</section>
+
+<section id="v-streaming" hidden>
+ <h2>Playoff-Kalender</h2>
+ <p class="muted">Pro Tag: NBA-Teams im Einsatz, deine aktiven Spieler (von 10 Plätzen) und freie Plätze. Hell markiert sind leichte Tage mit höchstens 6 Spielen. Dort hat jeder Lücken, ein Streamer zählt voll.</p>
+ <div id="cal"></div>
+ <h2>Streaming-Plan</h2>
+ <p class="muted">Optimiert mit maximal <span id="addsN">4</span> Adds pro Woche und den Streaming-Plätzen aus den Parametern. Der erste Spieler jeder Kette wird schon vor dem 15. März geholt (Stash), damit er kein Add der Woche 20 kostet.</p>
+ <div class="scroll"><table id="t-stream" class="stack"></table></div>
+ <h2>Stash-Liste</h2>
+ <p class="muted">Spieler ausserhalb deines Kaders, die in den Playoffs viele Spiele an Tagen haben, an denen du freie Plätze hast. Free Agents jetzt beobachten und ab Anfang März auf die Bank holen. Spieler anderer Teams sind günstige Trade-Ziele vor dem 4. März.</p>
+ <div class="row" style="max-width:640px"><div><label for="stfrom">Build-Rang von</label><input type="number" id="stfrom" value="90"></div><div><label for="stto">bis</label><input type="number" id="stto" value="220"></div></div>
+ <div class="scroll"><table id="t-stash" class="stack"></table></div>
+ <h2>NBA-Teams nach Playoff-Spielplan</h2>
+ <div class="scroll"><table id="t-teams" class="stack"></table></div>
+</section>
+
+<section id="v-plan" hidden>
+ <h2>Plan für ein einzelnes Matchup</h2>
+ <div class="row" style="max-width:640px"><div><label for="pweek">Woche</label><select id="pweek"><option value="0">Woche 20 (15.–21.3.)</option><option value="1">Woche 21 (22.–28.3.)</option><option value="2">Woche 22 (29.3.–4.4.)</option></select></div><div><label for="popp">Gegner</label><select id="popp"></select></div></div>
+ <div id="planout"></div>
+</section>
+
+<section id="v-spieler" hidden>
+ <h2>Spieler und Werte</h2>
+ <p class="muted">Build-Rang zählt deine Kategorien (Standard ohne FT% und TO, Dreier halb). Rang 9-Cat ist ungefähr der Yahoo-Rang, mit dem andere Manager denken. Klicke einen Namen, um ihn zu bearbeiten.</p>
+ <div class="box" id="editor" style="margin-bottom:16px">
+  <div class="row">
+   <div><label for="ename">Spieler</label><input type="search" id="ename" list="names" placeholder="Name eingeben"></div>
+   <div><label for="eteam">NBA-Team (z. B. nach Trade)</label><select id="eteam"></select></div>
+   <div><label for="eowner">Fantasy-Team</label><select id="eowner"></select></div>
+  </div>
+  <div class="row">
+   <div><label for="eavail">Verfügbarkeit in den Playoffs, %</label><input type="number" id="eavail" min="0" max="100" placeholder="Standard"></div>
+   <div><label for="efactor">Leistungsfaktor, % (z. B. 85 wenn Mitspieler zurückkommt)</label><input type="number" id="efactor" min="0" max="200" placeholder="100"></div>
+  </div>
+  <div class="row">
+   <div><label for="enote">Notiz / Verletzung</label><input type="text" id="enote"></div>
+   <div><label for="eret">Erwartete Rückkehr</label><input type="date" id="eret"></div>
+  </div>
+  <label class="chk" style="border:0"><input type="checkbox" id="ent"> Nicht tradebar (Besitzer gibt ihn nicht her, Trade-Finder lässt ihn weg)</label>
+  <div class="row" style="margin-top:10px"><button id="esave" type="button">Speichern</button><button id="ereset" class="ghost" type="button">Auf Yahoo-Daten zurücksetzen</button></div>
+  <p class="muted" id="emsg"></p>
+ </div>
+ <datalist id="names"></datalist>
+ <div class="row" style="max-width:820px">
+  <div><label for="pfilter">Fantasy-Team</label><select id="pfilter"></select></div>
+  <div><label for="psearch">Suche</label><input type="search" id="psearch" placeholder="Name"></div>
+  <div><label for="psort">Sortieren nach</label><select id="psort"><option value="rkB">Build-Rang</option><option value="rk9">Rang 9-Cat</option><option value="po">Playoff-Spiele</option><option value="trend">Minuten-Trend</option></select></div>
+ </div>
+ <div class="scroll"><table id="t-players" class="stack"></table></div>
+</section>
+
+<section id="v-verletzungen" hidden>
+ <h2>Verletzungsliste</h2>
+ <p class="muted">Status aus Yahoo vom Datenstand plus deine Notizen. Regel: Wer nur wegen einer Verletzung eines Mitspielers besser spielt, bekommt einen Leistungsfaktor unter 100, sobald der Mitspieler zurückkommt (ausser der ist für die Saison raus). Aktuelle Liste: <a href="https://basketball.fantasysports.yahoo.com/nba/15384/injuries">Yahoo-Verletzungen</a>.</p>
+ <h3>Wer nur wegen eines verletzten Mitspielers zulegt</h3>
+ <p class="muted">Spieler mit mindestens 2,5 Minuten mehr in den letzten 30 Tagen, während ein Mitspieler auf ähnlicher Position fehlt. Kommt der Mitspieler zurück, wird das hier markiert: dann den Leistungsfaktor des Spielers unter 100 setzen.</p>
+ <div class="scroll"><table id="t-boost" class="stack"></table></div>
+ <h3>Live-Verletzungsliste</h3>
+ <p class="muted" id="injmeta"></p>
+ <div class="row" style="max-width:520px"><div><label for="injfilter">Anzeigen</label><select id="injfilter"><option value="fant">Spieler in Fantasy-Teams</option><option value="all">alle</option></select></div></div>
+ <div class="scroll"><table id="t-injlive" class="stack"></table></div>
+ <h3>Verfügbarkeit in den Playoffs (bearbeitbar)</h3>
+ <div class="scroll"><table id="t-inj" class="stack"></table></div>
+</section>
+
+<section id="v-parameter" hidden>
+ <h2>Parameter</h2>
+ <p class="muted">Alles wird in diesem Browser gespeichert und bleibt auch nach einer Datenaktualisierung erhalten.</p>
+ <div class="grid2">
+  <div class="box"><h3>Gewichte deines Builds</h3><p class="muted">0 heisst Kategorie wird gepuntet. Gilt für Build-Rang, Aufstellung und Streamer.</p><div id="wts"></div></div>
+  <div class="box"><h3>Modell</h3>
+   <label for="ppool">Spielerpool für z-Werte (12 Teams × 13)</label><input type="number" id="ppool">
+   <label for="pavail">Standard-Verfügbarkeit, % der Spiele</label><input type="number" id="pavail">
+   <label for="ptrend">Minuten-Trend zusätzlich gewichten (0 = nur Mischung, 1 = voll nach Minuten der letzten 30 Tage)</label><input type="number" id="ptrend" step="0.1">
+   <label for="pfair">Trade realistisch, wenn der Partner höchstens so viel 9-Cat-Wert verliert</label><input type="number" id="pfair" step="0.1">
+  </div>
+  <div class="box"><h3>Streaming</h3>
+   <label for="pslots">Kaderplätze fürs Streaming</label><input type="number" id="pslots" min="0" max="4">
+   <label for="padds">Adds pro Woche</label><input type="number" id="padds" min="0" max="7">
+   <p class="muted">Diese Spieler gibst du für Streaming-Plätze frei (zählen nicht mehr):</p><div id="drops"></div>
+  </div>
+  <div class="box"><h3>Gegner für die Bewertung</h3><p class="muted">Gegen diese Teams werden Trades bewertet.</p><div id="opps"></div></div>
+  <div class="box"><h3>Unsicherheit</h3><p class="muted">Streuung pro Woche als Variationskoeffizient, bei FG% und FT% als Standardabweichung.</p><div id="cvs"></div></div>
+ </div>
+ <div class="row" style="margin-top:14px"><button id="preset" class="ghost" type="button">Alle Parameter zurücksetzen</button></div>
+</section>
+
+<section id="v-daten" hidden>
+ <h2>Was in den drei Playoff-Wochen zählt</h2>
+ <ul class="tips" id="tips"></ul>
+ <h2>Datenstand und Aktualisierung</h2>
+ <p id="asof"></p>
+ <p>Kader, Tabelle, Statistiken, Verletzungsstatus und NBA-Spielplan werden automatisch alle 3 Stunden geladen, ohne dass jemand etwas tun muss. Deine Parameter und Notizen bleiben dabei erhalten und liegen nur in diesem Browser.</p>
+ <h3>So rechnet das Modell</h3>
+ <ul class="tips">
+  <li>Projektion pro Spiel: laufende Saison (Gewicht 35), Vorsaison (20) und letzte 30 Tage (20), jeweils nach Anzahl Spiele gewichtet.</li>
+  <li>z-Werte gegen die besten Spieler des Pools, FG% und FT% nach Wurfvolumen gewichtet.</li>
+  <li>Jeder Playoff-Tag wird einzeln aufgestellt: die besten Spieler mit Spiel auf die 10 Positionsplätze (PG, SG, G, SF, PF, F, C, C, Util, Util).</li>
+  <li>Siegchance pro Kategorie über eine Normalverteilung der Wochensummen. Matchup gewonnen ab 5 Kategorien, bei Gleichstand gewinnt der höhere Seed.</li>
+  <li>Gegner werden ohne Streaming gerechnet, du mit deinem Streaming-Plan. Stell den Plan deshalb eher vorsichtig ein.</li>
+ </ul>
+ <h3>Einstellungen sichern</h3>
+ <p class="muted">Kopiere den Text, um Parameter und Notizen auf ein anderes Gerät zu bringen.</p>
+ <textarea id="exp" rows="4"></textarea>
+ <div class="row" style="margin-top:8px"><button id="expcopy" class="ghost" type="button">Kopieren</button><button id="expload" class="ghost" type="button">Eingefügten Text laden</button></div>
+ <p class="muted" id="expmsg"></p>
+</section>
+</main>
+
+<script src="data.js"></script>
+<script src="data2.js"></script>
+<script>
+function TL_MAIN(){
+const ME=window.ME_IDX, CATS=['fg','ft','tpm','pts','reb','ast','stl','blk','to'];
+const CL={fg:'FG%',ft:'FT%',tpm:'3PM',pts:'PTS',reb:'REB',ast:'AST',stl:'STL',blk:'BLK',to:'TO'};
+const TEAMS=window.TEAMS, STORD=Object.keys(window.STANDINGS).map(n=>TEAMS.indexOf(n)).filter(i=>i>=0), DAYS=window.DAYS, DK=Object.keys(DAYS).sort();
+const WEEK=d=>d<'2027-03-22'?0:d<'2027-03-29'?1:2;
+const NBA=Object.keys(window.GAMES).sort();
+const SL=['PG','SG','G','SF','PF','F','C','C','UT','UT'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DEF={w:{fg:1,ft:1,tpm:1,pts:1,reb:1,ast:1,stl:1,blk:1,to:1},pool:156,avail:90,trend:0,fair:.5,slots:1,adds:4,
+ cv:{tpm:.22,pts:.12,reb:.12,ast:.15,stl:.25,blk:.28,to:.18},sdfg:.025,sdft:.04,opps:STORD.filter(i=>i!==ME).slice(0,4),drop:{},nt:{},ov:{},seed:Math.max(1,Math.min(8,STORD.indexOf(ME)+1||8))};
+const KEY='trade-labor-v1'+(TEAMS[ME]==="Bronny's Daddy"?'':':'+TEAMS[ME]);
+let S, UI={tab:'matchups',partner:5,give:[],get:[],fa:'',fadrop:'',pweek:0,popp:3};
+const clone=o=>JSON.parse(JSON.stringify(o));
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)return Object.assign(clone(DEF),s)}catch(e){}return clone(DEF)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+const BASE=window.PLAYERS.map(r=>({n:r[0],t:r[1],o:r[2],s:r[3],st:{fgm:r[4],fga:r[5],ftm:r[6],fta:r[7],tpm:r[8],pts:r[9],reb:r[10],ast:r[11],stl:r[12],blk:r[13],to:r[14]},ms:r[15],ml:r[16],pos:(window.POS[r[0]]||'SF,PF').split(',')}));
+const BY=Object.fromEntries(BASE.map(p=>[p.n,p]));
+
+// ---------- model ----------
+let V={}, M={};
+const team=p=>S.ov[p.n]?.t||p.t;
+const avail=p=>{const a=S.ov[p.n]?.a;return (a===undefined||a===''||a===null?S.avail:+a)/100};
+const owner0=p=>{const o=S.ov[p.n]?.o;return o===undefined||o===null||o===''?p.o:+o};
+function calcValues(){
+ V={};
+ for(const p of BASE){
+  const f=(S.ov[p.n]?.f??100)/100;
+  const tr=p.ms>0?1+S.trend*(p.ml/p.ms-1):1;
+  const st={};for(const k in p.st)st[k]=p.st[k]*f*tr;
+  V[p.n]={st};
+ }
+ let pool=[...BASE].sort((a,b)=>V[b.n].st.pts-V[a.n].st.pts).slice(0,S.pool);
+ let mu,sd,lgf,lgt;
+ for(let it=0;it<3;it++){
+  const s=pool.map(p=>V[p.n].st);
+  lgf=s.reduce((a,x)=>a+x.fgm,0)/s.reduce((a,x)=>a+x.fga,0);
+  lgt=s.reduce((a,x)=>a+x.ftm,0)/s.reduce((a,x)=>a+x.fta,0);
+  const raw=x=>({fg:x.fgm-lgf*x.fga,ft:x.ftm-lgt*x.fta,tpm:x.tpm,pts:x.pts,reb:x.reb,ast:x.ast,stl:x.stl,blk:x.blk,to:x.to});
+  const R=s.map(raw);mu={};sd={};
+  for(const c of CATS){const v=R.map(r=>r[c]);mu[c]=v.reduce((a,b)=>a+b,0)/v.length;sd[c]=Math.sqrt(v.reduce((a,b)=>a+(b-mu[c])**2,0)/v.length)||1}
+  for(const p of BASE){const r=raw(V[p.n].st),z={};let v9=0,vB=0,g9=0,gB=0;
+   for(const c of CATS){const sg=c==='to'?-1:1;z[c]=sg*(r[c]-mu[c])/sd[c];v9+=z[c];vB+=S.w[c]*z[c];
+    const gz=(c==='fg'||c==='ft')?r[c]/sd[c]:sg*r[c]/sd[c];g9+=gz;gB+=S.w[c]*gz}
+   Object.assign(V[p.n],{z,v9,vB,g9,gB});}
+  pool=[...BASE].sort((a,b)=>V[b.n].v9-V[a.n].v9).slice(0,S.pool);
+ }
+ M={mu,sd,lgf,lgt};
+ [...BASE].sort((a,b)=>V[b.n].v9-V[a.n].v9).forEach((p,i)=>V[p.n].rk9=i+1);
+ [...BASE].sort((a,b)=>V[b.n].vB-V[a.n].vB).forEach((p,i)=>V[p.n].rkB=i+1);
+ for(const p of BASE){const t=team(p);V[p.n].gw=[0,0,0];V[p.n].days=[];
+  DK.forEach((d,i)=>{if(DAYS[d].includes(t)){V[p.n].gw[WEEK(d)]++;V[p.n].days.push(i)}})}
+}
+const elig=(pos,s)=>s==='UT'||(s==='G'?pos.includes('PG')||pos.includes('SG'):s==='F'?pos.includes('SF')||pos.includes('PF'):pos.includes(s));
+function tryP(pl,i,match,seen){for(let s=0;s<SL.length;s++){if(seen[s]||!elig(pl[i].pos,SL[s]))continue;seen[s]=1;if(match[s]<0||tryP(pl,match[s],match,seen)){match[s]=i;return true}}return false}
+const ownerOf=(p,scn)=>scn&&p.n in scn?scn[p.n]:owner0(p);
+function rosterOf(t,scn){return BASE.filter(p=>ownerOf(p,scn)===t&&!(t===ME&&S.drop[p.n]&&!(scn&&p.n in scn&&scn[p.n]===ME&&p.o!==ME)))}
+const ZERO=()=>({fgm:0,fga:0,ftm:0,fta:0,tpm:0,pts:0,reb:0,ast:0,stl:0,blk:0,to:0,g:0});
+function addTo(T,st,a){for(const k in st)T[k]+=st[k]*a;T.g+=a}
+// daily lineups -> weekly totals; returns {W:[3 totals], days:[{pl,match,active}]}
+function lineup(t,scn){
+ const ros=rosterOf(t,scn),key=t===ME?'gB':'g9';
+ const W=[ZERO(),ZERO(),ZERO()],days=[];
+ DK.forEach((d,di)=>{
+  const pl=ros.filter(p=>V[p.n].days.includes(di)&&avail(p)>0).sort((a,b)=>V[b.n][key]-V[a.n][key]);
+  const match=SL.map(()=>-1),on=[];
+  pl.forEach((p,i)=>{if(tryP(pl,i,match,{}))on.push(p)});
+  for(const p of on)addTo(W[WEEK(d)],V[p.n].st,avail(p));
+  days.push({pl,match,on});
+ });
+ return {W,days};
+}
+// streaming DP
+function streamPlan(L,scn){
+ const ros=new Set(BASE.filter(p=>ownerOf(p,scn)>=0).map(p=>p.n));
+ let cands=BASE.filter(p=>!ros.has(p.n)&&avail(p)>0).sort((a,b)=>V[b.n].gB-V[a.n].gB).slice(0,30);
+ const days=L.days.map(x=>({pl:x.pl.slice(),match:x.match.slice()}));
+ const addsLeft=[S.adds,S.adds,S.adds],plans=[],W=[ZERO(),ZERO(),ZERO()];
+ for(let sl=0;sl<S.slots;sl++){
+  const C=cands.length,ND=DK.length,A=S.adds;
+  if(!C)break;
+  const val=cands.map(p=>DK.map((d,di)=>{if(!V[p.n].days.includes(di))return 0;const pl=days[di].pl.concat([p]),m=days[di].match.slice();return tryP(pl,pl.length-1,m,{})?V[p.n].gB*avail(p):0}));
+  // dp[d][c][k]
+  const NEG=-1e9,dp=[],bk=[];
+  for(let d=0;d<ND;d++){dp.push(new Float64Array(C*(A+1)).fill(NEG));bk.push(new Int32Array(C*(A+1)).fill(-1))}
+  for(let c=0;c<C;c++)dp[0][c*(A+1)]=val[c][0];
+  for(let d=1;d<ND;d++){const nw=WEEK(DK[d])!==WEEK(DK[d-1]),lim=Math.min(A,addsLeft[WEEK(DK[d])]);
+   for(let c=0;c<C;c++)for(let k=0;k<=A;k++){const cur=dp[d-1][c*(A+1)+k];if(cur<=NEG/2)continue;const k0=nw?0:k;
+    const i=c*(A+1)+k0;if(cur+val[c][d]>dp[d][i]){dp[d][i]=cur+val[c][d];bk[d][i]=c*(A+1)+k}
+    if(k0+1<=lim)for(let c2=0;c2<C;c2++){if(c2===c)continue;const j=c2*(A+1)+k0+1,v=cur+val[c2][d];if(v>dp[d][j]){dp[d][j]=v;bk[d][j]=c*(A+1)+k}}}}
+  let best=-1,bv=NEG;dp[ND-1].forEach((v,i)=>{if(v>bv){bv=v;best=i}});
+  if(bv<=0)break;
+  const seq=[];let i=best;for(let d=ND-1;d>=0;d--){seq[d]=Math.floor(i/(A+1));i=bk[d][i]}
+  const plan=seq.map((c,d)=>({p:cands[c],plays:val[c][d]>0,add:d>0&&seq[d-1]!==c}));
+  plan.forEach((x,d)=>{if(x.add)addsLeft[WEEK(DK[d])]--;if(x.plays){addTo(W[WEEK(DK[d])],V[x.p.n].st,avail(x.p));days[d].pl.push(x.p);tryP(days[d].pl,days[d].pl.length-1,days[d].match,{})}});
+  plans.push(plan);
+  const used=new Set(seq);cands=cands.filter((_,c)=>!used.has(c));
+ }
+ return {plans,W,days};
+}
+// stats
+function erf(x){const t=1/(1+.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x>=0?y:-y}
+const Phi=x=>.5*(1+erf(x/Math.SQRT2));
+function probs(A,B){const p={};
+ const pf=(a,b,s)=>Phi((a-b)/(s*Math.SQRT2));
+ p.fg=pf(A.fgm/A.fga,B.fgm/B.fga,S.sdfg);p.ft=pf(A.ftm/A.fta,B.ftm/B.fta,S.sdft);
+ for(const c of ['tpm','pts','reb','ast','stl','blk','to']){const s=S.cv[c]*Math.sqrt(A[c]**2+B[c]**2)||1;p[c]=c==='to'?Phi((B[c]-A[c])/s):Phi((A[c]-B[c])/s)}
+ return p}
+function pwin(p){let d=[1];for(const c of CATS){const n=new Array(d.length+1).fill(0);d.forEach((v,i)=>{n[i]+=v*(1-p[c]);n[i+1]+=v*p[c]});d=n}return d.slice(5).reduce((a,b)=>a+b,0)}
+const sumT=(a,b)=>{const r=ZERO();for(const k in r)r[k]=a[k]+b[k];return r};
+let BASEC=null;
+function compute(scn,fixedStream){
+ const L={};for(let t=0;t<TEAMS.length;t++)L[t]=lineup(t,scn);
+ const SP=fixedStream||streamPlan(L[ME],scn);
+ const me=[0,1,2].map(w=>sumT(L[ME].W[w],SP.W[w]));
+ return {L,SP,me};
+}
+function vsTeam(C,t,w,meT){return probs(meT||C.me[w],C.L[t].W[w])}
+
+// ---------- render helpers ----------
+const f1=x=>(Math.round(x*10)/10).toLocaleString('de-CH',{minimumFractionDigits:1,maximumFractionDigits:1});
+const pc=x=>Math.round(x*100)+' %';
+const heat=p=>{const h=p>=.5?`color-mix(in srgb,var(--green) ${Math.round((p-.5)*160)}%,transparent)`:`color-mix(in srgb,var(--bad) ${Math.round((.5-p)*140)}%,transparent)`;return h};
+const delta=x=>`<span class="delta ${x>0.005?'pos':x<-0.005?'neg':''}">${x>0?'+':''}${f1(x)}</span>`;
+const dd=d=>{const [y,m,dd]=d.split('-');return `${+dd}.${+m}.`};
+const WD=['So','Mo','Di','Mi','Do','Fr','Sa'];
+const wd=d=>WD[new Date(d+'T12:00:00').getDay()];
+
+function oppAvg(C){const r={E:0,P:0,p:{}};CATS.forEach(c=>r.p[c]=0);let n=0;
+ for(const t of S.opps)for(let w=0;w<3;w++){const p=vsTeam(C,t,w);n++;CATS.forEach(c=>r.p[c]+=p[c]);r.E+=CATS.reduce((a,c)=>a+p[c],0);r.P+=pwin(p)}
+ if(n){r.E/=n;r.P/=n;CATS.forEach(c=>r.p[c]/=n)}return r}
+
+function seeds(){const order=Object.keys(window.STANDINGS).map(n=>TEAMS.indexOf(n)).filter(i=>i!==ME);order.splice(S.seed-1,0,ME);return order.slice(0,8)}
+
+function renderKPIs(){
+ const C=BASEC,a=oppAvg(C);
+ const gMe=C.me.reduce((s,x)=>s+x.g,0);
+ const weak=[...CATS].sort((x,y)=>a.p[x]-a.p[y]).slice(0,3).map(c=>CL[c]).join(', ');
+ document.getElementById('headline').textContent=`Du holst gegen die Top-Gegner im Schnitt ${f1(a.E)} von 9 Kategorien`;
+ document.getElementById('kpis').innerHTML=[
+  [f1(a.E),'erwartete Kategorien (5 nötig)'],[pc(a.P),'Siegchance pro Matchup'],[Math.round(gMe),'erwartete Einsätze W20–22 inkl. Streaming'],[weak,'schwächste Kategorien']
+ ].map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+}
+function renderOverview(){
+ const C=BASEC,sd=seeds();
+ const rows=TEAMS.map((n,t)=>t).filter(t=>t!==ME);
+ let h=`<thead><tr><th>Gegner</th><th>Bilanz</th>${['W20','W21','W22'].map(w=>`<th class="n">${w}</th>`).join('')}<th class="n">Einsätze W20–22</th></tr></thead><tbody>`;
+ h+=`<tr class="me"><td>${esc(TEAMS[ME])} (du)</td><td>${esc(window.STANDINGS[TEAMS[ME]])}</td><td></td><td></td><td></td><td class="n">${Math.round(C.me.reduce((s,x)=>s+x.g,0))}</td></tr>`;
+ for(const t of rows){
+  h+=`<tr><td>${esc(TEAMS[t])}${sd.includes(t)?` <span class="pill">Seed ${sd.indexOf(t)+1}</span>`:''}</td><td>${esc(window.STANDINGS[TEAMS[t]])}</td>`;
+  for(let w=0;w<3;w++){const p=vsTeam(C,t,w),E=CATS.reduce((a,c)=>a+p[c],0),P=pwin(p);h+=`<td class="n"><span class="heat" style="background:${heat(P)}" title="Siegchance ${pc(P)}"><b>${f1(E)}</b><i> · </i><small>${pc(P)}</small></span></td>`}
+  h+=`<td class="n">${Math.round(C.L[t].W.reduce((s,x)=>s+x.g,0))}</td></tr>`;
+ }
+ document.getElementById('t-overview').innerHTML=h+'</tbody>';
+ const a=oppAvg(C);
+ document.getElementById('oppnames').textContent='Gegner: '+S.opps.map(t=>TEAMS[t]).join(', ')+'. Ändern unter Parameter.';
+ document.getElementById('catbars').innerHTML=CATS.map(c=>`<div class="catrow"><b>${CL[c]}</b><div class="bar"><i style="width:${a.p[c]*100}%"></i></div><span class="n">${pc(a.p[c])}${S.w[c]===0?' <span class="pill">Punt</span>':''}</span></div>`).join('');
+ // path
+ const sel=document.getElementById('seed');sel.innerHTML=[1,2,3,4,5,6,7,8].map(i=>`<option value="${i}"${i===S.seed?' selected':''}>${i}</option>`).join('');
+ const s=sd;const pairs=[[0,7],[1,6],[2,5],[3,4]];
+ const mySeed=S.seed-1;const r1=pairs.find(x=>x.includes(mySeed));const o1=s[r1[0]===mySeed?r1[1]:r1[0]];
+ // others: higher seed wins; reseed
+ let alive=pairs.map(([a,b])=>a===mySeed||b===mySeed?mySeed:Math.min(a,b)).sort((a,b)=>a-b);
+ const o2i=(()=>{const L=alive;const i=L.indexOf(mySeed);return L[L.length-1-i]})();
+ const r2pairs=[[alive[0],alive[3]],[alive[1],alive[2]]];const myP2=r2pairs.find(x=>x.includes(mySeed));const other=r2pairs.find(x=>!x.includes(mySeed));
+ const o3=s[Math.min(...other)];
+ const path=[[0,o1],[1,s[o2i]],[2,o3]];
+ let tot=1;
+ document.getElementById('path').innerHTML=`<table class="stack"><thead><tr><th>Woche</th><th>Gegner</th><th class="n">Kategorien</th><th class="n">Siegchance</th><th>Kippende Kategorien</th></tr></thead><tbody>${path.map(([w,t])=>{const p=vsTeam(C,t,w),P=pwin(p);tot*=P;const sw=CATS.filter(c=>p[c]>.3&&p[c]<.7).map(c=>CL[c]).join(', ');return `<tr><td>W${20+w}</td><td>${esc(TEAMS[t])} (Seed ${s.indexOf(t)+1})</td><td class="n">${f1(CATS.reduce((a,c)=>a+p[c],0))}</td><td class="n">${pc(P)}</td><td>${esc(sw||'keine')}</td></tr>`}).join('')}</tbody></table><p class="muted">Annahme: in den anderen Paarungen gewinnt der höhere Seed, danach wird neu gesetzt. Titelchance auf diesem Weg etwa ${pc(tot)}.</p>`;
+}
+
+// ---------- trade ----------
+function tradeScn(){const scn={};UI.give.forEach(n=>scn[n]=UI.partner);UI.get.forEach(n=>scn[n]=ME);if(UI.fa){scn[UI.fa]=ME;if(UI.fadrop)scn[UI.fadrop]=-1}return scn}
+function ownedBy(t){return BASE.filter(p=>owner0(p)===t).sort((a,b)=>V[a.n].rk9-V[b.n].rk9)}
+const plabel=p=>`${esc(p.n)} <small>${esc(team(p))} · Build ${V[p.n].rkB} · 9-Cat ${V[p.n].rk9}</small>`;
+function renderTradeLists(){
+ const ps=document.getElementById('partner'),fp=document.getElementById('fpartner');
+ const opts=TEAMS.map((n,i)=>i).filter(i=>i!==ME).map(i=>`<option value="${i}">${esc(TEAMS[i])}</option>`).join('');
+ ps.innerHTML=opts;ps.value=UI.partner;fp.innerHTML='<option value="-1">alle Teams</option>'+opts;
+ document.getElementById('give').innerHTML=ownedBy(ME).map(p=>`<label class="chk"><input type="checkbox" data-g="${esc(p.n)}"${UI.give.includes(p.n)?' checked':''}>${plabel(p)}</label>`).join('');
+ document.getElementById('get').innerHTML=ownedBy(UI.partner).map(p=>`<label class="chk"><input type="checkbox" data-r="${esc(p.n)}"${UI.get.includes(p.n)?' checked':''}>${plabel(p)}</label>`).join('');
+ const fas=BASE.filter(p=>owner0(p)===-1).sort((a,b)=>V[a.n].rkB-V[b.n].rkB);
+ document.getElementById('faadd').innerHTML='<option value="">keiner</option>'+fas.map(p=>`<option value="${esc(p.n)}"${UI.fa===p.n?' selected':''}>${esc(p.n)} (${esc(team(p))}, Build ${V[p.n].rkB})</option>`).join('');
+ document.getElementById('fadrop').innerHTML='<option value="">keiner</option>'+ownedBy(ME).map(p=>`<option value="${esc(p.n)}"${UI.fadrop===p.n?' selected':''}>${esc(p.n)}</option>`).join('');
+}
+function fairness(give,get){
+ const out=give.reduce((a,n)=>a+V[n].v9,0),inn=get.reduce((a,n)=>a+V[n].v9,0);
+ const best=[...give,...get].sort((a,b)=>V[a].rk9-V[b].rk9)[0];
+ return {d:out-inn,bestToPartner:give.includes(best),best};
+}
+function renderTrade(){
+ const out=document.getElementById('tradeout');
+ if(!UI.give.length&&!UI.get.length&&!UI.fa){out.innerHTML='<p class="muted">Noch nichts ausgewählt.</p>';return}
+ const scn=tradeScn(),C=compute(scn),a0=oppAvg(BASEC),a1=oppAvg(C);
+ const fr=fairness(UI.give,UI.get);
+ const real=fr.bestToPartner&&fr.d>=-S.fair;
+ const pl0=BASEC.L[UI.partner].W,pl1=C.L[UI.partner].W;
+ let h=`<div class="kpis" style="background:var(--line)">${[[f1(a1.E),'Kategorien danach',delta(a1.E-a0.E)],[pc(a1.P),'Siegchance danach',`<span class="delta ${a1.P>a0.P?'pos':'neg'}">${a1.P>a0.P?'+':''}${Math.round((a1.P-a0.P)*100)} Pkt.</span>`],[f1(fr.d),'9-Cat-Wert für den Partner',real?'<span class="pill good">realistisch</span>':'<span class="pill bad">eher nicht</span>']].map(([b,s,x])=>`<div class="kpi" style="background:var(--card);color:var(--ink)"><b>${b}</b><span>${s} ${x}</span></div>`).join('')}</div>`;
+ h+=`<p class="muted">${fr.best?`Bestplatzierter Spieler im Deal: ${esc(fr.best)} (9-Cat-Rang ${V[fr.best].rk9}), er geht ${fr.bestToPartner?'an den Partner. Gut für die Annahme.':'zu dir. Manager geben ihren besten Namen selten ab.'}`:''}</p>`;
+ h+=`<div style="max-width:640px">${CATS.map(c=>`<div class="catrow"><b>${CL[c]}</b><div class="bar"><i class="b" style="width:${a0.p[c]*100}%"></i><i style="width:${a1.p[c]*100}%;opacity:.8"></i></div><span class="n">${pc(a1.p[c])} <span class="delta ${a1.p[c]>a0.p[c]+.005?'pos':a1.p[c]<a0.p[c]-.005?'neg':''}">${a1.p[c]>a0.p[c]?'+':''}${Math.round((a1.p[c]-a0.p[c])*100)}</span></span></div>`).join('')}</div><p class="muted">Grau vorher, grün nachher. Werte als Siegchance pro Kategorie, gemittelt über die drei Wochen und deine gewählten Gegner.</p>`;
+ h+=`<p class="muted">Einsätze W20–22: du ${Math.round(BASEC.me.reduce((s,x)=>s+x.g,0))} → ${Math.round(C.me.reduce((s,x)=>s+x.g,0))}; ${esc(TEAMS[UI.partner])} ${Math.round(pl0.reduce((s,x)=>s+x.g,0))} → ${Math.round(pl1.reduce((s,x)=>s+x.g,0))}.</p>`;
+ out.innerHTML=h;
+}
+let finderRun=0;
+function runFinder(){
+ const id=++finderRun,real=document.getElementById('freal').checked,type=+document.getElementById('ftype').value,fp=+document.getElementById('fpartner').value;
+ const mine=ownedBy(ME).filter(p=>!S.drop[p.n]).map(p=>p.n);
+ const partners=fp>=0?[fp]:TEAMS.map((_,i)=>i).filter(i=>i!==ME);
+ const jobs=[];
+ for(const t of partners)for(const r of ownedBy(t).map(p=>p.n).filter(n=>!S.nt[n])){
+  if(type&1)for(const g of mine)jobs.push([t,[g],[r]]);
+  if(type&2)for(let i=0;i<mine.length;i++)for(let j=i+1;j<mine.length;j++)jobs.push([t,[mine[i],mine[j]],[r]]);
+ }
+ const filtered=jobs.filter(([t,g,r])=>{if(!real)return true;const f=fairness(g,r);return f.bestToPartner&&f.d>=-S.fair});
+ const base=oppAvg(BASEC),res=[];let i=0;const st=document.getElementById('fstatus');
+ const step=()=>{if(id!==finderRun)return;const end=Math.min(i+40,filtered.length);
+  for(;i<end;i++){const [t,g,r]=filtered[i],scn={};g.forEach(n=>scn[n]=t);r.forEach(n=>scn[n]=ME);
+   const L={...BASEC.L};L[ME]=lineup(ME,scn);if(S.opps.includes(t))L[t]=lineup(t,scn);
+   const me=[0,1,2].map(w=>sumT(L[ME].W[w],BASEC.SP.W[w]));const a=oppAvg({L,me});
+   const dc={};CATS.forEach(c=>dc[c]=a.p[c]-base.p[c]);res.push({t,g,r,dE:a.E-base.E,dP:a.P-base.P,f:fairness(g,r),dc})}
+  st.textContent=`${i} von ${filtered.length} Varianten geprüft`;
+  if(i<filtered.length)setTimeout(step,0);else{res.sort((a,b)=>b.dE-a.dE);renderFinder(res.slice(0,20))}};
+ step();
+}
+function why(x){
+ const pts=c=>Math.round(x.dc[c]*100);
+ const up=CATS.filter(c=>pts(c)>=2).sort((a,b)=>x.dc[b]-x.dc[a]).slice(0,3),dn=CATS.filter(c=>pts(c)<=-2).sort((a,b)=>x.dc[a]-x.dc[b]).slice(0,2);
+ const gw=ns=>ns.reduce((a,n)=>a+V[n].gw.reduce((s,g)=>s+g,0),0),dg=gw(x.r)-gw(x.g);
+ const parts=[];
+ if(up.length)parts.push('Bessere Siegchance in '+up.map(c=>`${CL[c]} (+${pts(c)} Pkt.)`).join(', ')+(dn.length?', dafür schlechter in '+dn.map(c=>`${CL[c]} (${pts(c)})`).join(', '):''));
+ else if(dn.length)parts.push('Schlechter in '+dn.map(c=>`${CL[c]} (${pts(c)})`).join(', '));
+ parts.push(dg>0?`${dg} ${dg===1?'Spiel':'Spiele'} mehr in den Playoff-Wochen`:dg<0?`${-dg} ${dg===-1?'Spiel':'Spiele'} weniger in den Playoff-Wochen`:'Gleich viele Playoff-Spiele');
+ const inj=x.r.filter(n=>BY[n].s&&!['Q','D','GTD','DTD'].includes(BY[n].s));if(inj.length)parts.push('Achtung, zurzeit verletzt: '+inj.join(', '));
+ parts.push(x.f.bestToPartner?`${TEAMS[x.t]} bekommt den bestplatzierten Spieler, gute Chance auf ein Ja`:`${TEAMS[x.t]} gibt den bestplatzierten Spieler ab, eher schwer zu verhandeln`);
+ return parts.join('. ')+'.';
+}
+function renderFinder(rs){
+ document.getElementById('t-finder').innerHTML=`<thead><tr><th>Partner</th><th>Du gibst</th><th>Du bekommst</th><th class="n">Kategorien</th><th class="n">Siegchance</th><th class="n">Partner 9-Cat</th><th>Warum es in den Playoffs hilft</th><th></th></tr></thead><tbody>${rs.map((x,i)=>`<tr><td>${esc(TEAMS[x.t])}</td><td>${x.g.map(esc).join(' + ')}</td><td>${x.r.map(esc).join(' + ')}</td><td class="n">${delta(x.dE)}</td><td class="n">${x.dP>0?'+':''}${Math.round(x.dP*100)} Pkt.</td><td class="n">${f1(x.f.d)}</td><td class="why">${esc(why(x))}</td><td><button class="ghost" type="button" data-load="${i}">Ins Labor</button></td></tr>`).join('')||'<tr><td colspan="8">Kein Trade verbessert dich unter diesen Bedingungen.</td></tr>'}</tbody>`;
+ document.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>{const x=rs[+b.dataset.load];UI.partner=x.t;UI.give=x.g.slice();UI.get=x.r.slice();UI.fa='';UI.fadrop='';renderTradeLists();renderTrade();document.getElementById('partner').scrollIntoView({behavior:'smooth'})});
+}
+
+// ---------- streaming ----------
+function renderStreaming(){
+ const C=BASEC;document.getElementById('addsN').textContent=S.adds;
+ let h='';
+ for(let w=0;w<3;w++){
+  h+=`<h3>Woche ${20+w}</h3><div class="cal">`;
+  DK.forEach((d,di)=>{if(WEEK(d)!==w)return;const n=DAYS[d].length,dy=C.SP.days[di],act=dy.match.filter(x=>x>=0).length,open=10-act;
+   const strm=C.SP.plans.map(pl=>pl[di]).filter(x=>x.plays).map(x=>x.p.n.split(' ').slice(-1)[0]);
+   h+=`<div class="day${n<=12?' light':''}"><b>${wd(d)} ${dd(d)}</b><span class="big">${act}</span>/10 aktiv<br>${n/2} Spiele${open>0?`<br><span class="open">${open} frei</span>`:''}${strm.length?`<br>+ ${esc(strm.join(', '))}`:''}</div>`});
+  h+='</div>';
+ }
+ document.getElementById('cal').innerHTML=h;
+ // stream plan table
+ const rows=[];
+ C.SP.plans.forEach((pl,si)=>pl.forEach((x,d)=>{if(d===0||x.add)rows.push({si,d,x,games:pl.slice(d).findIndex((y,j)=>j>0&&y.add)})}));
+ document.getElementById('t-stream').innerHTML=rows.length?`<thead><tr><th>Platz</th><th>Ab</th><th>Aktion</th><th>Spieler</th><th>Team</th><th class="n">Build-Rang</th><th class="n">Einsätze bis Wechsel</th></tr></thead><tbody>${rows.map(r=>{const pl=C.SP.plans[r.si];let k=r.d,c=0;do{if(pl[k].plays)c++;k++}while(k<pl.length&&!pl[k].add);return `<tr><td>${r.si+1}</td><td>${wd(DK[r.d])} ${dd(DK[r.d])}</td><td>${r.d===0?'Stash vor dem 15.3.':'Add'}</td><td>${esc(r.x.p.n)}</td><td>${esc(team(r.x.p))}</td><td class="n">${V[r.x.p.n].rkB}</td><td class="n">${c}</td></tr>`}).join('')}</tbody>`:'<tbody><tr><td>Keine Streaming-Plätze eingestellt. Unter Parameter einen Platz freigeben.</td></tr></tbody>';
+ // stash
+ const from=+document.getElementById('stfrom').value||0,to=+document.getElementById('stto').value||999;
+ const openDays=C.L[ME].days.map(x=>10-x.match.filter(m=>m>=0).length);
+ const st=BASE.filter(p=>owner0(p)!==ME&&V[p.n].rkB>=from&&V[p.n].rkB<=to).map(p=>{const od=V[p.n].days.filter(di=>openDays[di]>0);const light=V[p.n].days.filter(di=>DAYS[DK[di]].length<=12).length;return {p,od:od.length,light,score:od.length*Math.max(0,V[p.n].gB)*avail(p)}}).sort((a,b)=>b.score-a.score).slice(0,25);
+ document.getElementById('t-stash').innerHTML=`<thead><tr><th>Spieler</th><th>Team</th><th>Besitzer</th><th class="n">Build-Rang</th><th class="n">Spiele W20/21/22</th><th class="n">Spiele an deinen Lückentagen</th><th class="n">an leichten Tagen</th></tr></thead><tbody>${st.map(x=>`<tr><td>${esc(x.p.n)}</td><td>${esc(team(x.p))}</td><td>${owner0(x.p)<0?'<span class="pill good">Free Agent</span>':esc(TEAMS[owner0(x.p)])}</td><td class="n">${V[x.p.n].rkB}</td><td class="n">${V[x.p.n].gw.join('/')}</td><td class="n">${x.od}</td><td class="n">${x.light}</td></tr>`).join('')}</tbody>`;
+ // teams
+ const tm=NBA.map(t=>{const di=DK.map((d,i)=>DAYS[d].includes(t)?i:-1).filter(i=>i>=0);const gw=[0,0,0];di.forEach(i=>gw[WEEK(DK[i])]++);let b2b=0;for(let i=1;i<di.length;i++)if(di[i]===di[i-1]+1)b2b++;const light=di.filter(i=>DAYS[DK[i]].length<=12).map(i=>dd(DK[i]));return {t,gw,tot:di.length,b2b,light}}).sort((a,b)=>b.tot-a.tot||b.light.length-a.light.length);
+ document.getElementById('t-teams').innerHTML=`<thead><tr><th>Team</th><th class="n">W20</th><th class="n">W21</th><th class="n">W22</th><th class="n">Total</th><th class="n">Back-to-backs</th><th>Spiele an leichten Tagen</th></tr></thead><tbody>${tm.map(x=>`<tr><td>${x.t}</td>${x.gw.map(g=>`<td class="n">${g}</td>`).join('')}<td class="n"><b>${x.tot}</b></td><td class="n">${x.b2b}</td><td>${x.light.join(', ')}</td></tr>`).join('')}</tbody>`;
+}
+
+// ---------- matchup plan ----------
+function renderPlan(){
+ const C=BASEC,w=UI.pweek,t=UI.popp;
+ const sel=document.getElementById('popp');sel.innerHTML=TEAMS.map((n,i)=>i).filter(i=>i!==ME).map(i=>`<option value="${i}"${i===t?' selected':''}>${esc(TEAMS[i])}</option>`).join('');
+ document.getElementById('pweek').value=w;
+ const A=C.me[w],B=C.L[t].W[w],p=probs(A,B),E=CATS.reduce((a,c)=>a+p[c],0),P=pwin(p);
+ const val=(T,c)=>c==='fg'?(T.fgm/T.fga).toFixed(3).replace(/^0/,''):c==='ft'?(T.ftm/T.fta).toFixed(3).replace(/^0/,''):f1(T[c]);
+ const verdict=x=>x>=.75?'<span class="pill good">sicher</span>':x>=.35?'<span class="pill">kippt: hier angreifen</span>':'<span class="pill bad">abschreiben</span>';
+ let h=`<p><b>${f1(E)} Kategorien erwartet, Siegchance ${pc(P)}.</b> Einsätze: du ${Math.round(A.g)}, ${esc(TEAMS[t])} ${Math.round(B.g)}.</p>`;
+ h+=`<div class="scroll"><table><thead><tr><th>Kat.</th><th class="n">Du</th><th class="n">Gegner</th><th class="n">Chance</th><th>Plan</th></tr></thead><tbody>${CATS.map(c=>`<tr><td>${CL[c]}</td><td class="n">${val(A,c)}</td><td class="n">${val(B,c)}</td><td class="n"><span class="heat" style="background:${heat(p[c])}">${pc(p[c])}</span></td><td>${verdict(p[c])}</td></tr>`).join('')}</tbody></table></div>`;
+ // marginal streamer value for this matchup
+ const ros=new Set(BASE.filter(q=>owner0(q)>=0).map(q=>q.n));
+ const open=C.SP.days.map(x=>10-x.match.filter(m=>m>=0).length);
+ const cand=BASE.filter(q=>!ros.has(q.n)&&avail(q)>0).map(q=>{const gd=V[q.n].days.filter(di=>WEEK(DK[di])===w);const og=gd.filter(di=>open[di]>0).length;const A2={...A};for(const k in V[q.n].st)A2[k]+=V[q.n].st[k]*og*avail(q);const p2=probs(A2,B);return {q,og,gd:gd.length,dE:CATS.reduce((a,c)=>a+p2[c]-p[c],0),cats:CATS.filter(c=>p2[c]-p[c]>.02).map(c=>CL[c])}}).sort((a,b)=>b.dE-a.dE).slice(0,10);
+ h+=`<h3>Beste Streamer genau für dieses Matchup</h3><p class="muted">Gewinn an erwarteten Kategorien, wenn der Spieler alle Spiele dieser Woche an deinen Lückentagen spielt.</p><div class="scroll"><table class="stack"><thead><tr><th>Spieler</th><th>Team</th><th class="n">Spiele / an Lückentagen</th><th class="n">+ Kategorien</th><th>hilft bei</th></tr></thead><tbody>${cand.map(x=>`<tr><td>${esc(x.q.n)}</td><td>${esc(team(x.q))}</td><td class="n">${x.gd} / ${x.og}</td><td class="n">${delta(x.dE).replace(/(\d),(\d)/,'$1,$2')}</td><td>${esc(x.cats.join(', '))}</td></tr>`).join('')}</tbody></table></div>`;
+ // daily
+ h+=`<h3>Tag für Tag</h3><div class="scroll"><table class="stack"><thead><tr><th>Tag</th><th class="n">NBA-Spiele</th><th class="n">deine Aktiven</th><th class="n">Gegner aktiv</th><th>dein Streamer</th><th>auf der Bank trotz Spiel</th></tr></thead><tbody>${DK.map((d,di)=>{if(WEEK(d)!==w)return '';const my=C.SP.days[di],op=C.L[t].days[di];const act=my.match.filter(m=>m>=0);const bench=my.pl.filter((q,i)=>!act.includes(i));const sp=C.SP.plans.map(pl=>pl[di]).filter(x=>x.plays).map(x=>x.p.n);return `<tr><td>${wd(d)} ${dd(d)}</td><td class="n">${DAYS[d].length/2}</td><td class="n">${act.length}</td><td class="n">${op.on.length}</td><td>${esc(sp.join(', '))}</td><td>${esc(bench.map(q=>q.n).join(', '))}</td></tr>`}).join('')}</tbody></table></div>`;
+ document.getElementById('planout').innerHTML=h;
+}
+
+// ---------- players ----------
+const trendOf=p=>p.ms>0?p.ml-p.ms:0;
+function renderPlayers(){
+ const f=document.getElementById('pfilter');if(!f.options.length)f.innerHTML='<option value="all">alle</option><option value="-1">Free Agents</option>'+TEAMS.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('');
+ const fv=f.value,q=document.getElementById('psearch').value.toLowerCase(),so=document.getElementById('psort').value;
+ let ps=BASE.filter(p=>(fv==='all'||owner0(p)===+fv)&&p.n.toLowerCase().includes(q));
+ const key={rkB:p=>V[p.n].rkB,rk9:p=>V[p.n].rk9,po:p=>-V[p.n].days.length,trend:p=>-trendOf(p)}[so];
+ ps.sort((a,b)=>key(a)-key(b));
+ const total=ps.length;ps=ps.slice(0,UI.plim||50);
+ document.getElementById('t-players').innerHTML=`<thead><tr><th>Spieler</th><th>Pos.</th><th>Team</th><th>Fantasy-Team</th><th class="n">Build</th><th class="n">9-Cat</th><th class="n">Spiele W20/21/22</th><th class="n">Min. Saison → 30 T.</th><th>Status</th></tr></thead><tbody>${ps.map(p=>{const o=S.ov[p.n]||{},tr=trendOf(p);return `<tr class="${owner0(p)===ME?'me':''}"><td><a href="#spieler" data-ed="${esc(p.n)}">${esc(p.n)}</a></td><td>${esc(p.pos.join('/'))}</td><td>${esc(team(p))}${o.t?' *':''}</td><td>${owner0(p)<0?'FA':esc(TEAMS[owner0(p)])}</td><td class="n">${V[p.n].rkB}</td><td class="n">${V[p.n].rk9}</td><td class="n">${V[p.n].gw.join('/')}</td><td class="n">${p.ms} → ${p.ml}${Math.abs(tr)>=2.5?` <span class="pill ${tr>0?'good':'bad'}">${tr>0?'+':''}${f1(tr)}</span>`:''}</td><td>${S.nt[p.n]?'<span class="pill bad">nicht tradebar</span> ':''}${esc(p.s)}${o.a!==undefined&&o.a!==''?` <span class="pill">${o.a} %</span>`:''}${o.f&&+o.f!==100?` <span class="pill">Faktor ${o.f}</span>`:''}</td></tr>`}).join('')}</tbody>`;
+ document.querySelectorAll('[data-ed]').forEach(a=>a.onclick=e=>{e.preventDefault();openEditor(a.dataset.ed);document.getElementById('editor').scrollIntoView({behavior:'smooth'})});
+ let mb=document.getElementById('pmore');if(!mb){mb=document.createElement('button');mb.id='pmore';mb.type='button';mb.className='ghost';mb.style.marginTop='12px';document.getElementById('t-players').closest('.scroll').after(mb);mb.onclick=()=>{UI.plim=(UI.plim||50)+50;renderPlayers()}}
+ mb.hidden=ps.length>=total;mb.textContent=`Weitere anzeigen (${ps.length} von ${total})`;
+}
+function openEditor(n){
+ const p=BY[n];if(!p)return;const o=S.ov[n]||{};
+ document.getElementById('ename').value=n;document.getElementById('eteam').value=team(p);document.getElementById('eowner').value=owner0(p);
+ document.getElementById('eavail').value=o.a??'';document.getElementById('efactor').value=o.f??'';document.getElementById('enote').value=o.note??'';document.getElementById('eret').value=o.ret??'';document.getElementById('ent').checked=!!S.nt[n];
+ document.getElementById('emsg').textContent=`${n}: Yahoo-Status ${p.s||'fit'}, Datenteam ${p.t}, Besitzer laut Yahoo ${p.o<0?'Free Agent':TEAMS[p.o]}.`;
+}
+function renderInj(){
+ const ps=BASE.filter(p=>p.s||S.ov[p.n]?.note||S.ov[p.n]?.ret).sort((a,b)=>(owner0(b)===ME)-(owner0(a)===ME)||V[a.n].rkB-V[b.n].rkB);
+ const lab={Q:'fraglich',O:'out',D:'day-to-day',OFS:'out für die Saison',INJ:'verletzt',GTD:'day-to-day',NA:'nicht aktiv'};
+ document.getElementById('t-inj').innerHTML=`<thead><tr><th>Spieler</th><th>Fantasy-Team</th><th>Status</th><th>Notiz</th><th>Rückkehr</th><th class="n">Verfügbar PO</th><th></th></tr></thead><tbody>${ps.map(p=>{const o=S.ov[p.n]||{};return `<tr class="${owner0(p)===ME?'me':''}"><td>${esc(p.n)}</td><td>${owner0(p)<0?'FA':esc(TEAMS[owner0(p)])}</td><td>${p.s?`<span class="pill ${p.s==='Q'||p.s==='D'?'':'bad'}">${esc(lab[p.s]||p.s)}</span>`:''}</td><td>${esc(o.note||'')}</td><td>${esc(o.ret||'')}</td><td class="n">${Math.round(avail(p)*100)} %</td><td><a href="#spieler" data-ed2="${esc(p.n)}">bearbeiten</a></td></tr>`}).join('')}</tbody>`;
+ document.querySelectorAll('[data-ed2]').forEach(a=>a.onclick=e=>{e.preventDefault();location.hash='spieler';setTimeout(()=>openEditor(a.dataset.ed2),0)});
+}
+
+// ---------- parameters ----------
+function renderParams(){
+ document.getElementById('wts').innerHTML=CATS.map(c=>`<label for="w-${c}">${CL[c]}</label><input type="number" step="0.1" id="w-${c}" data-w="${c}" value="${S.w[c]}">`).join('');
+ document.getElementById('cvs').innerHTML=`<label for="sdfg">FG%</label><input type="number" step="0.005" id="sdfg" value="${S.sdfg}"><label for="sdft">FT%</label><input type="number" step="0.005" id="sdft" value="${S.sdft}">`+Object.keys(S.cv).map(c=>`<label for="cv-${c}">${CL[c]}</label><input type="number" step="0.01" id="cv-${c}" data-cv="${c}" value="${S.cv[c]}">`).join('');
+ for(const [id,k] of [['ppool','pool'],['pavail','avail'],['ptrend','trend'],['pfair','fair'],['pslots','slots'],['padds','adds']])document.getElementById(id).value=S[k];
+ document.getElementById('opps').innerHTML=TEAMS.map((n,i)=>i).filter(i=>i!==ME).map(i=>`<label class="chk"><input type="checkbox" data-opp="${i}"${S.opps.includes(i)?' checked':''}>${esc(TEAMS[i])}<small>${esc(window.STANDINGS[TEAMS[i]])}</small></label>`).join('');
+ document.getElementById('drops').innerHTML=BASE.filter(p=>owner0(p)===ME).sort((a,b)=>V[b.n].vB-V[a.n].vB).map(p=>`<label class="chk"><input type="checkbox" data-drop="${esc(p.n)}"${S.drop[p.n]?' checked':''}>${esc(p.n)}<small>Build ${V[p.n].rkB}</small></label>`).join('');
+}
+function tips(){
+ const light=DK.filter(d=>DAYS[d].length<=12).map(d=>`${wd(d)} ${dd(d)} (${DAYS[d].length/2} Spiele: ${DAYS[d].join(', ')})`);
+ const fat=NBA.filter(t=>window.GAMES[t].every(g=>g>=4));
+ const C=BASEC,a=oppAvg(C),sw=CATS.filter(c=>a.p[c]>.3&&a.p[c]<.7).map(c=>CL[c]);
+ const T=[
+  `<b>Seed zählt doppelt.</b> Bei Gleichstand nach Kategorien gewinnt der höhere Seed. Jeder Platz nach oben bis zum Ende der Regular Season ist also ein halber Kategoriensieg wert.`,
+  `<b>Leichte Tage sind Gold:</b> ${esc(light.join('; '))}. An diesen Tagen haben alle Teams leere Plätze, jeder deiner Spieler und Streamer mit Spiel zählt voll. Spieler dieser Teams sind für die Playoffs mehr wert als ihr Rang.`,
+  `<b>Vier Spiele in allen drei Wochen:</b> ${esc(fat.join(', ')||'kein Team')}. Rollenspieler dieser Teams um Rang 100 bis 150 sind die besten Stash-Kandidaten.`,
+  `<b>Früh stashen:</b> Das erste Add der Woche 20 machst du schon in Woche 19 (bis Sonntag 14. März). So hast du in Woche 20 trotzdem alle ${S.adds} Adds. Ein bis zwei Bankplätze ab Anfang März für Stash-Spieler reservieren.`,
+  `<b>Back-to-backs nutzen:</b> Ein Streamer mit zwei Spielen an zwei Tagen bringt zwei Einsätze für ein Add. Den Plan im Tab Streaming als Vorlage nehmen und täglich an Verletzungen anpassen.`,
+  `<b>Volle Tage meiden:</b> Am 24.3. (11 Spiele), 2.4. (12) und 4.4. (13) spielt fast jeder. Dort sitzen eigene Spieler auf der Bank, ein Streamer bringt nichts.`,
+  `<b>Pro Matchup angreifen, was kippt:</b> Kategorien zwischen 35 und 75 % entscheiden. Im Schnitt sind das bei dir ${esc(sw.join(', ')||'wenige')}. Kategorien unter 30 % abschreiben und dafür Streamer wählen, die die kippenden Kategorien bringen (Tab Matchup-Plan).`,
+  `<b>Trade-Deadline 4. März:</b> Danach nur noch Free Agents. Zwischen NBA-Deadline (11. Feb.) und 4. März alle Spieler mit neuem Team hier unter Spieler auf das neue Team setzen und neu rechnen.`,
+  `<b>Verletzte vor den Playoffs:</b> Spieler auf IL-Plätzen kosten keinen Kaderplatz. Gute Spieler, die vor dem 15. März zurückkommen, sind günstige Ziele.`,
+  `<b>Gegner-Aufstellung:</b> Vor jeder Woche schauen, wie viele Einsätze der Gegner hat (Tab Matchup-Plan). Liegst du in Einsätzen hinten, mehr streamen; liegst du vorne, Prozentwerte schützen und keine schwachen Werfer einwechseln.`
+ ];
+ document.getElementById('tips').innerHTML=T.map(t=>`<li>${t}</li>`).join('');
+ document.getElementById('asof').innerHTML=`Datenstand: <b>${esc(window.ASOF)}</b>, ${BASE.length} Spieler, ${window.LIVE_AT?'automatisch aus Yahoo und dem NBA-Spielplan, wird alle 3 Stunden erneuert.':'gespeicherter Stand (keine Live-Verbindung).'}`;
+}
+
+// ---------- flow ----------
+function recalc(){calcValues();BASEC=compute(null);}
+function renderAll(){renderKPIs();renderOverview();renderTradeLists();renderTrade();renderStreaming();renderPlan();renderPlayers();renderInj();renderParams();tips();document.getElementById('exp').value=JSON.stringify(S);}
+function changed(){save();recalc();renderAll();snap()}
+function snap(){window.claude?.hot?.snapshot?.(()=>({UI}))}
+function show(){const h=(location.hash||'#matchups').slice(1),ok=['matchups','trade','streaming','plan','spieler','verletzungen','parameter','daten'];const t=ok.includes(h)?h:'matchups';
+ ok.forEach(x=>document.getElementById('v-'+x).hidden=x!==t);document.querySelectorAll('#tabs a').forEach(a=>{const on=a.getAttribute('href')==='#'+t;a.toggleAttribute('aria-current',on);if(on)a.scrollIntoView({block:'nearest',inline:'center'})});stick();}
+function stick(){const h=document.querySelector('header'),n=document.getElementById('tabs');h.style.top=-(h.offsetHeight-n.offsetHeight)+'px'}
+addEventListener('resize',()=>stick());const stickRO=new ResizeObserver(()=>stick());addEventListener('DOMContentLoaded',()=>stickRO.observe(document.querySelector('header')));stickRO.observe(document.querySelector('header'));
+
+function bind(){
+ addEventListener('hashchange',show);
+ document.getElementById('seed').onchange=e=>{S.seed=+e.target.value;changed()};
+ document.getElementById('partner').onchange=e=>{UI.partner=+e.target.value;UI.get=[];renderTradeLists();renderTrade();snap()};
+ document.getElementById('give').onchange=e=>{const n=e.target.dataset.g;if(!n)return;UI.give=e.target.checked?[...UI.give,n]:UI.give.filter(x=>x!==n);renderTrade();snap()};
+ document.getElementById('get').onchange=e=>{const n=e.target.dataset.r;if(!n)return;UI.get=e.target.checked?[...UI.get,n]:UI.get.filter(x=>x!==n);renderTrade();snap()};
+ document.getElementById('faadd').onchange=e=>{UI.fa=e.target.value;renderTrade();snap()};
+ document.getElementById('fadrop').onchange=e=>{UI.fadrop=e.target.value;renderTrade();snap()};
+ document.getElementById('tradeclear').onclick=()=>{UI.give=[];UI.get=[];UI.fa='';UI.fadrop='';renderTradeLists();renderTrade();snap()};
+ document.getElementById('tradeapply').onclick=()=>{const scn=tradeScn();if(!Object.keys(scn).length)return;for(const n in scn){S.ov[n]=Object.assign(S.ov[n]||{},{o:scn[n]})}UI.give=[];UI.get=[];UI.fa='';UI.fadrop='';changed()};
+ document.getElementById('fgo').onclick=runFinder;
+ document.getElementById('stfrom').oninput=document.getElementById('stto').oninput=()=>renderStreaming();
+ document.getElementById('pweek').onchange=e=>{UI.pweek=+e.target.value;renderPlan();snap()};
+ document.getElementById('popp').onchange=e=>{UI.popp=+e.target.value;renderPlan();snap()};
+ ['pfilter','psort'].forEach(id=>document.getElementById(id).onchange=renderPlayers);
+ document.getElementById('psearch').oninput=renderPlayers;
+ document.getElementById('ename').onchange=e=>openEditor(e.target.value);
+ document.getElementById('esave').onclick=()=>{const n=document.getElementById('ename').value;if(!BY[n]){document.getElementById('emsg').textContent='Spieler nicht gefunden.';return}
+  const p=BY[n],o={};const t=document.getElementById('eteam').value,ow=+document.getElementById('eowner').value,a=document.getElementById('eavail').value,f=document.getElementById('efactor').value,no=document.getElementById('enote').value.trim(),r=document.getElementById('eret').value;
+  if(t!==p.t)o.t=t;if(ow!==p.o)o.o=ow;if(a!=='')o.a=+a;if(f!==''&&+f!==100)o.f=+f;if(no)o.note=no;if(r)o.ret=r;
+  if(Object.keys(o).length)S.ov[n]=o;else delete S.ov[n];if(document.getElementById('ent').checked)S.nt[n]=1;else delete S.nt[n];changed();openEditor(n);document.getElementById('emsg').textContent=`Gespeichert: ${n}. Alles neu gerechnet.`};
+ document.getElementById('ereset').onclick=()=>{const n=document.getElementById('ename').value;delete S.ov[n];changed();openEditor(n)};
+ document.getElementById('v-parameter').addEventListener('change',e=>{const el=e.target;
+  if(el.dataset.w)S.w[el.dataset.w]=+el.value||0;else if(el.dataset.cv)S.cv[el.dataset.cv]=+el.value||.1;
+  else if(el.dataset.opp){const i=+el.dataset.opp;S.opps=el.checked?[...S.opps,i]:S.opps.filter(x=>x!==i)}
+  else if(el.dataset.drop){if(el.checked)S.drop[el.dataset.drop]=1;else delete S.drop[el.dataset.drop]}
+  else{const m={ppool:'pool',pavail:'avail',ptrend:'trend',pfair:'fair',pslots:'slots',padds:'adds',sdfg:'sdfg',sdft:'sdft'}[el.id];if(!m)return;S[m]=+el.value;if(m==='pool')S.pool=Math.max(50,Math.min(BASE.length,S.pool||156))}
+  changed()});
+ document.getElementById('preset').onclick=()=>{const ov=S.ov;S=clone(DEF);S.ov=ov;changed()};
+ document.getElementById('expcopy').onclick=async()=>{try{await navigator.clipboard.writeText(document.getElementById('exp').value);document.getElementById('expmsg').textContent='Kopiert.'}catch(e){document.getElementById('expmsg').textContent='Kopieren nicht erlaubt. Text markieren und manuell kopieren.'}};
+ document.getElementById('expload').onclick=()=>{try{const s=JSON.parse(document.getElementById('exp').value);S=Object.assign(clone(DEF),s);changed();document.getElementById('expmsg').textContent='Geladen.'}catch(e){document.getElementById('expmsg').textContent='Der Text ist kein gültiger Export.'}};
+}
+function start(d){
+ if(ME<0){document.getElementById('pickfirst').hidden=false;document.querySelectorAll('main>section:not(#pickfirst),#tabs,#kpis').forEach(e=>e.hidden=true);return}
+ S=load();if(d&&d.UI)Object.assign(UI,d.UI);
+ document.getElementById('names').innerHTML=BASE.map(p=>`<option value="${esc(p.n)}">`).join('');
+ document.getElementById('eteam').innerHTML=NBA.map(t=>`<option>${t}</option>`).join('');
+ document.getElementById('eowner').innerHTML='<option value="-1">Free Agent</option>'+TEAMS.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('');
+ recalc();bind();renderAll();show();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+window.TL_API={get V(){return V},BASE,BY,owner0,get ME(){return ME},TEAMS,esc,openEditor:typeof openEditor==='function'?openEditor:null};
+}
+</script>
+<script>
+{
+const SB='https://halkucubhnaesmfhcmxv.supabase.co',PK='sb_publishable_grsPpMeqmhsHTsW7zApCyA_AHE9Yi7y',PID='halkucubhnaesmfhcmxv';
+const CK='trade-labor-live',TK='trade-labor-team';
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const apply=d=>{if(!d||!d.model)return;for(const k of ['ASOF','TEAMS','STANDINGS','GAMES','PLAYERS','POS','DAYS'])if(d.model[k])window[k]=d.model[k];window.INJ=d.inj||[];window.LIVE_AT=d.at};
+async function rest(){
+ const h={apikey:PK,Authorization:'Bearer '+PK};
+ const [m,i]=await Promise.all([fetch(SB+'/rest/v1/snapshots?kind=eq.model&select=data,fetched_at',{headers:h}),fetch(SB+'/rest/v1/injuries?select=name,nba_team,status,detail,source,first_seen,last_changed&order=last_changed.desc',{headers:h})]);
+ if(!m.ok||!i.ok)throw new Error('rest');const mj=await m.json(),ij=await i.json();if(!mj[0])throw new Error('leer');
+ return {model:mj[0].data,at:mj[0].fetched_at,inj:ij};
+}
+function rows(payload){let t=typeof payload==='string'?payload:(payload?.result??JSON.stringify(payload));
+ if(typeof t==='string'&&t.trim().startsWith('{')){try{t=JSON.parse(t).result??t}catch(e){}}
+ const m=String(t).match(/<untrusted-data-[^>]*>\s*([\s\S]*?)\s*<\/untrusted-data/);return JSON.parse(m?m[1]:t)}
+async function viaMcp(){
+ const mcp=await window.claude?.use?.('mcp');if(!mcp)return null;
+ const q=async sql=>rows((await mcp.callTool('Supabase','execute_sql',{project_id:PID,query:sql})).payload);
+ const m=await q("select data, fetched_at from snapshots where kind='model'");if(!m[0])return null;
+ const inj=await q("select name,nba_team,status,detail,source,first_seen,last_changed from injuries order by last_changed desc");
+ return {model:m[0].data,at:m[0].fetched_at,inj};
+}
+const st=t=>{const e=document.getElementById('livestate');if(e)e.textContent=t};
+function chooseTeam(){
+ const sel=document.getElementById('myteam'),cur=ls.get(TK);
+ sel.innerHTML='<option value="">bitte wählen</option>'+window.TEAMS.map(n=>`<option${n===cur?' selected':''}>${String(n).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}</option>`).join('');
+ window.ME_IDX=cur?window.TEAMS.indexOf(cur):-1;
+ sel.onchange=()=>{ls.set(TK,sel.value);location.reload()};
+}
+const fmt=iso=>{if(!iso)return '';const d=new Date(iso);return d.toLocaleString('de-CH',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})};
+(async()=>{
+ const cache=ls.get(CK);let live=null;
+ try{live=await rest()}catch(e){}
+ if(live){ls.set(CK,live);apply(live)}else if(cache)apply(cache);
+ chooseTeam();
+ try{TL_MAIN()}catch(e){console.error(e)}
+ if(window.ME_IDX>=0)try{renderLive()}catch(e){console.error(e)}
+ st(window.LIVE_AT?`Daten vom ${fmt(window.LIVE_AT)}`:`Datenstand ${window.ASOF}`);
+ if(!live){try{const x=await viaMcp();if(x&&x.at!==cache?.at){ls.set(CK,x);document.getElementById('newdata').hidden=false;document.getElementById('reloadbtn').onclick=()=>location.reload()}}catch(e){console.warn(e)}}
+})();
+
+function renderLive(){
+ const A=window.TL_API,INJ=window.INJ||[];if(!A)return;const esc=A.esc,V=A.V,BY=A.BY;
+ const lab={O:'out',INJ:'verletzt',OFS:'Saison vorbei',GTD:'fraglich',DTD:'day-to-day',Q:'fraglich',D:'day-to-day',NA:'nicht aktiv',SUSP:'gesperrt',Aktiv:'wieder fit'};
+ const out=s=>['O','INJ','OFS','NA','SUSP'].includes(s);
+ const owner=n=>{const p=BY[n];if(!p)return -2;return A.owner0(p)};
+ // live list
+ const meta=document.getElementById('injmeta');meta.textContent=INJ.length?`Quelle: Yahoo-Spielerstatus, alle 3 Stunden geprüft. „Geändert“ = letzte Änderung von Status oder Notiz.`:'Noch keine Live-Daten.';
+ const f=document.getElementById('injfilter');
+ const draw=()=>{const all=f.value==='all';const rs=INJ.filter(r=>all||owner(r.name)>=0);
+  document.getElementById('t-injlive').innerHTML=`<thead><tr><th>Spieler</th><th>NBA</th><th>Fantasy-Team</th><th>Status</th><th>Info</th><th>Geändert</th></tr></thead><tbody>${rs.map(r=>{const o=owner(r.name);return `<tr class="${o===A.ME?'me':''}"><td>${esc(r.name)}</td><td>${esc(r.nba_team)}</td><td>${o>=0?esc(A.TEAMS[o]):o===-1?'FA':''}</td><td><span class="pill ${r.status==='Aktiv'?'good':out(r.status)?'bad':''}">${esc(lab[r.status]||r.status)}</span></td><td>${esc(r.detail)}</td><td>${esc(fmt(r.last_changed))}</td></tr>`}).join('')||'<tr><td colspan="6">Keine Einträge.</td></tr>'}</tbody>`};
+ f.onchange=draw;draw();
+ // boost flags
+ const posOf=n=>(window.POS[n]||'').split(',');
+ const GR={PG:['G'],SG:['G','W'],SF:['W','F'],PF:['F','B'],C:['B']};const grp=ps=>new Set(ps.flatMap(p=>GR[p]||[]));
+ const rows=[];
+ for(const p of A.BASE){if(!(p.ml-p.ms>=2.5))continue;const g=grp(p.pos);
+  for(const r of INJ){if(r.nba_team!==p.t||r.name===p.n)continue;const rg=grp(posOf(r.name));if(![...g].some(x=>rg.has(x)))continue;
+   if(out(r.status)&&r.status!=='OFS')rows.push({p,r,back:false});
+   else if(r.status==='Aktiv'&&Date.now()-new Date(r.last_changed)<21*864e5)rows.push({p,r,back:true});}}
+ rows.sort((a,b)=>b.back-a.back||(owner(b.p.n)>=0)-(owner(a.p.n)>=0));
+ document.getElementById('t-boost').innerHTML=`<thead><tr><th>Spieler</th><th>Fantasy-Team</th><th class="n">Min. Saison → 30 Tage</th><th>Grund</th><th>Was tun</th></tr></thead><tbody>${rows.map(({p,r,back})=>{const o=A.owner0(p);return `<tr class="${o===A.ME?'me':''}"><td>${esc(p.n)}</td><td>${o>=0?esc(A.TEAMS[o]):'FA'}</td><td class="n">${p.ms} → ${p.ml}</td><td>${esc(r.name)} ${back?'ist zurück (seit '+fmt(r.last_changed)+')':'fehlt ('+(lab[r.status]||r.status)+')'}</td><td>${back?'<span class="pill bad">Wert vor der Verletzung nehmen</span>':'<span class="pill">Zuwachs nicht dauerhaft</span>'}</td></tr>`}).join('')||'<tr><td colspan="5">Im Moment niemand.</td></tr>'}</tbody>`;
+}
+}
+</script>
+</body>
+</html>
