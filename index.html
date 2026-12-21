@@ -48,7 +48,7 @@ nav a:hover{color:#fff}nav a[aria-current]{color:#fff;border-color:var(--ball)}
 #morelinks{display:contents}
 /* Hero */
 .hero{background:var(--pine);color:#fff;position:relative;overflow:hidden}
-.court{position:absolute;right:max(-60px,calc(50vw - 640px));bottom:0;height:118%;color:#fff;opacity:.11;pointer-events:none}
+.court{position:absolute;right:max(-60px,calc(50vw - 640px));bottom:0;height:118%;color:#fff;opacity:.08;pointer-events:none}
 .heroin{position:relative;display:grid;grid-template-columns:auto 1fr;gap:8px 44px;align-items:center;padding-block:34px 84px}
 .hero h1{font-size:clamp(28px,4vw,42px);font-weight:750;letter-spacing:-.02em}
 .hero .sub{color:#c3d8cc;max-width:56ch;margin-top:8px}
@@ -64,7 +64,7 @@ main{padding-block:30px 72px!important}
 main>section>*+*{margin-top:18px}
 .card{background:var(--card);border-radius:16px;padding:22px;box-shadow:var(--shadow);border:1px solid light-dark(transparent,var(--line))}
 .card>*+*{margin-top:14px}
-.card.flush{padding:6px 0}.card.flush table{margin:0}
+.card.flush{padding:6px 0;container:card/inline-size}.card.flush table{margin:0}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
 .head{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;justify-content:space-between}
 .pane>*+*{margin-top:18px}
@@ -89,7 +89,7 @@ th{font-weight:600;color:var(--mute);font-size:13px;white-space:nowrap}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 th.c,td.c{text-align:center}
 .nm{font-weight:650;display:block}.sb{display:block;color:var(--mute);font-size:13px;font-weight:400}
-.nm a{color:inherit;text-decoration:none}.nm a:hover{text-decoration:underline}
+td.a .nm{white-space:normal}td.a .nm:only-child{white-space:nowrap}.nm a{color:inherit;text-decoration:none}.nm a:hover{text-decoration:underline}
 tr.me td{background:color-mix(in srgb,var(--green) 8%,transparent)}
 .pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12.5px;font-weight:600;background:light-dark(#e8ece8,#22332a);color:var(--ink);white-space:nowrap}
 .pill.bad{background:color-mix(in srgb,var(--badfill) 16%,transparent);color:var(--bad)}
@@ -157,7 +157,7 @@ input[type=range]{accent-color:var(--btn);width:100%;min-height:32px;margin:0}
 button{min-height:44px;padding:8px 18px;border-radius:10px;border:1px solid transparent;background:var(--btn);color:#fff;font-weight:650;font-size:15px;cursor:pointer}
 button:disabled{opacity:.6}
 button.ghost{background:transparent;color:var(--ink);border-color:light-dark(#cfd8d1,#33493d)}
-button.sm{min-height:38px;padding:5px 14px;font-size:14px}
+button.sm{white-space:nowrap;min-height:38px;padding:5px 14px;font-size:14px}
 :focus-visible{outline:3px solid var(--ball);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.row>*{flex:1 1 150px}.row>button{flex:0 1 auto}
 .narrow{max-width:640px}
@@ -181,6 +181,47 @@ ul.tips li{break-inside:avoid;padding:0 0 18px;max-width:64ch}ul.tips li b:first
 .dist i{background:var(--green);border-radius:4px 4px 0 0;min-height:2px}.dist .no i{background:light-dark(#aebbb3,#4a5f54)}.dist .no span{color:var(--mute)}.dist span{border-top:1px solid var(--line);padding-top:4px}
 #teamgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}#teamgrid button{background:var(--card);color:var(--ink);border-color:var(--line);min-height:60px;text-align:left;font-size:16px}
 @media(max-width:1000px){.tgrid{grid-template-columns:1fr}.tgrid>.res{position:static}.brand{display:none}.who{margin-right:auto}}
+/* Laufende Woche */
+.hseg{padding-top:20px;position:relative}.hseg .seg{background:rgba(255,255,255,.1)}.hseg .seg button{color:#c3d8cc}.hseg .seg button[aria-pressed=true]{background:#fff;color:#0d3a29}
+#hnow{position:relative;padding-bottom:30px}.wkh{display:flex;align-items:baseline;gap:14px;margin:22px 0 4px;color:#c3d8cc}.wkh h1{font-size:24px;color:#fff}.wkh .pill{color:#ffc58c;background:rgba(255,138,31,.24)}
+#hnow .score{padding:14px 0 0;background:none}#hnow .tn{font-size:20px}#hnow .sc{font-size:84px}
+#hnow select{width:auto;max-width:100%;border-color:rgba(255,255,255,.3);background-color:rgba(255,255,255,.1);color:#fff;font-weight:650;field-sizing:content}#hnow option{color:#0f1c16;background:#fff}
+#p-now{margin-top:0}.stackcol>*+*{margin-top:18px}
+.duel small{display:block;font-size:12px;font-weight:500;color:var(--mute);white-space:nowrap}
+.cal.list{grid-template-columns:1fr;gap:4px}.list .day{display:grid;grid-template-columns:70px 1fr 52px;gap:3px 12px;align-items:center;padding:9px 12px;border-radius:10px}.list .fr{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.list .g{order:4;min-height:0}.list .st{order:5;grid-column:2/-1;min-height:0}
+.lggrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 44px}.lgm{padding:14px 0;border-top:1px solid var(--line)}
+.lgn{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;color:var(--mute)}.lgn>:last-child{text-align:right}.lgn .w{color:var(--ink);font-weight:650}.lgn b{color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}
+.lgb{display:flex;gap:2px;height:8px;margin:8px 0 6px}.lgb i{background:light-dark(#7d9488,#8ba397);border-radius:4px 0 0 4px}.lgb i+i{flex:1;background:var(--track);border-radius:0 4px 4px 0}.lgm.mine .lgb i:first-child{background:var(--green)}
+.allgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 36px}.alr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.alr.on .nm::after{content:"dein Gegner";display:block;font-size:12px;color:var(--mute);font-weight:500}
+@media(max-width:1000px){.allgrid{grid-template-columns:1fr 1fr}}
+/* Mac und PC: Navigation links, breite Seiten mehrspaltig */
+.nowgrid>.stackcol,.pogrid>div:first-child,.weeks>div{min-width:0}.nowgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.plan2>div+div>h2:first-child{margin-top:32px}
+@media(hover:hover){tbody tr:hover td{background:color-mix(in srgb,var(--green) 5%,transparent)}button:not(.ghost,.seg button,.cls,nav button):hover{filter:brightness(1.1)}button.ghost:hover{border-color:var(--green)}}
+@media(min-width:1100px){
+ html{scroll-padding-top:24px}
+ body{padding-left:236px;font-size:15.5px}
+ .wrap{max-width:1480px;padding-inline:40px}
+ .top{position:fixed;inset:0 auto 0 0;width:236px;overflow-y:auto;border-right:1px solid rgba(255,255,255,.09)}
+ .top>.wrap{padding:22px 14px;display:flex;flex-direction:column;min-height:100%;gap:22px}
+ .bar1{flex-wrap:wrap;padding:0 8px;gap:10px 11px;min-height:0}.brand{display:block;font-size:19px}
+ .who{flex-direction:column;align-items:stretch;gap:7px;width:100%;margin-top:12px}#myteam{width:100%;max-width:none}#livestate{padding-left:2px}
+ nav{flex-direction:column;margin:0;overflow:visible;gap:3px}
+ nav a{display:flex;align-items:center;gap:12px;padding:0 12px;height:42px;border:0;border-radius:10px;font-size:15px}
+ nav svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+ nav a:hover{background:rgba(255,255,255,.06)}nav a[aria-current]{background:rgba(255,255,255,.13)}nav a[aria-current] svg{color:var(--ball)}
+ #morelinks a:first-child{margin-top:20px}
+ .court{right:40px}.tgrid>.res{top:24px}
+ main{padding-block:32px 72px!important}h2{font-size:28px}
+ .stackcol .card{container:col/inline-size}
+}
+@media(min-width:1240px){
+ .pogrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start;margin-top:28px}.pogrid .head{margin-top:0!important}.pogrid>div>*+*{margin-top:14px}.poside{grid-template-columns:1fr;margin-top:46px!important}
+ .weeks{display:grid;grid-template-columns:minmax(350px,.62fr) minmax(0,1fr);gap:26px;align-items:start}#sweek>h2:first-child{margin-top:4px!important}
+ .plan2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:start}.plan2>div+div>h2:first-child{margin-top:0!important}
+}
+@media(min-width:1600px){.wrap{max-width:1620px}ul.tips{columns:3}#p-model{grid-template-columns:repeat(3,minmax(0,1fr))}#boostlist{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container col (max-width:760px){.allgrid{grid-template-columns:1fr 1fr}.lggrid{grid-template-columns:1fr}}
 /* Handy */
 @media(max-width:760px){
  :root{--tab:calc(60px + env(safe-area-inset-bottom,0px))}
@@ -208,6 +249,22 @@ ul.tips li{break-inside:avoid;padding:0 0 18px;max-width:64ch}ul.tips li b:first
  .seg{width:100%}.seg button{padding:6px 11px;font-size:14px}
  th,td{padding:10px 5px}tr>:first-child{padding-left:16px}tr>:last-child{padding-right:16px}
  .heat{min-width:58px;padding:6px 4px}
+ .cal{grid-template-columns:1fr;gap:4px}
+ .day{display:grid;grid-template-columns:70px 1fr 48px;gap:3px 10px;align-items:center;padding:9px 12px;border-radius:10px}
+ .day .fr{text-align:right}.day .g{order:4;min-height:0}.day .st{order:5;grid-column:2/-1;min-height:0}
+ .tl{gap:10px}.tl .card{padding:14px 4px 6px}.tl h3{padding:0 8px}
+ .pk{grid-template-columns:20px 1fr;gap:2px 8px;padding:8px 7px;align-items:start}.pk .nm{font-size:14px;line-height:1.25}.pk .rk{display:none}.pk .mo{display:inline}
+ #tradebar.on:not(.off){display:flex;position:fixed;left:8px;right:8px;bottom:calc(var(--tab) + 8px);z-index:25;background:var(--pine);color:#fff;border-radius:14px;padding:10px 8px 10px 16px;align-items:center;gap:16px;box-shadow:0 10px 30px rgba(5,25,16,.35)}
+ #tradebar b{font-size:19px;display:block;line-height:1.15}#tradebar span{font-size:12.5px;color:#c3d8cc}#tradebar .delta{color:inherit;font-size:14px}#tradebar button{margin-left:auto}
+ #v-trade:has(#tradebar.on){padding-bottom:70px}
+ .duel{grid-template-columns:52px 1fr 52px;gap:4px 10px}.duel>b{font-size:16px}
+ .score{padding:18px 16px}.score .tn{font-size:15px}.score .t{gap:14px 8px;grid-template-columns:1fr 1fr}.score .sc{grid-column:1/-1;order:3;font-size:60px}.wp{margin-top:16px}
+ .hseg{padding-top:14px}.wkh{margin-top:16px;justify-content:space-between}.wkh h1{font-size:20px}#hnow{padding-bottom:22px}#hnow .tn{font-size:16px}#hnow .sc{font-size:72px}.lggrid,.allgrid{grid-template-columns:1fr}.nowgrid{display:flex;flex-direction:column;align-items:stretch}.nowgrid>.stackcol{display:contents}.nowgrid .card{margin:0}
+ ul.tips{columns:1}
+ dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
+ .dist{gap:2px;height:140px}.dist div{font-size:11.5px}
+}
+@container card (max-width:640px){
  /* Tabelle als kompakte Liste: Titel, Hauptzahl rechts, Rest als kleine Zeile */
  .stack thead{display:none}
  .stack tr{display:flex;flex-wrap:wrap;gap:5px 14px;padding:13px 16px;border-bottom:1px solid var(--line);align-items:center}
@@ -219,21 +276,9 @@ ul.tips li{break-inside:avoid;padding:0 0 18px;max-width:64ch}ul.tips li b:first
  .stack .a{flex:1 1 calc(100% - 110px);max-width:calc(100% - 106px);font-size:15.5px}.stack .r{margin-left:auto;min-width:92px;text-align:right!important}
  .stack .why{order:5}
  .stack .x{flex:1 1 100%;max-width:none}
- .cal{grid-template-columns:1fr;gap:4px}
- .day{display:grid;grid-template-columns:70px 1fr 48px;gap:3px 10px;align-items:center;padding:9px 12px;border-radius:10px}
- .day .fr{text-align:right}.day .g{order:4;min-height:0}.day .st{order:5;grid-column:2/-1;min-height:0}
- .tl{gap:10px}.tl .card{padding:14px 4px 6px}.tl h3{padding:0 8px}
- .pk{grid-template-columns:20px 1fr;gap:2px 8px;padding:8px 7px;align-items:start}.pk .nm{font-size:14px;line-height:1.25}.pk .rk{display:none}.pk .mo{display:inline}
- #tradebar.on:not(.off){display:flex;position:fixed;left:8px;right:8px;bottom:calc(var(--tab) + 8px);z-index:25;background:var(--pine);color:#fff;border-radius:14px;padding:10px 8px 10px 16px;align-items:center;gap:16px;box-shadow:0 10px 30px rgba(5,25,16,.35)}
- #tradebar b{font-size:19px;display:block;line-height:1.15}#tradebar span{font-size:12.5px;color:#c3d8cc}#tradebar .delta{color:inherit;font-size:14px}#tradebar button{margin-left:auto}
- #v-trade:has(#tradebar.on){padding-bottom:70px}
- .duel{grid-template-columns:52px 1fr 52px;gap:4px 10px}.duel>b{font-size:16px}
- .score{padding:18px 16px}.score .tn{font-size:15px}.score .t{gap:14px 8px;grid-template-columns:1fr 1fr}.score .sc{grid-column:1/-1;order:3;font-size:60px}.wp{margin-top:16px}
- ul.tips{columns:1}
- dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
- .dist{gap:2px;height:140px}.dist div{font-size:11.5px}
+ .stack .heat{min-width:58px;padding:6px 4px}
 }
-@media(max-width:360px){#t-overview .heat{min-width:48px;font-size:13px}#t-overview small{font-size:11.5px}#t-overview td,#t-overview th{padding-inline:3px}#t-overview tr>:first-child{padding-left:12px;overflow-wrap:anywhere}#t-overview tr>:last-child{padding-right:10px}.seg button{padding:6px 8px;font-size:13px}.kpi{padding:12px 9px}.kpi b{font-size:18px}.score .sc{font-size:32px}}
+@media(max-width:360px){.duel .pill{padding:2px 6px;font-size:11.5px}#t-overview .heat{min-width:48px;font-size:13px}#t-overview small{font-size:11.5px}#t-overview td,#t-overview th{padding-inline:3px}#t-overview tr>:first-child{padding-left:12px;overflow-wrap:anywhere}#t-overview tr>:last-child{padding-right:10px}.seg button{padding:6px 8px;font-size:13px}.kpi{padding:12px 9px}.kpi b{font-size:18px}.score .sc{font-size:32px}}
 @media(prefers-reduced-motion:no-preference){.bar i,.bar u,.wp i{transition:width .3s,left .3s}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -253,7 +298,9 @@ ul.tips li{break-inside:avoid;padding:0 0 18px;max-width:64ch}ul.tips li b:first
 </header>
 <div class="hero" id="hero" hidden>
  <svg class="court" viewBox="0 0 500 330" fill="none" stroke="currentColor" stroke-width="5" aria-hidden="true"><path d="M20 330V6h460v324M50 6v95a205 205 0 0 0 400 0V6M170 6v186h160V6M190 192a60 60 0 0 0 120 0M210 50h80M250 50v10"/><circle cx="250" cy="72" r="13"/></svg>
- <div class="wrap heroin">
+ <div class="wrap hseg"><div class="seg"><button type="button" data-pane="p-now" aria-pressed="true">Diese Woche</button><button type="button" data-pane="p-po" aria-pressed="false">Playoffs</button></div></div>
+ <div class="wrap" id="hnow" data-for="p-now"></div>
+ <div class="wrap heroin" data-for="p-po" hidden>
   <div class="big" id="bigwin"></div>
   <div><h1 id="headline">Trade-Labor</h1><p class="sub" id="subline"></p></div>
  </div>
@@ -263,15 +310,32 @@ ul.tips li{break-inside:avoid;padding:0 0 18px;max-width:64ch}ul.tips li b:first
 <section id="pickfirst" hidden><h2>Welches ist dein Team?</h2><p class="muted">Danach rechnet das Labor deine Playoff-Matchups, Trades und Streaming-Pläne. Einstellungen und Notizen bleiben nur in diesem Browser.</p><div id="teamgrid"></div></section>
 
 <section id="v-matchups">
+<div class="pane" id="p-now">
+ <div class="nowgrid">
+  <div class="stackcol">
+   <div class="card" style="order:1"><h3>Kategorien</h3><p class="muted" id="nownote"></p><div id="nowcats"></div></div>
+   <div class="card" style="order:5"><h3>Du gegen jedes Team, diese Woche</h3><p class="muted">So stünden deine Chancen, wenn du diese Woche gegen das Team spielen würdest.</p><div id="nowall" class="allgrid"></div></div>
+  </div>
+  <div class="stackcol">
+   <div class="card" style="order:2"><h3>Deine Tage</h3><div id="nowdays" class="cal list"></div><p><a href="#saison">Streams und Notizen zur Woche</a></p></div>
+   <div class="card" id="nowleague" style="order:3" hidden></div>
+   <div class="card" id="boosthome" style="order:4" hidden></div>
+  </div>
+ </div>
+</div>
+<div class="pane" id="p-po" hidden>
  <div id="kpis"></div>
- <div class="card" id="boosthome" hidden></div>
+ <div class="pogrid"><div>
  <div class="head" style="margin-top:32px"><h2>Playoffs gegen jedes Team</h2></div>
  <div class="card flush"><table id="t-overview"></table></div>
  <details class="how"><summary>So liest du die Tabelle</summary><p>Pro Playoff-Woche siehst du deine Siegchance und darunter die erwarteten gewonnenen Kategorien von 9. Grün heisst, du bist Favorit. Gerechnet wird mit täglicher Aufstellung nach Positionen, deine Streamer sind dabei.</p></details>
- <div class="two">
+ </div>
+ <div class="two poside">
   <div class="card"><h3>Deine Kategorien</h3><p class="muted" id="oppnames"></p><div id="catbars"></div></div>
   <div class="card"><div class="head" style="align-items:center"><h3>Wahrscheinlicher Playoff-Weg</h3><div style="display:flex;align-items:center;gap:10px"><label for="seed" style="margin:0">Dein Seed</label><select id="seed" style="width:72px"></select></div></div><div id="path"></div></div>
  </div>
+ </div>
+</div>
 </section>
 
 <section id="v-trade" hidden>
@@ -338,9 +402,11 @@ ul.tips li{break-inside:avoid;padding:0 0 18px;max-width:64ch}ul.tips li b:first
  <h2>Saison bis zu den Playoffs</h2>
  <div class="seg"><button type="button" data-pane="p-weeks" aria-pressed="true">Wochen</button><button type="button" data-pane="p-sim" aria-pressed="false">Simulation</button></div>
  <div class="pane" id="p-weeks">
+  <div class="weeks"><div>
   <div class="card flush"><table id="t-season" class="stack"></table></div>
   <details class="how"><summary>Woher kommen Wochen und Gegner?</summary><p id="sinfo"></p></details>
-  <div id="sweek"></div>
+  </div>
+  <div id="sweek"></div></div>
  </div>
  <div class="pane" id="p-sim" hidden>
   <div class="card"><p class="muted">Spielt jede restliche Woche 5000-mal durch und zeigt, wie oft du die Playoffs erreichst.</p><button id="simgo" type="button">Saison simulieren</button></div>
@@ -472,7 +538,7 @@ ul.tips li{break-inside:avoid;padding:0 0 18px;max-width:64ch}ul.tips li b:first
 
 <script>
 // Bedienung: Unterseiten (data-pane), Menü „Mehr“ auf dem Handy
-function TL_PANE(id){const p=document.getElementById(id);if(!p)return;for(const x of p.parentElement.children)if(x.classList.contains('pane'))x.hidden=x!==p;document.querySelectorAll('.seg button').forEach(b=>{if(document.getElementById(b.dataset.pane)?.parentElement===p.parentElement)b.setAttribute('aria-pressed',b.dataset.pane===id)})}
+function TL_PANE(id){const p=document.getElementById(id);if(!p)return;document.querySelectorAll('[data-for]').forEach(e=>{if(document.getElementById(e.dataset.for)?.parentElement===p.parentElement)e.hidden=e.dataset.for!==id});for(const x of p.parentElement.children)if(x.classList.contains('pane'))x.hidden=x!==p;document.querySelectorAll('.seg button').forEach(b=>{if(document.getElementById(b.dataset.pane)?.parentElement===p.parentElement)b.setAttribute('aria-pressed',b.dataset.pane===id)})}
 {
 const mb=document.getElementById('morebtn'),ml=document.getElementById('morelinks'),set=o=>{ml.classList.toggle('open',o);mb.setAttribute('aria-expanded',o)};
 document.addEventListener('click',e=>{const s=e.target.closest('[data-pane]');if(s)TL_PANE(s.dataset.pane);set(!!e.target.closest('#morebtn')&&!ml.classList.contains('open'))});
@@ -759,11 +825,18 @@ const bar=(x,old)=>`<div class="bar ${x>=.55?'':x<.35?'lo':'mi'}"><i style="widt
 const SLAB={Q:'fraglich',O:'out',D:'day-to-day',DTD:'day-to-day',OFS:'out für die Saison',INJ:'verletzt',GTD:'day-to-day',NA:'nicht aktiv',SUSP:'gesperrt'};
 const spill=s=>s?`<span class="pill ${DTD.includes(s)?'mid':'bad'}">${esc(SLAB[s]||s)}</span>`:'';
 const verdict=x=>x>=.75?'<span class="pill good">sicher</span>':x>=.35?'<span class="pill mid">angreifen</span>':'<span class="pill bad">abschreiben</span>';
-// Anzeigetafel plus eine Zeile pro Kategorie: dein Wert links, Gegner rechts. on ist bereits escaped.
-function duel(A,B,p,on,extra=''){
+// Anzeigetafel. on ist bereits escaped (oder eine Auswahl). now = [Kategorien du, Gegner] beim laufenden Stand
+function scoreBox(A,B,p,on,extra='',now=null){
  const E=CATS.reduce((a,c)=>a+p[c],0),P=pwin(p);
- return `<div class="score"><div class="t"><div><div class="tn">${esc(TEAMS[ME])}</div><div class="ts">${Math.round(A.g)} Einsätze${extra}</div></div><div class="sc">${f1(E)}<s>:</s>${f1(9-E)}<small>Kategorien erwartet</small></div><div><div class="tn">${on}</div><div class="ts">${Math.round(B.g)} Einsätze${extra}</div></div></div><div class="wp"><i style="width:${P*100}%"></i><i></i></div><div class="wl"><span>${pc(P)} Siegchance</span><span>${pc(1-P)}</span></div></div>
- <div class="card" style="margin-top:18px;padding-block:10px">${CATS.map(c=>{const a=valS(A,c),b=valS(B,c);return `<div class="duel"><b class="${p[c]<.5?'z':''}">${a}</b><div><div class="m"><strong>${CL[c]}</strong>${verdict(p[c])}<em>${pc(p[c])}</em></div>${bar(p[c])}</div><b class="${p[c]>=.5?'z':''}">${b}</b></div>`}).join('')}</div>`}
+ return `<div class="score"><div class="t"><div><div class="tn">${esc(TEAMS[ME])}</div><div class="ts">${Math.round(A.g)} Einsätze${extra}</div></div><div class="sc">${now?`${now[0]}<s>:</s>${now[1]}<small>Stand jetzt, Prognose ${f1(E)} : ${f1(9-E)}</small>`:`${f1(E)}<s>:</s>${f1(9-E)}<small>Kategorien erwartet</small>`}</div><div><div class="tn">${on}</div><div class="ts">${Math.round(B.g)} Einsätze${extra}</div></div></div><div class="wp"><i style="width:${P*100}%"></i><i></i></div><div class="wl"><span>${pc(P)} Siegchance</span><span>${pc(1-P)}</span></div></div>`}
+// Eine Zeile pro Kategorie: dein Wert links, Gegner rechts. a0/b0 = Zwischenstand (klein darunter)
+const catRows=(A,B,p,a0,b0)=>CATS.map(c=>{const a=valS(A,c),b=valS(B,c),nw=T=>T?`<small>jetzt ${valN(T,c)}</small>`:'';return `<div class="duel"><b class="${p[c]<.5?'z':''}">${a}${nw(a0)}</b><div><div class="m"><strong>${CL[c]}</strong>${verdict(p[c])}<em>${pc(p[c])}</em></div>${bar(p[c])}</div><b class="${p[c]>=.5?'z':''}">${b}${nw(b0)}</b></div>`}).join('');
+const valN=(T,c)=>c==='fg'||c==='ft'?valS(T,c):Math.round(T[c]);
+const duel=(A,B,p,on,extra='')=>`${scoreBox(A,B,p,on,extra)}
+ <div class="card" style="margin-top:18px;padding-block:10px">${catRows(A,B,p)}</div>`;
+// Zwischenstand = Summe minus offene Projektion (nur bei laufender Woche mit Yahoo-Daten)
+const nowT=T=>{if(!T.p)return null;const r=ZERO();for(const k in r)r[k]=Math.max(0,T[k]-(T.p[k]||0));return r};
+function nowScore(a,b){let x=0,y=0;for(const c of CATS){const v=T=>c==='fg'?(T.fga?T.fgm/T.fga:0):c==='ft'?(T.fta?T.ftm/T.fta:0):Math.round(T[c]),d=(v(a)-v(b))*(c==='to'?-1:1);if(d>1e-9)x++;else if(d<-1e-9)y++}return [x,y]}
 const showEditor=()=>{const d=document.getElementById('editor');if(!d.open)d.showModal();d.scrollTop=0};
 
 // Ergebnisleiste beim Trade ausblenden, solange die Details selbst sichtbar sind
@@ -926,7 +999,7 @@ function renderPlan(){
  const sel=document.getElementById('popp');sel.innerHTML=TEAMS.map((n,i)=>i).filter(i=>i!==ME).map(i=>`<option value="${i}"${i===t?' selected':''}>${esc(TEAMS[i])}</option>`).join('');
  document.getElementById('pweek').value=w;
  const A=C.me[w],B=C.L[t].W[w],p=probs(A,B);
- let h=duel(A,B,p,esc(TEAMS[t]));
+ let h=`<div class="plan2"><div>${duel(A,B,p,esc(TEAMS[t]))}</div><div>`;
  // marginal streamer value for this matchup
  const ros=new Set(BASE.filter(q=>owner0(q)>=0).map(q=>q.n));
  const open=C.SP.days.map(x=>10-x.match.filter(m=>m>=0).length);
@@ -934,7 +1007,7 @@ function renderPlan(){
  h+=`<h2 style="margin-top:32px">Beste Streamer für dieses Matchup</h2><div class="card flush" style="margin-top:14px"><table class="stack"><thead><tr><th>Spieler</th><th class="n">+ Kategorien</th><th class="n">Spiele</th><th class="n">an Lückentagen</th><th>hilft bei</th></tr></thead><tbody>${cand.map(x=>`<tr><td class="a"><span class="nm">${esc(x.q.n)}</span><span class="sb">${esc(team(x.q))}</span></td><td class="n r"><span class="rk">${delta(x.dE)}</span></td><td class="n">${x.gd}</td><td class="n">${x.og}</td><td data-l="Hilft bei">${esc(x.cats.join(', '))}</td></tr>`).join('')}</tbody></table></div><details class="how" style="margin-top:10px"><summary>Was heisst + Kategorien?</summary><p>Gewinn an erwarteten Kategorien, wenn der Spieler alle Spiele dieser Woche an deinen Lückentagen spielt.</p></details>`;
  // daily
  h+=`<h2 style="margin-top:32px">Tag für Tag</h2><div class="card flush" style="margin-top:14px"><table class="stack"><thead><tr><th>Tag</th><th class="n">Du / Gegner aktiv</th><th class="n">NBA-Spiele</th><th>Dein Streamer</th><th>Auf der Bank trotz Spiel</th></tr></thead><tbody>${DK.map((d,di)=>{if(WEEK(d)!==w)return '';const my=C.SP.days[di],op=C.L[t].days[di];const act=my.match.filter(m=>m>=0);const bench=my.pl.filter((q,i)=>!act.includes(i));const sp=C.SP.plans.map(pl=>pl[di]).filter(x=>x.plays).map(x=>x.p.n);return `<tr><td class="a"><span class="nm">${wd(d)} ${dd(d)}</span></td><td class="n r"><b>${act.length}</b> / ${op.on.length}</td><td class="n">${DAYS[d].length/2}</td><td data-l="Streamer">${esc(sp.join(', '))}</td><td data-l="Bank" class="x">${esc(bench.map(q=>q.n).join(', '))}</td></tr>`}).join('')}</tbody></table></div>`;
- document.getElementById('planout').innerHTML=h;
+ document.getElementById('planout').innerHTML=h+'</div></div>';
 }
 
 
@@ -983,6 +1056,24 @@ function renderSim(){
  h+=`<div class="card flush" style="margin-top:18px"><table class="stack"><thead><tr><th>Team</th><th class="c">Playoffs</th><th class="n">Top 4</th><th class="n">Platz 1</th><th class="n">Ø Platz</th><th class="n">Prognose Ende</th></tr></thead><tbody>${rows.map(x=>`<tr class="${x.t===ME?'me':''}"><td class="a"><span class="nm">${esc(TEAMS[x.t])}</span><span class="sb">jetzt ${esc(window.STANDINGS[TEAMS[x.t]])}</span></td><td class="c r">${cell(x.po)}</td><td class="n">${pc(x.top4)}</td><td class="n">${pc(x.first)}</td><td class="n">${f1(x.seed)}</td><td class="n" data-l="Ende">${Math.round(x.w)}-${Math.round(x.l)}${x.ti>=.5?'-'+Math.round(x.ti):''}</td></tr>`).join('')}</tbody></table></div>`;
  el.innerHTML=h;
  document.getElementById('simseed').onclick=()=>{S.seed=md+1;const keep=SIM;changed();SIM=keep;renderSim()};
+}
+// ---------- Startseite: laufende Woche ----------
+function oppSelect(i,o){const wk=SWEEKS[i].week;return `<select data-wopp="${wk}" aria-label="Gegner Woche ${wk}"><option value="-1">Gegner wählen</option>${TEAMS.map((n,t)=>t).filter(t=>t!==ME).map(t=>`<option value="${t}"${t===o?' selected':''}>${esc(TEAMS[t])}</option>`).join('')}</select>`}
+function renderNow(){
+ const g=id=>document.getElementById(id);
+ if(!SWEEKS.length){document.querySelector('.hseg').hidden=true;TL_PANE('p-po');return}
+ const R=seasonCalc(),r=R[0],w=r.w,started=w.start<=TODAY,o=oppOf(0,ME),A=r.T[ME],B=o>=0?r.T[o]:avgOpp(R,0),p=probs(A,B);
+ const a0=nowT(A),b0=o>=0?nowT(B):null,live=!!(a0&&b0),part=!r.live&&w.start<TODAY,on=w.pairs?esc(o>=0?TEAMS[o]:'spielfrei'):oppSelect(0,o);
+ g('hnow').innerHTML=`<div class="wkh"><h1>${started?'':'Nächstes Matchup, '}Woche ${w.week}</h1><span>${dd(w.start)}–${dd(w.end)}${r.live?' <span class="pill mid">läuft</span>':''}</span></div>${scoreBox(A,B,p,on,r.live||part?' offen':'',live?nowScore(a0,b0):null)}`;
+ g('nownote').textContent=(live?'Prognose bis Ende Woche, darunter der Zwischenstand.':part?'Prognose nur für die restlichen Tage. Der Zwischenstand kommt, sobald Yahoo freigeschaltet ist.':'Prognose für die ganze Woche.')+(o>=0?'':' Ohne Gegner rechnet die Seite mit dem Liga-Schnitt.');
+ g('nowcats').innerHTML=catRows(A,B,p,live?a0:null,live?b0:null);
+ const D=r.D[ME],X=D.X,od=o>=0?r.D[o]:null,cnt=(Z,di)=>Z.L.days[di].on.length+(Z.st?.plans||[]).filter(pl=>pl[di]?.plays).length;
+ g('nowdays').innerHTML=X.dk.map((d,di)=>{const own=D.L.days[di].on.length,act=Math.min(10,cnt(D,di)),n=(RD[d]||[]).length/2,st=(D.st?.plans||[]).map(pl=>pl[di]).filter(x=>x&&(x.plays||x.add)).map(x=>esc(x.p.n)+(x.add?(x.plays?' holen':' holen, spielt ab morgen'):''));
+  return `<div class="day${d===TODAY?' light':''}"><span class="dt"><b>${d===TODAY?'Heute':wd(d)}</b> ${d===TODAY?'':dd(d)}</span><span class="pips" role="img" aria-label="${act} von 10 Plätzen aktiv">${SL.map((_,i)=>`<i class="${i<own?'o':i<act?'s':''}"></i>`).join('')}</span><span class="fr">${act}${od?` : ${Math.min(10,cnt(od,di))}`:' / 10'}</span><span class="g">${n} ${n===1?'Spiel':'Spiele'}</span><span class="st">${st.length?'+ '+st.join(', '):''}</span></div>`}).join('')||'<p class="muted">Diese Woche ist gespielt.</p>';
+ const lg=g('nowleague');lg.hidden=!w.pairs;
+ if(w.pairs)lg.innerHTML=`<h3>Alle Matchups der Liga</h3><div class="lggrid">${w.pairs.map(pr=>pr.map(n=>TEAMS.indexOf(n))).filter(x=>x[0]>=0&&x[1]>=0).sort((x,y)=>y.includes(ME)-x.includes(ME)).map(([a,b])=>{if(b===ME)[a,b]=[b,a];const q=probs(r.T[a],r.T[b]),P=pwin(q),E=CATS.reduce((s,c)=>s+q[c],0),x=nowT(r.T[a]),y=nowT(r.T[b]),ns=x&&y?nowScore(x,y):null;
+  return `<div class="lgm${a===ME?' mine':''}"><div class="lgn"><span class="${P>=.5?'w':''}">${esc(TEAMS[a])}</span><b>${ns?`${ns[0]} : ${ns[1]}`:`${f1(E)} : ${f1(9-E)}`}</b><span class="${P<.5?'w':''}">${esc(TEAMS[b])}</span></div><div class="lgb"><i style="width:${P*100}%"></i><i></i></div><div class="lgn sb"><span>${pc(P)}</span><span>${ns?`Prognose ${f1(E)} : ${f1(9-E)}`:'erwartet'}</span><span>${pc(1-P)}</span></div></div>`}).join('')}</div>`;
+ g('nowall').innerHTML=TEAMS.map((n,t)=>t).filter(t=>t!==ME).map(t=>{const q=probs(A,r.T[t]);return `<div class="alr${t===o?' on':''}"><div><span class="nm">${esc(TEAMS[t])}</span><span class="sb">${esc(window.STANDINGS[TEAMS[t]])} · ${Math.round(r.T[t].g)} Einsätze</span></div>${cell(pwin(q),f1(CATS.reduce((s,c)=>s+q[c],0))+' Kat.')}</div>`}).join('');
 }
 // ---------- players ----------
 const trendOf=p=>p.ms>0?p.ml-p.ms:0;
@@ -1093,7 +1184,7 @@ function tips(){
 
 // ---------- flow ----------
 function recalc(){AVC={};calcValues();BASEC=compute(null);SEAC=null;SIM=null;}
-function renderAll(){renderKPIs();if(!document.getElementById('v-saison').hidden){renderSeason();renderSim()}renderOverview();renderTradeLists();renderTrade();renderStreaming();renderPlan();renderPlayers();renderInj();renderBoost();renderParams();tips();document.getElementById('exp').value=JSON.stringify(S);}
+function renderAll(){renderKPIs();renderNow();if(!document.getElementById('v-saison').hidden){renderSeason();renderSim()}renderOverview();renderTradeLists();renderTrade();renderStreaming();renderPlan();renderPlayers();renderInj();renderBoost();renderParams();tips();document.getElementById('exp').value=JSON.stringify(S);}
 function changed(){save();recalc();renderAll();snap()}
 function snap(){window.claude?.hot?.snapshot?.(()=>({UI}))}
 function show(){const h=(location.hash||'#matchups').slice(1),ok=['matchups','saison','trade','streaming','plan','spieler','verletzungen','parameter','daten'];const t=ok.includes(h)?h:'matchups';
@@ -1114,7 +1205,7 @@ function bind(){
  document.getElementById('tradeclear').onclick=()=>{UI.give=[];UI.get=[];UI.fa='';UI.fadrop='';renderTradeLists();renderTrade();snap()};
  document.getElementById('tradeapply').onclick=()=>{const scn=tradeScn();if(!Object.keys(scn).length)return;for(const n in scn){S.ov[n]=Object.assign(S.ov[n]||{},{o:scn[n]})}UI.give=[];UI.get=[];UI.fa='';UI.fadrop='';changed()};
  document.getElementById('fgo').onclick=runFinder;
- document.getElementById('v-saison').addEventListener('change',e=>{const w=e.target.dataset.wopp;if(w===undefined)return;S.wopp=S.wopp||{};const v=+e.target.value;if(v<0)delete S.wopp[w];else S.wopp[w]=v;save();SIM=null;renderSeason();renderSim()});
+ for(const id of ['v-saison','hero'])document.getElementById(id).addEventListener('change',e=>{const w=e.target.dataset.wopp;if(w===undefined)return;S.wopp=S.wopp||{};const v=+e.target.value;if(v<0)delete S.wopp[w];else S.wopp[w]=v;save();SIM=null;renderNow();renderSeason();renderSim()});
  document.getElementById('v-saison').addEventListener('click',e=>{const b=e.target.closest('[data-swk]');if(!b)return;UI.swk=+b.dataset.swk;renderSeason();document.getElementById('sweek').scrollIntoView({behavior:'smooth',block:'start'})});
  document.getElementById('simgo').onclick=()=>{const b=document.getElementById('simgo');b.disabled=true;b.textContent='Rechne …';setTimeout(()=>{SIM=simulate(5000);renderSim();b.disabled=false;b.textContent='Neu simulieren'},30)};
  document.getElementById('stfrom').oninput=document.getElementById('stto').oninput=()=>renderStreaming();
@@ -1197,6 +1288,7 @@ const fmt=iso=>{if(!iso)return '';const d=new Date(iso);return d.toLocaleString(
  const cache=ls.get(CK);let live=null;
  try{live=await rest()}catch(e){}
  if(live&&!live.model&&cache?.model){live.model=cache.model;live.at=cache.at}
+ if(live&&!live.boost&&cache?.boost)live.boost=cache.boost;
  if(live){ls.set(CK,live);apply(live)}else if(cache)apply(cache);
  chooseTeam();
  try{TL_MAIN()}catch(e){console.error(e)}
