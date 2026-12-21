@@ -142,6 +142,10 @@ tr.me td{background:color-mix(in srgb,var(--green) 8%,transparent)}
 #tradebar{display:none}
 .empty{text-align:center;color:var(--mute);padding:26px 10px}
 .ar{color:var(--mute);margin:0 5px}
+/* Profiteure */
+.brow{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.brt{display:flex;flex-direction:column;align-items:flex-end;gap:3px;text-align:right}.brt .rk{font-size:20px;font-variant-numeric:tabular-nums}.brt .rk small{font-size:14px;color:var(--mute);font-weight:500}
+.gn{display:block;font-size:14px;font-weight:600;color:var(--good)}
 /* Formulare */
 label{display:block;font-size:13.5px;font-weight:550;color:var(--mute);margin:0 0 5px}
 .f>*+label,.f>label+label{margin-top:14px}
@@ -260,6 +264,7 @@ ul.tips li{break-inside:avoid;padding:0 0 18px;max-width:64ch}ul.tips li b:first
 
 <section id="v-matchups">
  <div id="kpis"></div>
+ <div class="card" id="boosthome" hidden></div>
  <div class="head" style="margin-top:32px"><h2>Playoffs gegen jedes Team</h2></div>
  <div class="card flush"><table id="t-overview"></table></div>
  <details class="how"><summary>So liest du die Tabelle</summary><p>Pro Playoff-Woche siehst du deine Siegchance und darunter die erwarteten gewonnenen Kategorien von 9. Grün heisst, du bist Favorit. Gerechnet wird mit täglicher Aufstellung nach Positionen, deine Streamer sind dabei.</p></details>
@@ -375,9 +380,14 @@ ul.tips li{break-inside:avoid;padding:0 0 18px;max-width:64ch}ul.tips li b:first
   <p class="muted"><span id="injmeta"></span> <a href="https://basketball.fantasysports.yahoo.com/nba/15384/injuries">Yahoo-Verletzungen öffnen</a></p>
  </div>
  <div class="pane" id="p-boost" hidden>
-  <p class="muted">Wer nur besser spielt, weil ein Mitspieler verletzt fehlt.</p>
+  <div class="card" id="boosttop"></div>
+  <div class="head" style="align-items:end"><h2 style="font-size:20px">Alle Ausfälle</h2><div><label for="bfilter">Anzeigen</label><select id="bfilter"><option value="all">alle Profiteure</option><option value="free">nur freie Spieler</option></select></div></div>
+  <div id="boostlist" class="two"></div>
+  <button id="bmore" class="ghost" type="button" hidden>Weitere anzeigen</button>
+  <details class="how"><summary>So wird das gerechnet</summary><p>Grundlage sind alle NBA-Spiele dieser Saison: Was hat ein Mitspieler geliefert, wenn der Verletzte fehlte, verglichen mit den Spielen mit ihm? Bei wenigen Spielen wird der Zuwachs vorsichtig verkleinert.</p><p>„Dein Rang“ gilt mit deinen Kategorie-Gewichten und nur, solange der Ausfall dauert. FG% und FT% bleiben dabei unverändert. Spieler ohne Rang fehlen in den gespeicherten Yahoo-Daten. Prüfe bei ihnen in Yahoo, ob sie frei sind.</p></details>
+  <h2 style="font-size:20px">Minuten-Zuwachs auf Zeit</h2>
+  <p class="muted">Diese Spieler spielen zurzeit mehr, weil ein Mitspieler fehlt. Kommt er zurück, setz ihren Leistungsfaktor unter 100.</p>
   <div class="card flush"><div class="scroll"><table id="t-boost" class="stack"></table></div></div>
-  <details class="how"><summary>Was tun mit diesen Spielern?</summary><p>Gezeigt werden Spieler mit mindestens 2,5 Minuten mehr in den letzten 30 Tagen, während ein Mitspieler auf ähnlicher Position fehlt. Kommt der Mitspieler zurück, wird das hier markiert. Dann den Leistungsfaktor des Spielers unter 100 setzen, ausser der Mitspieler ist für die Saison raus.</p></details>
  </div>
 </section>
 
@@ -1002,6 +1012,49 @@ function renderInj(){
  document.querySelectorAll('[data-ed2]').forEach(a=>a.onclick=e=>{e.preventDefault();openEditor(a.dataset.ed2);showEditor()});
 }
 
+// ---------- Verletzungen: wer profitiert ----------
+// Quelle: Supabase-View injury_boost (Boxscores): Zuwachs pro Spiel yname, wenn xname fehlte, gegenüber Spielen mit ihm (mit 4 Spielen zur Null gezogen).
+// Der Schnitt eines Mitspielers enthält schon Spiele ohne xname. Dazu kommt deshalb nur der Anteil n_with/(n_with+n_out). FG% und FT% bleiben unverändert.
+const BCAT={tpm:'dtpm',pts:'dpts',reb:'dreb',ast:'dast',stl:'dstl',blk:'dblk',to:'dtov'};
+const isOut=p=>OUTS.includes(stOf(p));
+// Schwächster gesunder Spieler im Kader (nach deinem Rang): an ihm misst sich ein Neuer
+const weakest=()=>BASE.filter(p=>owner0(p)===ME&&!S.drop[p.n]&&!isOut(p)&&!retFuture(p)).sort((a,b)=>V[a.n].vB-V[b.n].vB)[0]||null;
+const retFuture=p=>{const r=retOf(p);return !!r&&r>TODAY};
+function boosts(){
+ const raw=window.BOOST_RAW||[],inj=new Map();if(!raw.length)return [];
+ for(const r of window.INJ||[])if(OUTS.includes(r.status)&&!(r.return_date&&r.return_date<=TODAY))inj.set(nk(r.name),r);
+ const first=Math.min(...(window.INJ||[]).map(r=>+new Date(r.first_seen||0))),byK=new Map(BASE.map(p=>[nk(p.n),p])),wk=weakest(),G=new Map();
+ for(const r of raw){const x=inj.get(nk(r.xname)),ky=nk(r.yname);if(!x)continue;const p=byK.get(ky);
+  if(inj.has(ky)||(p&&(isOut(p)||retFuture(p))))continue;
+  let g=G.get(r.xname);
+  if(!g){const ret=S.ov[byK.get(nk(r.xname))?.n]?.ret||x.return_date||'',seen=+new Date(x.first_seen||0);
+   const gd=Object.keys(RD).concat(DK).filter((d,i,a)=>a.indexOf(d)===i&&d>=TODAY&&(!ret||d<ret)&&playsOn(r.team,d));
+   g={x:r.xname,team:r.team,p:byK.get(nk(r.xname))||null,st:x.status,ret,games:ret&&x.status!=='OFS'?gd.length:null,isNew:seen>first+36e5&&Date.now()-seen<3*864e5,ys:[]};G.set(r.xname,g)}
+  const y={n:r.yname,p,nOut:r.n_out,min:r.min_with,dmin:r.dmin,d:Object.fromEntries(Object.entries(BCAT).map(([c,k])=>[c,+r[k]||0])),o:p?owner0(p):null};
+  if(p){const f=r.n_with/Math.max(1,r.n_with+r.n_out);let dv=0;for(const c in BCAT)dv+=S.w[c]*(c==='to'?-1:1)*y.d[c]*f/M.sd[c];
+   y.v=V[p.n].vB+dv;y.rk0=V[p.n].rkB;y.rk=1+BASE.filter(q=>q!==p&&V[q.n].vB>y.v).length;y.up=y.o===-1&&wk&&y.v>V[wk.n].vB?wk:null}
+  g.ys.push(y)}
+ const val=y=>(y.up?1e3:0)+(y.o===-1?100:0)+(y.v??-50);
+ return [...G.values()].map(g=>{g.ys.sort((a,b)=>val(b)-val(a)||b.dmin-a.dmin);return g}).sort((a,b)=>(b.isNew-a.isNew)||val(b.ys[0])-val(a.ys[0]))}
+const missTxt=g=>g.st==='OFS'?'fehlt den Rest der Saison':g.ret?`fehlt bis ${dd(g.ret)}, ${g.games===1?'noch 1 Spiel':`noch ${g.games} Spiele`}`:'fehlt, Rückkehr offen';
+const gains=y=>[`${y.dmin>0?'+':''}${f1(y.dmin)} Min`,...Object.entries(y.d).filter(([c,v])=>c!=='to'&&v>=(c==='stl'||c==='blk'||c==='tpm'?.3:.8)).sort((a,b)=>b[1]/M.sd[b[0]]-a[1]/M.sd[a[0]]).slice(0,3).map(([c,v])=>`+${f1(v)} ${CL[c]}`)].map(t=>t.replace(' ','\u00a0')).join(' · ');
+const ownPill=y=>y.o===null?'<span class="pill">in Yahoo prüfen</span>':y.o===-1?`<span class="pill good">frei</span>`:y.o===ME?'<span class="pill mid">dein Spieler</span>':`<span class="pill">${esc(TEAMS[y.o])}</span>`;
+const yRow=(y,g)=>`<div class="brow"><div><span class="nm">${esc(y.n)}</span><span class="sb">${g?`${esc(g.x)} ${missTxt(g)}`:`${y.nOut} ${y.nOut===1?'Spiel':'Spiele'} ohne ihn${y.nOut<5?', wenig Daten':''}`}</span><span class="gn">${gains(y)}</span></div><div class="brt">${y.rk?`<span class="rk">${y.rk<y.rk0?`<small>${y.rk0} →</small> `:''}${y.rk}</span><span class="sb">dein Rang</span>`:''}${g?'':ownPill(y)}</div></div>`;
+function renderBoost(){
+ const B=boosts(),hit=[],seen=new Set();for(const g of B)for(const y of g.ys)if(y.up&&!seen.has(y.n)){seen.add(y.n);hit.push([y,g])}
+ // Vorsprung auf den schwächsten eigenen Spieler mal Spiele, die der Ausfall noch dauert (offen = 8, höchstens 15)
+ const wk=weakest(),worth=([y,g])=>(y.v-V[wk.n].vB)*(g.st==='OFS'?15:Math.min(15,g.games??8));hit.sort((a,b)=>worth(b)-worth(a));
+ const than=wk?`<p class="muted">Frei und zurzeit besser als dein schwächster fitter Spieler, ${esc(wk.n)} (Rang ${V[wk.n].rkB}). Kader-Stand ${esc(window.ASOF)}.</p>`:'';
+ const hc=document.getElementById('boosthome');hc.hidden=!hit.length;
+ hc.innerHTML=hit.length?`<div class="head"><h3>Chancen durch Verletzungen</h3><a href="#verletzungen" data-pane="p-boost">alle ansehen</a></div>${than}<div>${hit.slice(0,3).map(([y,g])=>yRow(y,g)).join('')}</div>`:'';
+ const top=document.getElementById('boosttop');
+ top.innerHTML=!B.length?`<p class="muted">${window.BOOST_RAW?'Im Moment profitiert niemand messbar.':'Noch keine Live-Daten.'}</p>`:hit.length?`<h3>Das könntest du brauchen</h3>${than}<div>${hit.slice(0,5).map(([y,g])=>yRow(y,g)).join('')}</div>`:`<h3>Im Moment niemand für dich</h3><p class="muted">Kein freier Spieler wird durch eine Verletzung besser als dein schwächster fitter Spieler${weakest()?` (${esc(weakest().n)}, Rang ${V[weakest().n].rkB})`:''}.</p>`;
+ const free=document.getElementById('bfilter').value==='free',L=(free?B.map(g=>({...g,ys:g.ys.filter(y=>y.o===-1||y.o===null)})):B).filter(g=>g.ys.length),lim=UI.blim||8;
+ document.getElementById('boostlist').innerHTML=L.slice(0,lim).map(g=>`<div class="card"><div class="head" style="align-items:center"><div><h3>${esc(g.x)} ${g.isNew?'<span class="pill bad">neu</span>':''}</h3><span class="sb">${esc(g.team)}${g.p&&owner0(g.p)>=0?' · '+esc(TEAMS[owner0(g.p)]):''} · ${missTxt(g)}</span></div></div><div>${g.ys.slice(0,3).map(y=>yRow(y)).join('')}</div>${g.ys.length>3?`<details class="how"><summary>${g.ys.length-3} weitere</summary>${g.ys.slice(3).map(y=>yRow(y)).join('')}</details>`:''}</div>`).join('')||'';
+ const mb=document.getElementById('bmore');mb.hidden=L.length<=lim;mb.textContent=`Weitere anzeigen (${Math.min(lim,L.length)} von ${L.length})`;
+ mb.onclick=()=>{UI.blim=lim+10;renderBoost()};document.getElementById('bfilter').onchange=renderBoost;
+}
+
 // ---------- parameters ----------
 function stratText(){const pu=CATS.filter(c=>+S.w[c]===0).map(c=>CL[c]),ha=CATS.filter(c=>+S.w[c]>0&&+S.w[c]<1).map(c=>CL[c]);
  return pu.length||ha.length?`Dein Rang: ${pu.length?'Punt '+pu.join(', '):''}${pu.length&&ha.length?'; ':''}${ha.length?ha.join(', ')+' halb':''}, Rest voll.`:'Dein Rang: alle 9 Kategorien zählen gleich (kein Punt).'}
@@ -1040,7 +1093,7 @@ function tips(){
 
 // ---------- flow ----------
 function recalc(){AVC={};calcValues();BASEC=compute(null);SEAC=null;SIM=null;}
-function renderAll(){renderKPIs();if(!document.getElementById('v-saison').hidden){renderSeason();renderSim()}renderOverview();renderTradeLists();renderTrade();renderStreaming();renderPlan();renderPlayers();renderInj();renderParams();tips();document.getElementById('exp').value=JSON.stringify(S);}
+function renderAll(){renderKPIs();if(!document.getElementById('v-saison').hidden){renderSeason();renderSim()}renderOverview();renderTradeLists();renderTrade();renderStreaming();renderPlan();renderPlayers();renderInj();renderBoost();renderParams();tips();document.getElementById('exp').value=JSON.stringify(S);}
 function changed(){save();recalc();renderAll();snap()}
 function snap(){window.claude?.hot?.snapshot?.(()=>({UI}))}
 function show(){const h=(location.hash||'#matchups').slice(1),ok=['matchups','saison','trade','streaming','plan','spieler','verletzungen','parameter','daten'];const t=ok.includes(h)?h:'matchups';
@@ -1098,7 +1151,7 @@ function start(d){
  recalc();bind();renderAll();show();
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-window.TL_API={get V(){return V},BASE,BY,owner0,availWhy,avail,get ME(){return ME},TEAMS,esc,openEditor:typeof openEditor==='function'?openEditor:null};
+window.TL_API={get V(){return V},BASE,BY,owner0,availWhy,avail,nk,get ME(){return ME},TEAMS,esc,openEditor:typeof openEditor==='function'?openEditor:null};
 }
 </script>
 <script>
@@ -1107,7 +1160,7 @@ const SB='https://halkucubhnaesmfhcmxv.supabase.co',PK='sb_publishable_grsPpMeqm
 const CK='trade-labor-live',TK='trade-labor-team';
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Verletzungen und Saison gelten auch, wenn das Yahoo-Modell noch fehlt
-const apply=d=>{if(!d)return;if(d.season)window.SEASON=d.season;if(d.rmin)window.RMIN_RAW=d.rmin;if(d.pform)window.PFORM_RAW=d.pform;if(d.twp)window.TEAMWP_RAW=d.twp;window.INJ=d.inj||[];if(!d.model)return;for(const k of ['ASOF','TEAMS','STANDINGS','GAMES','PLAYERS','POS','DAYS','COMP'])if(d.model[k])window[k]=d.model[k];window.LIVE_AT=d.at};
+const apply=d=>{if(!d)return;if(d.season)window.SEASON=d.season;if(d.rmin)window.RMIN_RAW=d.rmin;if(d.pform)window.PFORM_RAW=d.pform;if(d.twp)window.TEAMWP_RAW=d.twp;if(d.boost)window.BOOST_RAW=d.boost;window.INJ=d.inj||[];if(!d.model)return;for(const k of ['ASOF','TEAMS','STANDINGS','GAMES','PLAYERS','POS','DAYS','COMP'])if(d.model[k])window[k]=d.model[k];window.LIVE_AT=d.at};
 async function rest(){
  // Höchstens 8 Sekunden warten, sonst gespeicherte Daten zeigen (Supabase kann kurz langsam sein)
  const h={apikey:PK,Authorization:'Bearer '+PK},ac=new AbortController(),tm=setTimeout(()=>ac.abort(),8000),fetch=(u,o)=>window.fetch(u,{...o,signal:ac.signal});
@@ -1115,9 +1168,9 @@ async function rest(){
 }
 async function rest0(h,fetch){
  const [m,i]=await Promise.all([fetch(SB+'/rest/v1/snapshots?kind=in.(model,season)&select=kind,data,fetched_at',{headers:h}),fetch(SB+'/rest/v1/injuries?select=name,nba_team,status,detail,return_date,source,first_seen,last_changed&order=last_changed.desc',{headers:h})]);
- let rmin=null,pform=null,twp=null;try{const [r,f,tw]=await Promise.all([fetch(SB+'/rest/v1/recent_min?select=name,gp,min',{headers:h}),fetch(SB+'/rest/v1/player_form?select=*',{headers:h}),fetch(SB+'/rest/v1/team_wp?select=*',{headers:h})]);if(r.ok)rmin=await r.json();if(f.ok)pform=await f.json();if(tw.ok)twp=await tw.json()}catch(e){}
+ let rmin=null,pform=null,twp=null,boost=null;try{const [r,f,tw,ib]=await Promise.all([fetch(SB+'/rest/v1/recent_min?select=name,gp,min',{headers:h}),fetch(SB+'/rest/v1/player_form?select=*',{headers:h}),fetch(SB+'/rest/v1/team_wp?select=*',{headers:h}),fetch(SB+'/rest/v1/injury_boost?select=*&order=dmin.desc&limit=1000',{headers:h})]);if(ib.ok)boost=await ib.json();if(r.ok)rmin=await r.json();if(f.ok)pform=await f.json();if(tw.ok)twp=await tw.json()}catch(e){}
  if(!m.ok||!i.ok)throw new Error('rest');const mj=await m.json(),ij=await i.json(),mo=mj.find(r=>r.kind==='model'),se=mj.find(r=>r.kind==='season');if(!mo&&!ij.length)throw new Error('leer');
- return {model:mo?.data||null,at:mo?.fetched_at||null,inj:ij,season:se?.data||null,rmin,pform,twp};
+ return {model:mo?.data||null,at:mo?.fetched_at||null,inj:ij,season:se?.data||null,rmin,pform,twp,boost};
 }
 function rows(payload){let t=typeof payload==='string'?payload:(payload?.result??JSON.stringify(payload));
  if(typeof t==='string'&&t.trim().startsWith('{')){try{t=JSON.parse(t).result??t}catch(e){}}
@@ -1128,8 +1181,8 @@ async function viaMcp(){
  const m=await q("select data, fetched_at from snapshots where kind='model'");if(!m[0])return null;
  const se=await q("select data from snapshots where kind='season'");
  const inj=await q("select name,nba_team,status,detail,return_date,source,first_seen,last_changed from injuries order by last_changed desc");
- let rmin=null,pform=null,twp=null;try{rmin=await q("select name,gp,min from recent_min");pform=await q("select * from player_form");twp=await q("select * from team_wp")}catch(e){}
- return {model:m[0].data,at:m[0].fetched_at,inj,season:se[0]?.data||null,rmin,pform,twp};
+ let rmin=null,pform=null,twp=null,boost=null;try{rmin=await q("select name,gp,min from recent_min");pform=await q("select * from player_form");twp=await q("select * from team_wp");boost=await q("select * from injury_boost order by dmin desc limit 1000")}catch(e){}
+ return {model:m[0].data,at:m[0].fetched_at,inj,season:se[0]?.data||null,rmin,pform,twp,boost};
 }
 const st=t=>{const e=document.getElementById('livestate');if(e)e.textContent=t};
 function chooseTeam(){
@@ -1153,7 +1206,7 @@ const fmt=iso=>{if(!iso)return '';const d=new Date(iso);return d.toLocaleString(
 })();
 
 function renderLive(){
- const A=window.TL_API,INJ=window.INJ||[];if(!A)return;const esc=A.esc,V=A.V,BY=A.BY;
+ const A=window.TL_API;if(!A)return;const NK=new Map(A.BASE.map(p=>[A.nk(p.n),p])),INJ=(window.INJ||[]).map(r=>{const p=NK.get(A.nk(r.name));return p?{...r,name:p.n,nba_team:r.nba_team||p.t}:r});const esc=A.esc,V=A.V,BY=A.BY;
  const lab={O:'out',INJ:'verletzt',OFS:'Saison vorbei',GTD:'fraglich',DTD:'day-to-day',Q:'fraglich',D:'day-to-day',NA:'nicht aktiv',SUSP:'gesperrt',Aktiv:'wieder fit'};
  const out=s=>['O','INJ','OFS','NA','SUSP'].includes(s);
  const owner=n=>{const p=BY[n];if(!p)return -2;return A.owner0(p)};
