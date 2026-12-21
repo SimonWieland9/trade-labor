@@ -312,6 +312,37 @@ async function buildSeason() {
   return `${WEEKS.length} Wochen (${source})`;
 }
 
+
+// ---------- CBS: erwartete Rückkehr ----------
+const MON: Record<string, number> = { Jan: 1, Feb: 2, Mar: 3, Apr: 4, May: 5, Jun: 6, Jul: 7, Aug: 8, Sep: 9, Oct: 10, Nov: 11, Dec: 12 };
+function cbsDate(txt: string): string | null {
+  if (/out for (the )?season/i.test(txt)) return "2027-07-01";
+  const m = txt.match(/until at least (?:\w+, )?(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w* (\d{1,2})/i);
+  if (!m) return null;
+  const mo = MON[m[1].slice(0, 3)], d = Number(m[2]);
+  const now = new Date(), y0 = now.getUTCFullYear();
+  let dt = new Date(Date.UTC(y0, mo - 1, d));
+  if (dt.getTime() < now.getTime() - 60 * 864e5) dt = new Date(Date.UTC(y0 + 1, mo - 1, d));
+  return dt.toISOString().slice(0, 10);
+}
+async function fetchCBS() {
+  const r = await fetch("https://www.cbssports.com/nba/injuries/", { headers: { "User-Agent": "Mozilla/5.0" } });
+  if (!r.ok) throw new Error("CBS " + r.status);
+  const html = await r.text();
+  const strip = (x: string) => x.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
+  const rows: any[] = [];
+  for (const tr of html.split('<tr class="TableBase-bodyTr').slice(1)) {
+    const name = tr.match(/CellPlayerName--long[\s\S]*?<a [^>]*>([^<]+)<\/a>/)?.[1]?.trim();
+    const tds = tr.split("<td").slice(1).map((x) => strip("<td" + x.split("</td>")[0]));
+    if (!name || tds.length < 5) continue;
+    const injury = tds[3], st = tds[4];
+    const ofs = /out for (the )?season/i.test(st);
+    rows.push({ player_key: "c:" + name, name, nba_team: "", status: ofs ? "OFS" : /out/i.test(st) ? "O" : "GTD", detail: `${injury}: ${st}`, return_date: cbsDate(st), source: "CBS" });
+  }
+  if (rows.length < 10) throw new Error("CBS: nur " + rows.length + " Zeilen erkannt (Seitenaufbau geändert?)");
+  await upsertInjuries(rows, "CBS");
+  return `${rows.length} Einträge, ${rows.filter((x) => x.return_date).length} mit Datum`;
+}
 // ---------- main ----------
 Deno.serve(async (req) => {
   const key = req.headers.get("x-cron-key") ?? new URL(req.url).searchParams.get("k");
@@ -319,6 +350,7 @@ Deno.serve(async (req) => {
   const part = new URL(req.url).searchParams.get("part") ?? "all";
   const jobs: [string, () => Promise<string>][] = [];
   if (part === "all" || part === "public") jobs.push(["Spielplan", fetchSchedule]);
+  if (part === "all" || part === "public") jobs.push(["CBS", fetchCBS]);
   if (part === "all" || part === "yahoo") jobs.push(["Yahoo", fetchYahoo]);
   if (part !== "public") jobs.push(["Modell", buildModel]);
   jobs.push(["Saison", buildSeason]);

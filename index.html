@@ -306,21 +306,25 @@ const etDate=ms=>new Date(ms-2*3600e3).toLocaleDateString('sv-SE',{timeZone:'Ame
 const TODAY=etDate(Date.now());
 const addD=(d,n)=>{const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
 const OUTS=['O','INJ','OFS','NA','SUSP'],DTD=['GTD','DTD','Q','D'];
-const INJR={},INJD={};for(const r of (window.INJ||[])){if(r.return_date&&!INJR[r.name])INJR[r.name]=r.return_date;if(r.detail&&!INJD[r.name])INJD[r.name]=r.detail}
+// Namen vergleichbar machen (CBS schreibt z. B. „Jimmy Butler“, Yahoo „Jimmy Butler III“)
+const nk=n=>String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[.'’,-]/g,'').replace(/\b(jr|sr|ii|iii|iv)\b/g,'').replace(/\s+/g,' ').trim();
+const INJR={},INJD={},INJS={};for(const r of (window.INJ||[])){const k=nk(r.name);if(r.status==='Aktiv')continue;if(r.source==='CBS')INJS[k]=r.status;if(r.return_date&&!INJR[k])INJR[k]=r.return_date;if(r.detail)INJD[k]=INJD[k]?INJD[k]+' · '+r.detail:r.detail}
 // Rückkehrdatum: eigene Eingabe vor automatischer Quelle
-const retOf=p=>S.ov[p.n]?.ret||INJR[p.n]||'';
+const retOf=p=>S.ov[p.n]?.ret||INJR[nk(p.n)]||'';
 // Gesundheit: Anteil gespielter Teamspiele (diese Saison bis jetzt, Vorsaison von 82), sonst Standard
 function health(p){const parts=[];if(p.tgp>=10&&p.gp!==undefined)parts.push([Math.min(1,p.tgp/40)*.5,p.gp/p.tgp]);if(p.gpp>0)parts.push([.5,Math.min(1,p.gpp/82)]);
  const w=parts.reduce((a,x)=>a+x[0],0);if(!w)return S.avail/100;const r=parts.reduce((a,x)=>a+x[0]*x[1],0)/w;return Math.max(.5,Math.min(.97,r))}
 const ovA=p=>{const a=S.ov[p.n]?.a;return a===undefined||a===''||a===null?null:+a/100};
 // Verfügbarkeit an einem Tag (0..1)
-function avDay(p,d){const a=ovA(p);if(a!==null)return a;if(p.s==='OFS')return 0;const r=retOf(p);if(r&&d<r)return 0;const h=health(p);
- if(!r&&OUTS.includes(p.s)){if(d<addD(TODAY,7))return 0;if(d<addD(TODAY,14))return .5*h;return h*(S.outpo??60)/100}
- if(DTD.includes(p.s)&&d<addD(TODAY,3))return .6*h;return h}
+// Status: CBS (aktueller) vor Yahoo
+const stOf=p=>INJS[nk(p.n)]||p.s;
+function avDay(p,d){const a=ovA(p);if(a!==null)return a;const s0=stOf(p);if(s0==='OFS')return 0;const r=retOf(p);if(r&&d<r)return 0;const h=health(p);
+ if(!r&&OUTS.includes(s0)){if(d<addD(TODAY,7))return 0;if(d<addD(TODAY,14))return .5*h;return h*(S.outpo??60)/100}
+ if(DTD.includes(s0)&&d<addD(TODAY,3))return .6*h;return h}
 // Durchschnitt über die Playoff-Tage (für Ranglisten und Anzeige)
 let AVC={};const avail=p=>{if(p.n in AVC)return AVC[p.n];let s=0;for(const d of DK)s+=avDay(p,d);return AVC[p.n]=DK.length?s/DK.length:0};
-const availWhy=p=>{if(ovA(p)!==null)return 'eigene Eingabe';if(p.s==='OFS')return 'Saison vorbei';const r=retOf(p);const h=Math.round(health(p)*100);
- if(r)return `fehlt bis ${dd(r)}${S.ov[p.n]?.ret?' (eigene Eingabe)':' (Quelle)'}, danach ${h} %`;if(OUTS.includes(p.s))return `out ohne Datum: ${S.outpo??60} % von ${h} %`;return `spielt ${h} % der Spiele`};
+const availWhy=p=>{if(ovA(p)!==null)return 'eigene Eingabe';if(stOf(p)==='OFS')return 'Saison vorbei';const r=retOf(p);const h=Math.round(health(p)*100);
+ if(r)return `fehlt mindestens bis ${dd(r)}${S.ov[p.n]?.ret?' (eigene Eingabe)':' (CBS)'}, danach ${h} %`;if(OUTS.includes(stOf(p)))return `out ohne Datum: ${S.outpo??60} % von ${h} %`;return `spielt ${h} % der Spiele`};
 const owner0=p=>{const o=S.ov[p.n]?.o;return o===undefined||o===null||o===''?p.o:+o};
 function calcValues(){
  V={};
@@ -721,9 +725,9 @@ function openEditor(n){
  document.getElementById('emsg').textContent=`${n}: Yahoo-Status ${p.s||'fit'}, Datenteam ${p.t}, Besitzer laut Yahoo ${p.o<0?'Free Agent':TEAMS[p.o]}.`;
 }
 function renderInj(){
- const ps=BASE.filter(p=>p.s||S.ov[p.n]?.note||S.ov[p.n]?.ret).sort((a,b)=>(owner0(b)===ME)-(owner0(a)===ME)||V[a.n].rkB-V[b.n].rkB);
+ const ps=BASE.filter(p=>p.s||S.ov[p.n]?.note||S.ov[p.n]?.ret||INJR[nk(p.n)]).sort((a,b)=>(owner0(b)===ME)-(owner0(a)===ME)||V[a.n].rkB-V[b.n].rkB);
  const lab={Q:'fraglich',O:'out',D:'day-to-day',OFS:'out für die Saison',INJ:'verletzt',GTD:'day-to-day',NA:'nicht aktiv'};
- document.getElementById('t-inj').innerHTML=`<thead><tr><th>Spieler</th><th>Fantasy-Team</th><th>Status</th><th>Info / Notiz</th><th>Rückkehr</th><th class="n">Verfügbar PO</th><th>Warum</th><th></th></tr></thead><tbody>${ps.map(p=>{const o=S.ov[p.n]||{},yd=INJD[p.n]||'',r=retOf(p);return `<tr class="${owner0(p)===ME?'me':''}"><td>${esc(p.n)}</td><td>${owner0(p)<0?'FA':esc(TEAMS[owner0(p)])}</td><td>${p.s?`<span class="pill ${p.s==='Q'||p.s==='D'?'':'bad'}">${esc(lab[p.s]||p.s)}</span>`:''}</td><td>${esc([yd,o.note].filter(Boolean).join(' · '))}</td><td>${r?esc(dd(r))+(o.ret?'':' <small>(Quelle)</small>'):'<span class="muted">unbekannt</span>'}</td><td class="n">${Math.round(avail(p)*100)} %</td><td><small>${esc(availWhy(p))}</small></td><td><a href="#spieler" data-ed2="${esc(p.n)}">bearbeiten</a></td></tr>`}).join('')}</tbody>`;
+ document.getElementById('t-inj').innerHTML=`<thead><tr><th>Spieler</th><th>Fantasy-Team</th><th>Status</th><th>Info / Notiz</th><th>Rückkehr</th><th class="n">Verfügbar PO</th><th>Warum</th><th></th></tr></thead><tbody>${ps.map(p=>{const o=S.ov[p.n]||{},yd=INJD[nk(p.n)]||'',r=retOf(p);return `<tr class="${owner0(p)===ME?'me':''}"><td>${esc(p.n)}</td><td>${owner0(p)<0?'FA':esc(TEAMS[owner0(p)])}</td><td>${stOf(p)?`<span class="pill ${['Q','D','GTD','DTD'].includes(stOf(p))?'':'bad'}">${esc(lab[stOf(p)]||stOf(p))}</span>`:''}</td><td>${esc([yd,o.note].filter(Boolean).join(' · '))}</td><td>${r?esc(dd(r))+(o.ret?'':' <small>(CBS)</small>'):'<span class="muted">unbekannt</span>'}</td><td class="n">${Math.round(avail(p)*100)} %</td><td><small>${esc(availWhy(p))}</small></td><td><a href="#spieler" data-ed2="${esc(p.n)}">bearbeiten</a></td></tr>`}).join('')}</tbody>`;
  document.querySelectorAll('[data-ed2]').forEach(a=>a.onclick=e=>{e.preventDefault();location.hash='spieler';setTimeout(()=>openEditor(a.dataset.ed2),0)});
 }
 
