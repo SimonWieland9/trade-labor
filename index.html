@@ -257,7 +257,7 @@ ul.tips li{margin:6px 0}
    <p class="muted">Diese Spieler gibst du für Streaming-Plätze frei (zählen nicht mehr):</p><div id="drops"></div>
   </div>
   <div class="box"><h3>Gegner für die Bewertung</h3><p class="muted">Gegen diese Teams werden Trades bewertet.</p><div id="opps"></div></div>
-  <div class="box"><h3>Unsicherheit</h3><p class="muted">Streuung pro Woche als Variationskoeffizient, bei FG% und FT% als Standardabweichung.</p><div id="cvs"></div></div>
+  <div class="box"><h3>Unsicherheit</h3><p class="muted">Streuung pro Woche als Variationskoeffizient, bei FG% und FT% als Standardabweichung. Standardwerte gemessen am 21.12. mit allen Wochen der Vorsaison: echte Wochensummen gegen die Erwartung davor, inklusive verpasster Spiele.</p><div id="cvs"></div></div>
  </div>
  <div class="row" style="margin-top:14px"><button id="preset" class="ghost" type="button">Alle Parameter zurücksetzen</button></div>
 </section>
@@ -296,13 +296,13 @@ const WEEK=d=>d<'2027-03-22'?0:d<'2027-03-29'?1:2;
 const NBA=Object.keys(window.GAMES).sort();
 const SL=['PG','SG','G','SF','PF','F','C','C','UT','UT'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const DEF={w:{fg:1,ft:1,tpm:1,pts:1,reb:1,ast:1,stl:1,blk:1,to:1},pool:156,avail:90,trend:0,pw:{cur:1,prev:.4,l30:.15},mrec:.4,regf:1,projv:2,fair:.5,slots:1,adds:4,
- cv:{tpm:.22,pts:.12,reb:.12,ast:.15,stl:.25,blk:.28,to:.18},sdfg:.025,sdft:.04,opps:STORD.filter(i=>i!==ME).slice(0,4),drop:{},nt:{},ov:{},roster:13,addlag:1,seed:Math.max(1,Math.min(8,STORD.indexOf(ME)+1||8))};
+const DEF={w:{fg:1,ft:1,tpm:1,pts:1,reb:1,ast:1,stl:1,blk:1,to:1},pool:156,avail:90,trend:0,pw:{cur:1,prev:.4,l30:.15},mrec:.4,regf:1,projv:3,fair:.5,slots:1,adds:4,
+ cv:{tpm:.18,pts:.135,reb:.135,ast:.155,stl:.19,blk:.26,to:.16},sdfg:.023,sdft:.037,opps:STORD.filter(i=>i!==ME).slice(0,4),drop:{},nt:{},ov:{},roster:13,addlag:1,seed:Math.max(1,Math.min(8,STORD.indexOf(ME)+1||8))};
 const KEY='trade-labor-v1:'+TEAMS[ME],OLDKEY='trade-labor-v1';
 let S, UI={tab:'matchups',partner:5,give:[],get:[],fa:'',fadrop:'',pweek:0,popp:3};
 const clone=o=>JSON.parse(JSON.stringify(o));
 // Einstellungen pro Team und Browser. Ältere Version speicherte ohne Teamnamen: einmalig übernehmen.
-function load(){try{let raw=localStorage.getItem(KEY);if(!raw&&localStorage.getItem(OLDKEY)){raw=localStorage.getItem(OLDKEY);localStorage.setItem(KEY,raw);localStorage.removeItem(OLDKEY)}const s=JSON.parse(raw||'null');if(s){if(s.projv!==2){delete s.pw;delete s.mrec;delete s.regk;s.projv=2}return Object.assign(clone(DEF),s)}}catch(e){}return clone(DEF)}
+function load(){try{let raw=localStorage.getItem(KEY);if(!raw&&localStorage.getItem(OLDKEY)){raw=localStorage.getItem(OLDKEY);localStorage.setItem(KEY,raw);localStorage.removeItem(OLDKEY)}const s=JSON.parse(raw||'null');if(s){if((s.projv||0)<2){delete s.pw;delete s.mrec;delete s.regk}if((s.projv||0)<3){delete s.cv;delete s.sdfg;delete s.sdft}s.projv=3;return Object.assign(clone(DEF),s)}}catch(e){}return clone(DEF)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
 const BASE=window.PLAYERS.map(r=>({n:r[0],t:r[1],o:r[2],s:r[3],st:{fgm:r[4],fga:r[5],ftm:r[6],fta:r[7],tpm:r[8],pts:r[9],reb:r[10],ast:r[11],stl:r[12],blk:r[13],to:r[14]},ms:r[15],ml:r[16],gp:r[17],gpp:r[18],tgp:r[19],pos:(window.POS[r[0]]||'SF,PF').split(',')}));
