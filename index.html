@@ -454,7 +454,7 @@ ul.tips li{break-inside:avoid;padding:0 0 18px;max-width:64ch}ul.tips li b:first
   <div class="head" style="align-items:end"><h2 style="font-size:20px">Alle Ausfälle</h2><div><label for="bfilter">Anzeigen</label><select id="bfilter"><option value="all">alle Profiteure</option><option value="free">nur freie Spieler</option></select></div></div>
   <div id="boostlist" class="two"></div>
   <button id="bmore" class="ghost" type="button" hidden>Weitere anzeigen</button>
-  <details class="how"><summary>So wird das gerechnet</summary><p>Grundlage sind alle NBA-Spiele dieser Saison: Was hat ein Mitspieler geliefert, wenn der Verletzte fehlte, verglichen mit den Spielen mit ihm? Bei wenigen Spielen wird der Zuwachs vorsichtig verkleinert.</p><p>Kommt jemand nach mindestens 10 verpassten Spielen zurück, rechnet die Seite ab seinem Rückkehrdatum den Teil des Zuwachses wieder heraus, der im Saisonschnitt des Mitspielers steckt.</p><p>In Grün steht der volle Zuwachs in Spielen ohne den Verletzten. „Rang 14 Tage“ ist vorsichtiger: Er zählt nur die Spiele der nächsten 14 Tage, in denen der Mitspieler wirklich fehlt, und zieht ab, was schon im Schnitt steckt. „Noch … Spiele“ sind die projizierten Spiele bis zum 4. April. Spieler ohne Rang fehlen in den gespeicherten Yahoo-Daten. Prüfe bei ihnen in Yahoo, ob sie frei sind.</p></details>
+  <details class="how"><summary>So wird das gerechnet</summary><p>Grundlage sind alle NBA-Spiele dieser Saison: Was hat ein Mitspieler geliefert, wenn der Verletzte fehlte, verglichen mit den Spielen mit ihm? Bei wenigen Spielen wird der Zuwachs stark verkleinert, unter 5 Spielen gibt es keine Empfehlung. Steals und Blocks bleiben aussen vor, weil sie zu zufällig sind.</p><p>Kommt jemand nach mindestens 10 verpassten Spielen zurück, rechnet die Seite ab seinem Rückkehrdatum den Teil des Zuwachses wieder heraus, der im Saisonschnitt des Mitspielers steckt.</p><p>In Grün steht der volle Zuwachs in Spielen ohne den Verletzten. „Rang 14 Tage“ ist vorsichtiger: Er zählt nur die Spiele der nächsten 14 Tage, in denen der Mitspieler wirklich fehlt, und zieht ab, was schon im Schnitt steckt. „Noch … Spiele“ sind die projizierten Spiele bis zum 4. April. Spieler ohne Rang fehlen in den gespeicherten Yahoo-Daten. Prüfe bei ihnen in Yahoo, ob sie frei sind.</p></details>
   <h2 style="font-size:20px">Minuten-Zuwachs auf Zeit</h2>
   <p class="muted">Diese Spieler spielen zurzeit mehr, weil ein Mitspieler fehlt. Kommt er zurück, setz ihren Leistungsfaktor unter 100.</p>
   <div class="card flush"><div class="scroll"><table id="t-boost" class="stack"></table></div></div>
@@ -615,14 +615,16 @@ function avDay(p,d){const a=ovA(p);if(a!==null)return a;const s0=stOf(p);if(s0==
 // Backtest Vorsaison 21.12. (3517 Fälle, 14 Tage): mit bekanntem Ausfall Minutenfehler -6 %, Punkte -2 %.
 let IBM=null,XBY=null;const IB=()=>{if(!IBM){IBM={};for(const r of window.IBOOST_RAW||[])(IBM[nk(r.yname)]??=[]).push(r)}return IBM};
 const xP=n=>{if(!XBY){XBY={};for(const p of BASE)XBY[nk(p.n)]=p}return XBY[nk(n)]};
-const BKEY={fgm:'dfgm',fga:'dfga',ftm:'dftm',fta:'dfta',tpm:'dtpm',pts:'dpts',reb:'dreb',ast:'dast',stl:'dstl',blk:'dblk',to:'dtov'};
+const BKEY={fgm:'dfgm',fga:'dfga',ftm:'dftm',fta:'dfta',tpm:'dtpm',pts:'dpts',reb:'dreb',ast:'dast',to:'dtov'};
+// Prüfbericht 21.12.: Zuwachs stärker zur Null ziehen (10 statt 4 Spiele, die View rechnet mit 4). Steals und Blocks bleiben unverändert, sie sind zu zufällig.
+const ibSh=r=>(r.n_out+4)/(r.n_out+10);
 function boostAt(p,d){if(S.ibst===0)return null;const L=IB()[nk(p.n)];if(!L||S.ov[p.n]?.f!=null&&S.ov[p.n]?.f!=='')return null;let o=null;
  for(const r of L){const x=xP(r.xname);if(!x||team(x)!==team(p))continue;// Nur wenn der Mitspieler gemeldet fehlt (so im Backtest geprüft). Sonst steckt sein übliches Fehlen schon im Saisonschnitt.
   const nowOut=OUTS.includes(stOf(x))||retOf(x)>TODAY;if(!nowOut)continue;
   // Anteil dieser Saison, falls vorhanden (n_out enthält auch Spiele der Vorsaison)
   const past=r.s_out+r.s_with>=5?r.s_out/(r.s_out+r.s_with):r.n_out/(r.n_out+r.n_with);let e=(1-avDay(x,d))-past;if(e<.05)continue;
   // Seine Ausfälle stecken schon in den Minuten der letzten 7 Tage: der Zuwachs zählt nur für den Saisonteil
-  e*=1-(S.mrec??.4);
+  e*=(1-(S.mrec??.4))*ibSh(r);
   o??={_min:0};o._min+=e*(r.dmin||0);for(const k in BKEY)o[k]=(o[k]||0)+e*(r[BKEY[k]]||0)}
  // Mehrere Mitspieler fehlen gleichzeitig: Zuwachs nicht einfach addieren, höchstens 8 Minuten mehr
  if(o&&o._min>8){const f=8/o._min;for(const k in BKEY)o[k]*=f}if(o)delete o._min;
@@ -1166,7 +1168,7 @@ const rkArrow=x=>`${x.rk<x.rk0||(x.rk>x.rk0&&(x.down??isDown(x)))?`<small>${x.rk
 
 // ---------- Verletzungen: wer profitiert ----------
 // Quelle: Supabase-View injury_boost: Zuwachs pro Spiel yname, wenn xname fehlte. Der Rang kommt aus nowRanks, also aus derselben Rechnung wie alle Prognosen.
-const BCAT={tpm:'dtpm',pts:'dpts',reb:'dreb',ast:'dast',stl:'dstl',blk:'dblk',to:'dtov'};
+const BCAT={tpm:'dtpm',pts:'dpts',reb:'dreb',ast:'dast',to:'dtov'};
 const isOut=p=>OUTS.includes(stOf(p));
 // Schwächster gesunder Spieler im Kader (nach deinem Rang): an ihm misst sich ein Neuer
 const weakest=()=>{const N=nowRanks();return BASE.filter(p=>owner0(p)===ME&&!S.drop[p.n]&&!isOut(p)&&!retFuture(p)).sort((a,b)=>N[a.n].v-N[b.n].v)[0]||null};
@@ -1181,8 +1183,8 @@ function boosts(){
   if(!g){const ret=S.ov[byK.get(nk(r.xname))?.n]?.ret||x.return_date||'',seen=+new Date(x.first_seen||0);
    const gd=Object.keys(RD).concat(DK).filter((d,i,a)=>a.indexOf(d)===i&&d>=TODAY&&(!ret||d<ret)&&playsOn(r.team,d));
    g={x:r.xname,team:r.team,p:byK.get(nk(r.xname))||null,st:x.status,ret,games:ret&&x.status!=='OFS'?gd.length:null,isNew:seen>first+36e5&&Date.now()-seen<3*864e5,ys:[]};G.set(r.xname,g)}
-  const y={n:r.yname,p,nOut:r.n_out,min:r.min_with,dmin:r.dmin,d:Object.fromEntries(Object.entries(BCAT).map(([c,k])=>[c,+r[k]||0])),o:p?owner0(p):null};
-  if(p){const x=N[p.n];y.v=x.v;y.rk0=x.rk0;y.rk=x.rk;y.gl=x.gl;y.down=isDown(x);const rc=g.ret&&returnCut(p,g.ret);if(rc&&nk(rc.x)===nk(r.xname))y.back=chgTxt(rc.d,-1);y.up=y.o===-1&&wk&&x.v>N[wk.n].v&&x.v>x.v0?wk:null}
+  const y={n:r.yname,p,nOut:r.n_out,min:r.min_with,dmin:r.dmin*ibSh(r),d:Object.fromEntries(Object.entries(BCAT).map(([c,k])=>[c,(+r[k]||0)*ibSh(r)])),o:p?owner0(p):null};
+  if(p){const x=N[p.n];y.v=x.v;y.rk0=x.rk0;y.rk=x.rk;y.gl=x.gl;y.down=isDown(x);const rc=g.ret&&returnCut(p,g.ret);if(rc&&nk(rc.x)===nk(r.xname))y.back=chgTxt(rc.d,-1);y.up=y.nOut>=5&&y.o===-1&&wk&&x.v>N[wk.n].v&&x.v>x.v0?wk:null}
   g.ys.push(y)}
  const val=y=>(y.up?1e3:0)+(y.o===-1?100:0)+(y.v??-50);
  return [...G.values()].map(g=>{g.ys.sort((a,b)=>val(b)-val(a)||b.dmin-a.dmin);return g}).sort((a,b)=>(b.isNew-a.isNew)||val(b.ys[0])-val(a.ys[0]))}
