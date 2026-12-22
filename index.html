@@ -1498,7 +1498,7 @@ async function rest(){
  // injury_boost_v2 hat über 1000 Zeilen, Supabase liefert höchstens 1000 pro Abfrage: drei Teile (bis 3000)
  const ibq='injury_boost_v2?select=*&order=xname,yname&limit=1000&offset=';
  const nd=new Date(Date.now()-2*864e5).toISOString().slice(0,10);
- const [sn,inj,rmin,pform,twp,b1,b2,b3,pcomp,pret,nig]=await Promise.all(['snapshots?kind=in.(model,season)&select=kind,data,fetched_at','injuries?select=name,nba_team,status,detail,return_date,source,first_seen,last_changed&order=last_changed.desc,name','recent_min?select=name,gp,min&order=name','player_form?select=*&order=name','team_wp?select=*',ibq+0,ibq+1000,ibq+2000,'player_comp?select=*&order=name','player_ret?select=*&order=name','nba_injury_game?select=game_date,name,team,status,reason&game_date=gte.'+nd+'&order=game_date,name'].map(q));
+ const [sn,inj,rmin,pform,twp,b1,b2,b3,pcomp,pret,nig]=await Promise.all(['snapshots?kind=in.(model,season)&select=kind,data,fetched_at','injuries?select=name,nba_team,status,detail,return_date,source,first_seen,last_changed&order=last_changed.desc,name','recent_min?select=name,gp,min&order=name','player_form?select=*&order=name','team_wp?select=*',ibq+0,ibq+1000,ibq+2000,'player_comp?select=*&order=name','player_ret2?select=*&order=name','nba_injury_game?select=game_date,name,team,status,reason&game_date=gte.'+nd+'&order=game_date,name'].map(q));
  if(!sn&&!inj&&!pcomp)throw new Error('rest');
  const mo=sn?.find(r=>r.kind==='model'),se=sn?.find(r=>r.kind==='season');
  return {model:mo?.data||null,at:mo?.fetched_at||null,inj,season:se?.data||null,rmin,pform,twp,ib:b1&&b2&&b3?b1.concat(b2,b3):null,pcomp,pret,nig};
@@ -1517,7 +1517,7 @@ async function viaMcp(){
  const se=await q("select data from snapshots where kind='season'");
  const inj=await q("select name,nba_team,status,detail,return_date,source,first_seen,last_changed from injuries order by last_changed desc");
  let rmin=null,pform=null,twp=null;try{rmin=await q("select name,gp,min from recent_min");pform=await q("select * from player_form");twp=await q("select * from team_wp")}catch(e){}
- let ib=null,pcomp=null,pret=null,nig=null;try{nig=await q("select game_date::text,name,team,status,reason from nba_injury_game where game_date>=current_date-2")}catch(e){}try{ib=await q("select * from injury_boost_v2")}catch(e){}try{pcomp=await q("select * from player_comp")}catch(e){}try{pret=await q("select * from player_ret")}catch(e){}
+ let ib=null,pcomp=null,pret=null,nig=null;try{nig=await q("select game_date::text,name,team,status,reason from nba_injury_game where game_date>=current_date-2")}catch(e){}try{ib=await q("select * from injury_boost_v2")}catch(e){}try{pcomp=await q("select * from player_comp")}catch(e){}try{pret=await q("select * from player_ret2")}catch(e){}
  return {model:m[0].data,at:m[0].fetched_at,inj,season:se[0]?.data||null,rmin,pform,twp,ib,pcomp,pret,nig};
 }
 const st=t=>{const e=document.getElementById('livestate');if(e)e.textContent=t};
