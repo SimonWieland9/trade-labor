@@ -1270,7 +1270,7 @@ function renderStreamNote(r,o,A,B,p){
  let T=L.W[0];if(A.p){const sum=sumT(T,nowT0(A));sum.g=T.g;sum.vg=T.g;sum.p=T;T=sum}
  const P1=pwin(p),P0=pwin(probs(T,B,zF(r.w.start))),d=Math.round(P1*100)-Math.round(P0*100),who=off.map(q=>esc(q.n)).join(', ');
  el.hidden=false;
- el.innerHTML=(d>0?`Streaming bringt dir diese Woche <b>+${d} Pkt.</b> Siegchance (${pc(P0)} → ${pc(P1)}).`:`Streaming lohnt sich diese Woche <b>nicht</b> (Siegchance ${pc(P0)} ohne, ${pc(P1)} mit).`)+(who?` ${d>0?'Platz macht':'Du müsstest dafür droppen:'} ${who}${who.endsWith('.')?'':'.'}`:' Du hast dafür einen freien Platz.');
+ el.innerHTML=(d>0?`Streaming bringt dir diese Woche <b>+${d} Pkt.</b> Siegchance (${pc(P0)} → ${pc(P1)}).`:`Streaming lohnt sich diese Woche <b>nicht</b> (Siegchance ${pc(P0)} ohne, ${pc(P1)} mit).`)+(who?` In der Rechnung fällt dafür ${who} weg.`:' Du hast dafür einen freien Platz.');
 }
 // ---------- Heute zu tun ----------
 // Adds gelten ab dem nächsten Spieltag, Yahoo schaltet um Mitternacht Pazifikzeit um (9 Uhr in der Schweiz).
@@ -1283,9 +1283,9 @@ function renderTodo(){
   if(x&&Math.round(x.dP*100)>=1){const p=v=>{const d=Math.round(v*100);return `${d>0?'+':''}${d} Pkt.`};it.push(`<b>${esc(x.f.n)} holen${x.d?`, ${esc(x.d.n)} droppen`:''}</b><span>Siegchance Playoffs ${p(x.dP)}${x.dK===null?'':`, diese Woche ${p(x.dK)}`}${x.d&&thin(x.d)?` ${esc(x.d.n)} hat erst ${x.d.gp} Spiele, sein Wert ist unsicher.`:''}${S.addlag!==0?` Bis ${cut.txt} geholt, spielt er ab ${wd(cut.from)} ${dd(cut.from)}`:''} <a href="#trade" data-pane="p-fa">Alle Vorschläge</a></span>`)}
   else it.push('<b>Kein Add nötig</b><span>Kein freier Spieler macht dich klar besser. <a href="#trade" data-pane="p-fa">Ansehen</a></span>')}
  else it.push('<b>Add und Drop</b><span>Wird gerechnet …</span>');
- if(di>=0){const on=D.L.days[di].on,be=D.L.days[di].pl.filter(p=>!on.includes(p)),q=on.filter(p=>stOf(p));
+ if(di>=0){const on=D.L.days[di].on,be=D.L.days[di].pl.filter(p=>!on.includes(p)),RL={Questionable:'fraglich',Doubtful:'eher nicht dabei',Probable:'wohl dabei'},rep=p=>RL[NIG(p,TODAY)?.status],q=on.filter(p=>rep(p)||(stOf(p)&&!NIG(p,TODAY)));
   it.push(on.length?`<b>Heute aufstellen: ${on.length} Spieler</b><span>${nm(on)}.${be.length?` Auf die Bank: ${nm(be)}.`:''}</span>`:'<b>Heute spielt niemand von dir</b>');
-  if(q.length)it.push(`<b>Vor Spielbeginn prüfen</b><span>${q.map(p=>`${esc(p.n)} (${esc(SLAB[stOf(p)]||stOf(p))})`).join(', ')}</span>`)}
+  if(q.length)it.push(`<b>Vor Spielbeginn prüfen</b><span>${q.map(p=>`${esc(p.n)} (${rep(p)?`NBA-Bericht: ${rep(p)}`:esc(SLAB[stOf(p)]||stOf(p))})`).join(', ')}</span>`)}
  const out=own.filter(p=>(isOut(p)||retFuture(p))&&!(retOf(p)&&retOf(p)<=addD(TODAY,1)));
  if(out.length)it.push(`<b>Auf IL setzen, falls noch nicht dort</b><span>${out.map(p=>{const t=retOf(p);return esc(p.n)+(t?` (bis ${dd(t)})`:'')}).join(', ')}${out.length>ILMAX?`. Du hast nur ${ILMAX} IL-Plätze.`:''}</span>`);
  el.hidden=false;el.innerHTML=`<h3>Heute zu tun</h3><ul>${it.map(x=>`<li>${x}</li>`).join('')}</ul>`;
