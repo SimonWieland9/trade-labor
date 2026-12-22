@@ -623,6 +623,8 @@ function endF(p,d){const k=(S.tankp??75)/100;if(!k||d<'2027-03-15')return 1;cons
 // Status: CBS (aktueller) vor Yahoo
 const stOf=p=>INJS[nk(p.n)]||p.s;
 function avDay(p,d){const a=ovA(p);if(a!==null)return a;const s0=stOf(p);if(s0==='OFS')return 0;const r=retOf(p);if(r&&d<r)return 0;const h=health(p);
+ // Erste 14 Tage nach gemeldeter Rückkehr: Stammspieler spielten nach 5+ verpassten Spielen 74 % (2025-26) / 75 % (2024-25)
+ if(r&&d<addD(r,14)&&!ovA(p))return Math.min(.78,hFit(h,d))*b2bF(p,d)*endF(p,d);
  if(!r&&OUTS.includes(s0)){if(d<addD(TODAY,7))return 0;if(d<addD(TODAY,14))return .5*h;return h*(S.outpo??60)/100*endF(p,d)}
  if(DTD.includes(s0)&&d<addD(TODAY,3))return .6*h*b2bF(p,d)*endF(p,d);return hFit(h,d)*b2bF(p,d)*endF(p,d)}
 // Fitte Spieler: der Anteil gespielter Spiele bis jetzt sagt die Zukunft nur schwach voraus (alte Verletzungen wiederholen sich selten).
@@ -723,7 +725,7 @@ function project(p,mrec=S.mrec,far=false){const C=COMP?.[p.n];if(!C)return null;
  const st={};SK.forEach(k=>{const K=KCAT[k]*rf;st[k]=WK[k]+K>0?(WT[k]+K*LGR[k])/(WK[k]+K)*mins:0});
  // 3er: Versuche sind stabil, die Quote kaum -> Quote mit 100 Versuchen zur eigenen Vorsaison-Quote ziehen (die selbst mit 100 Versuchen Liga-Schnitt),
  // ohne Vorsaison zum Liga-Schnitt (Backtest: 3er-Fehler -3 %, eigene Quote als Ziel etwas besser als Liga)
- if(f&&f.tpa>0&&f.tpm>0){const L=lg3(),tg=f.ptpa>0?((f.ptpm||0)+100*L)/(f.ptpa+100):L;st.tpm*=((f.tpm+100*tg)/(f.tpa+100))/(f.tpm/f.tpa)}
+ // 3er: frühere Quoten-Korrektur gestrichen (Nachprüfung 22.12.: ohne sie 3er-Fehler in allen drei 14-Tage-Tests tiefer, Playoffs gleich).
  return st}
 let LG3=null;const lg3=()=>{if(LG3===null){let m=0,a=0;for(const x of window.PFORM_RAW||[]){m+=x.tpm||0;a+=x.tpa||0}LG3=a?m/a:.36}return LG3};
 function calcValues(){LGR=null;
@@ -1216,7 +1218,7 @@ function renderInj(){
 let NOWC=null;
 function nowRanks(){if(NOWC)return NOWC;NOWC={};const end=addD(TODAY,14),D={...RD,...DAYS},dk=Object.keys(D).filter(d=>d>=TODAY&&d<end).sort();
  const val=x=>{const r={fg:x.fgm-M.lgf*x.fga,ft:x.ftm-M.lgt*x.fta,tpm:x.tpm,pts:x.pts,reb:x.reb,ast:x.ast,stl:x.stl,blk:x.blk,to:x.to};return CATS.reduce((a,c)=>a+S.w[c]*(c==='to'?-1:1)*(r[c]-M.mu[c])/M.sd[c],0)};
- for(const p of BASE){const st0=V[p.n].st0||V[p.n].st,t=team(p),ds=dk.filter(d=>D[d].includes(t));let st=st0,up=null;
+ for(const p of BASE){const st0=V[p.n].stN||V[p.n].st0||V[p.n].st,t=team(p),ds=dk.filter(d=>D[d].includes(t));let st=st0,up=null;
   if(ds.length){const b=ds.map(d=>boostAt(p,d));if(b.some(Boolean)){st={};up={};for(const k in st0){st[k]=ds.reduce((a,d)=>a+stD(p,d)[k],0)/ds.length;up[k]=st[k]-st0[k]}}}
   NOWC[p.n]={v0:val(st0),v:val(st),up,n:ds.length,exp:ds.reduce((a,d)=>a+avDay(p,d),0),gl:gamesLeft(p)}}
  const L=Object.values(NOWC),a0=L.map(x=>x.v0).sort((a,b)=>b-a),a1=L.map(x=>x.v).sort((a,b)=>b-a);for(const x of L){x.rk0=a0.indexOf(x.v0)+1;x.rk=a1.indexOf(x.v)+1}
