@@ -175,6 +175,7 @@ button.sm{white-space:nowrap;min-height:38px;padding:5px 14px;font-size:14px}
 .r9{font-weight:700;margin-left:6px;font-size:13px}.r9.pos{color:var(--good)}.r9.neg{color:var(--bad)}
 .rkset .muted{margin:10px 0 0}.rkb{margin-top:0}.rkbt{display:flex;flex-direction:row!important;flex-wrap:wrap;gap:8px}
 .rkf{display:grid;grid-template-columns:repeat(4,1fr) 1.4fr;gap:12px}@media(max-width:900px){.rkf{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 8px}.rkf>div{grid-column:span 2}.rkf>div:nth-child(n+4){grid-column:span 3}}
+.rkt2{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}.rkt2 button[aria-pressed=true]{border-color:var(--good);color:var(--good)}.rkt .no small.pos{color:var(--good);font-weight:600}.rkt .no small.neg{color:var(--bad);font-weight:600}
 .rkt{table-layout:auto}.rkt th,.rkt td{padding:9px 6px}.rkt tr>:first-child{padding-left:20px;width:64px}.rkt tr>:last-child{padding-right:16px}
 .rkt th button{all:unset;cursor:pointer;padding:6px 2px;font:inherit}.rkt th button:hover,.rkt th[aria-sort] button{color:var(--ink)}.rkt th button:focus-visible{outline:3px solid var(--ball);border-radius:4px}
 .rkt .no b{font-size:19px;font-variant-numeric:tabular-nums}.rkt .no small{display:block;font-size:12px;color:var(--mute);white-space:nowrap}
@@ -188,7 +189,7 @@ button.sm{white-space:nowrap;min-height:38px;padding:5px 14px;font-size:14px}
 .rkt .ks{grid-column:1/-1}.rkt .k{min-width:0;font-size:13px}.rkt .k::before{content:attr(data-l);display:block;font-size:11.5px;color:var(--mute);line-height:1.5}.rkt .k i{padding:5px 0}
 
 .rkt .no{grid-column:1/3!important}.rkt .a{grid-column:3/8!important;margin-left:-12px}.rkt .g,.rkt .pc{grid-column:8/10}}
-@media(max-width:640px){#rkw{grid-template-columns:repeat(5,1fr);gap:6px}#rkw button{min-height:46px;font-size:14px}.rkset .seg button{padding:6px 9px}}
+@media(max-width:640px){.rkt2 b{flex-basis:100%}.rkt2 button{flex:1 0 auto;padding-inline:8px}#rkw{grid-template-columns:repeat(5,1fr);gap:6px}#rkw button{min-height:46px;font-size:14px}.rkset .seg button{padding:6px 9px}}
 .fset{margin-bottom:18px}.fset h3{margin:0}.fset h3 small{font-weight:500;color:var(--mute);font-size:13.5px;margin-left:4px}.fset p{margin:2px 0 10px}
 .chips{display:grid;grid-template-columns:repeat(9,1fr);gap:8px}@media(max-width:900px){.chips{grid-template-columns:repeat(3,1fr)}}
 .chips button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:50px;padding:6px 4px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:14.5px;font-weight:700;line-height:1.2}
@@ -479,6 +480,7 @@ ul.tips li{break-inside:avoid;padding:0 0 18px;max-width:64ch}ul.tips li b:first
  <div class="pane" id="p-rank">
   <div class="rkset"><div class="seg" id="rkper" role="group" aria-label="Zeitraum"><button type="button" data-per="ros">Restsaison</button><button type="button" data-per="n14">14 Tage</button><button type="button" data-per="sea">Bisher</button><button type="button" data-per="l30">30 Tage</button></div><p class="muted" id="rkinfo" aria-live="polite"></p></div>
   <div><div class="build rkb"><div><b>Punt ausprobieren</b><span>Antippen wechselt zwischen voll, Punt und halb. Gilt nur für diese Liste.</span></div><div class="rkbt"><button type="button" class="ghost sm" id="rkall">Alle 9</button><button type="button" class="ghost sm" id="rkmine">Mein Punt</button><button type="button" class="ghost sm" id="rksave">Als meinen Punt speichern</button></div></div><div class="chips" id="rkw" role="group" aria-label="Punt für diese Liste"></div></div>
+  <div class="rkt2" id="rktr" role="group" aria-label="Für Trades"><b>Für Trades</b><button type="button" class="ghost sm" id="rkget">Ziele für meinen Punt</button><button type="button" class="ghost sm" id="rkgive">Eigene zum Abgeben</button></div>
   <div class="rkf">
    <div><label for="rkmode">Wertung</label><select id="rkmode"><option value="tot">Gesamt</option><option value="pg">Pro Spiel</option></select></div>
    <div><label for="rksort">Sortieren nach</label><select id="rksort"></select></div>
@@ -488,7 +490,7 @@ ul.tips li{break-inside:avoid;padding:0 0 18px;max-width:64ch}ul.tips li b:first
   </div>
   <div class="card flush"><table id="t-rank" class="rkt"></table></div>
   <button type="button" class="ghost" id="rkmore"></button>
-  <details class="how"><summary>So liest du die Rangliste</summary><p>Die Zahlen sind immer Werte pro Spiel. Grün ist besser als der Schnitt der besten Fantasy-Spieler, Rot schlechter, je kräftiger, desto deutlicher. Bei FG% und FT% zählt auch, wie viel jemand wirft. Gepuntete Kategorien sind grau.</p><p>„Gesamt“ rechnet den Wert pro Spiel über einem freien Spieler mal die Spiele. Wer oft fehlt, rutscht nach hinten. „Pro Spiel“ lässt die Zahl der Spiele weg.</p><p>„Restsaison“ (bis 4. April) und „14 Tage“ sind unsere Prognosen. „Bisher“ und „30 Tage“ sind die echten Werte, ab 5 beziehungsweise 3 Spielen. In der Liste stehen die Spieler, die das Trade-Labor kennt, also nicht jeder NBA-Spieler.</p></details>
+  <details class="how"><summary>So liest du die Rangliste</summary><p>Die Zahlen sind immer Werte pro Spiel. Grün ist besser als der Schnitt der besten Fantasy-Spieler, Rot schlechter, je kräftiger, desto deutlicher. Bei FG% und FT% zählt auch, wie viel jemand wirft. Gepuntete Kategorien sind grau.</p><p>Mit einem Punt steht unter dem Rang der 9-Cat-Rang und der Unterschied in Plätzen: +20 heisst, für deinen Punt 20 Plätze besser. „Vorteil Punt“ sortiert danach, „Mehr wert für andere“ umgekehrt. Plätze weit vorne zählen dabei mehr: Von 60 auf 30 bringt viel, von 300 auf 220 fast nichts. Ob ein Trade fair ist, zeigt erst „Trade bauen“.</p><p>„Gesamt“ rechnet den Wert pro Spiel über einem freien Spieler mal die Spiele. Wer oft fehlt, rutscht nach hinten. „Pro Spiel“ lässt die Zahl der Spiele weg.</p><p>„Restsaison“ (bis 4. April) und „14 Tage“ sind unsere Prognosen. „Bisher“ und „30 Tage“ sind die echten Werte, ab 5 beziehungsweise 3 Spielen. In der Liste stehen die Spieler, die das Trade-Labor kennt, also nicht jeder NBA-Spieler.</p></details>
  </div>
  <div class="pane" id="p-power" hidden>
   <div class="rkset"><div class="seg" id="pwper" role="group" aria-label="Zeitraum"><button type="button" data-pwp="week">Diese Woche</button><button type="button" data-pwp="sea">Bis Playoffs</button><button type="button" data-pwp="po">Playoffs</button></div><p class="muted" id="pwinfo" aria-live="polite"></p></div>
@@ -1453,7 +1455,9 @@ function rkRows(per){if(RKC[per])return RKC[per];const N=nowRanks();let L;
 // Rang mit Gewichten w. Gesamt = (Wert pro Spiel - letzter im Pool) x Spiele, gleiche Regel wie ros()
 function rkRank(L,w,mode){const v=L.map(o=>sumW(o.z,w)),s=[...v].sort((a,b)=>b-a),rp=s[Math.min(s.length,S.pool)-1],gm=L.map(o=>o.g).sort((a,b)=>a-b)[L.length>>1],lo=Math.min(1,gm/2);
  const X=L.map((o,i)=>{const x=v[i]-rp;return mode==='pg'?x:o.g<lo?-1e6+x:x*(x>0?o.g:gm)}),R={};[...L.keys()].sort((a,b)=>X[b]-X[a]).forEach((i,k)=>R[L[i].p.n]=k+1);return R}
-const rkW=()=>UI.rw||(UI.rw=Object.fromEntries(CATS.map(c=>[c,+S.w[c]])));
+const rkW=()=>UI.rw||Object.fromEntries(CATS.map(c=>[c,+S.w[c]]));
+// Vorteil durch den Punt: Unterschied der beiden Ränge auf der Kurve des Marktwerts (e^(-Rang/45)), damit Plätze weit hinten kaum zählen
+const rkGain=(a,b)=>100*(Math.exp(-a/45)-Math.exp(-b/45));
 const zCol=z=>Math.abs(z)<.35?'transparent':heat(.5+Math.max(-1,Math.min(1,z/2.6))*.5);
 const pctS=(a,b)=>b>0?f1(100*a/b):'–';
 function renderRank(){const g=id=>document.getElementById(id);if(g('v-spieler').hidden||g('p-rank').hidden)return;
@@ -1461,14 +1465,16 @@ function renderRank(){const g=id=>document.getElementById(id);if(g('v-spieler').
  g('rkper').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.per===per));g('rkinfo').textContent=RKP[per];
  g('rkw').innerHTML=CATS.map(c=>`<button type="button" data-rw="${c}" class="${w[c]===0?'pu':w[c]===1?'on':''}" aria-label="${CL[c]}: ${wLab(w[c])}">${CL[c]}<small>${wLab(w[c])}</small></button>`).join('');
  const same=CATS.every(c=>w[c]===+S.w[c]),own9=CATS.every(c=>+S.w[c]===1);g('rkall').hidden=!pu;g('rkmine').hidden=own9||same;g('rksave').hidden=same;
- if(!g('rksort').options.length)g('rksort').innerHTML='<option value="rank">Rang</option><option value="g">Spiele</option><option value="m">Minuten</option>'+CATS.map(c=>`<option value="${c}">${CL[c]}</option>`).join('');
- if(!g('rkown').options.length)g('rkown').innerHTML='<option value="all">alle</option><option value="-1">Free Agents</option>'+TEAMS.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('');
- const so=g('rksort').value,po=g('rkpos').value,ow=g('rkown').value,q=nk(g('rkq').value),key=so==='rank'?o=>R[o.p.n]:so==='g'||so==='m'?o=>-o[so]:o=>-o.z[so];
- let A=L.filter(o=>(!po||o.p.pos.includes(po))&&(ow==='all'||owner0(o.p)===+ow)&&nk(o.p.n).includes(q)).sort((a,b)=>key(a)-key(b)||R[a.p.n]-R[b.p.n]);const tot=A.length;A=A.slice(0,UI.rlim||50);
+ if(!g('rksort').options.length)g('rksort').innerHTML='<option value="rank">Rang</option><option value="up">Vorteil Punt</option><option value="dn">Mehr wert für andere</option><option value="g">Spiele</option><option value="m">Minuten</option>'+CATS.map(c=>`<option value="${c}">${CL[c]}</option>`).join('');
+ if(!g('rkown').options.length)g('rkown').innerHTML='<option value="all">alle</option><option value="oth">Andere Teams</option><option value="'+ME+'">Mein Team</option><option value="-1">Free Agents</option>'+TEAMS.map((n,i)=>i===ME?'':`<option value="${i}">${esc(n)}</option>`).join('');
+ for(const v of ['up','dn'])g('rksort').querySelector(`[value=${v}]`).disabled=!pu;if(!pu&&['up','dn'].includes(g('rksort').value))g('rksort').value='rank';g('rktr').hidden=!pu;
+ const so=g('rksort').value,po=g('rkpos').value,ow=g('rkown').value,q=nk(g('rkq').value),dg=so==='up'?1:so==='dn'?-1:0,gn=o=>rkGain(R[o.p.n],R9[o.p.n]);g('rkget').setAttribute('aria-pressed',so==='up'&&ow==='oth');g('rkgive').setAttribute('aria-pressed',so==='dn'&&ow===String(ME));
+ const key=so==='rank'?o=>R[o.p.n]:dg?o=>-dg*gn(o):so==='g'||so==='m'?o=>-o[so]:o=>-o.z[so];
+ let A=L.filter(o=>(!po||o.p.pos.includes(po))&&(ow==='all'||(ow==='oth'?owner0(o.p)>=0&&owner0(o.p)!==ME:owner0(o.p)===+ow))&&(!dg||dg*gn(o)>0)&&nk(o.p.n).includes(q)).sort((a,b)=>key(a)-key(b)||R[a.p.n]-R[b.p.n]);const tot=A.length;A=A.slice(0,UI.rlim||50);
  const th=(k,l,c='n')=>`<th class="${c}"${so===k?' aria-sort="descending"':''}><button type="button" data-rs="${k}">${l}</button></th>`;
  const val=(x,c)=>c==='fg'?pctS(x.fgm,x.fga):c==='ft'?pctS(x.ftm,x.fta):f1(x[c]);
  g('t-rank').innerHTML=`<thead><tr>${th('rank','Rang','')}<th>Spieler</th>${th('g','Spiele')}${th('m','Min.')}${CATS.map(c=>th(c,CL[c],'c')).join('')}</tr></thead><tbody>${A.map(o=>{const p=o.p,x=o.x,gs=fc?Math.round(o.g*(per==='n14'?10:1))/(per==='n14'?10:1):o.g;
-  return `<tr class="${owner0(p)===ME?'me':''}"><td class="no"><b>${R[p.n]}</b>${R9?`<small>9-Cat ${R9[p.n]}</small>`:''}</td><td class="a"><span class="nm">${esc(p.n)}</span><span class="sb">${esc(team(p))} · ${esc(p.pos.join('/'))} · ${owner0(p)<0?'frei':esc(TEAMS[owner0(p)])}</span>${stOf(p)?`<span class="ot">${esc(outTxt(p))}</span>`:''}</td><td class="n g" data-m="${Math.round(o.m)} Min.">${gs.toLocaleString('de-CH')}${o.of?`/${o.of}`:''}${`<span class="hs"> Sp.</span>`}</td><td class="n mi">${Math.round(o.m)}</td>${CATS.map(c=>`<td class="k${w[c]===0?' off':''}" data-l="${CL[c]}"><i style="background:${w[c]===0?'transparent':zCol(o.z[c])}"${c==='fg'?` title="${f1(x.fgm)} von ${f1(x.fga)}"`:c==='ft'?` title="${f1(x.ftm)} von ${f1(x.fta)}"`:''}>${val(x,c)}</i></td>`).join('')}</tr>`}).join('')||'<tr><td colspan="13" class="p">Kein Spieler gefunden.</td></tr>'}</tbody>`;
+  return `<tr class="${owner0(p)===ME?'me':''}"><td class="no"><b>${R[p.n]}</b>${R9?`<small>9-Cat ${R9[p.n]}</small>${R9[p.n]!==R[p.n]?`<small class="${R9[p.n]>R[p.n]?'pos':'neg'}">${R9[p.n]>R[p.n]?'+':'−'}${Math.abs(R9[p.n]-R[p.n])}</small>`:''}`:''}</td><td class="a"><span class="nm">${esc(p.n)}</span><span class="sb">${esc(team(p))} · ${esc(p.pos.join('/'))} · ${owner0(p)<0?'frei':esc(TEAMS[owner0(p)])}</span>${stOf(p)?`<span class="ot">${esc(outTxt(p))}</span>`:''}</td><td class="n g" data-m="${Math.round(o.m)} Min.">${gs.toLocaleString('de-CH')}${o.of?`/${o.of}`:''}${`<span class="hs"> Sp.</span>`}</td><td class="n mi">${Math.round(o.m)}</td>${CATS.map(c=>`<td class="k${w[c]===0?' off':''}" data-l="${CL[c]}"><i style="background:${w[c]===0?'transparent':zCol(o.z[c])}"${c==='fg'?` title="${f1(x.fgm)} von ${f1(x.fga)}"`:c==='ft'?` title="${f1(x.ftm)} von ${f1(x.fta)}"`:''}>${val(x,c)}</i></td>`).join('')}</tr>`}).join('')||'<tr><td colspan="13" class="p">Kein Spieler gefunden.</td></tr>'}</tbody>`;
  const mb=g('rkmore');mb.hidden=A.length>=tot;mb.textContent=`Weitere anzeigen (${A.length} von ${tot})`}
 // ---------- Power Rankings: jedes Team gegen alle anderen elf, mit derselben Rechnung wie die Matchups ----------
 let PWC={},pwRun=0;
@@ -1486,11 +1492,12 @@ function drawPower(L){const cr={};for(const c of CATS)[...L].sort((a,b)=>b.c[c]-
 function bindRank(){const g=id=>document.getElementById(id),again=()=>{UI.rlim=50;renderRank()};
  g('rkper').onclick=e=>{const v=e.target.closest('[data-per]')?.dataset.per;if(v){UI.per=v;again()}};
  g('pwper').onclick=e=>{const v=e.target.closest('[data-pwp]')?.dataset.pwp;if(v){UI.pwp=v;pwRun++;renderPower()}};
- g('rkw').onclick=e=>{const c=e.target.closest('[data-rw]')?.dataset.rw;if(!c)return;const w=rkW();w[c]=w[c]===1?0:w[c]===0?.5:1;again();g('rkw').querySelector(`[data-rw="${c}"]`).focus({preventScroll:true})};
+ g('rkw').onclick=e=>{const c=e.target.closest('[data-rw]')?.dataset.rw;if(!c)return;const w=UI.rw={...rkW()};w[c]=w[c]===1?0:w[c]===0?.5:1;again();g('rkw').querySelector(`[data-rw="${c}"]`).focus({preventScroll:true})};
  g('rkall').onclick=()=>{UI.rw={...W9};again()};g('rkmine').onclick=()=>{UI.rw=null;again()};
- g('rksave').onclick=()=>{S.w={...S.w,...rkW()};finderRun++;document.getElementById('fcard').hidden=true;document.getElementById('fstatus').textContent='';changed()};
+ g('rksave').onclick=()=>{S.w={...S.w,...rkW()};UI.rw=null;finderRun++;document.getElementById('fcard').hidden=true;document.getElementById('fstatus').textContent='';changed()};
  for(const id of ['rkmode','rksort','rkpos','rkown'])g(id).onchange=again;g('rkq').oninput=again;
  g('t-rank').onclick=e=>{const k=e.target.closest('[data-rs]')?.dataset.rs;if(k){g('rksort').value=k;again();g('t-rank').querySelector(`[data-rs="${k}"]`)?.focus({preventScroll:true})}};
+ const tr=(so,ow)=>{const on=g('rksort').value===so&&g('rkown').value===ow;g('rksort').value=on?'rank':so;g('rkown').value=on?'all':ow;again()};g('rkget').onclick=()=>tr('up','oth');g('rkgive').onclick=()=>tr('dn',String(ME));
  g('rkmore').onclick=()=>{UI.rlim=(UI.rlim||50)+50;renderRank()};
  document.addEventListener('click',e=>{if(e.target.closest('[data-pane=p-rank],[data-pane=p-power]'))setTimeout(()=>{renderRank();renderPower()},0)})}
 // ---------- Letzte Spiele: Tipp auf einen Namen, die Spiele werden erst dann geladen (gamelogs, eigene Boxscores) ----------
