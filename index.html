@@ -1194,7 +1194,7 @@ function renderStreamNote(r,o,A,B,p){
  let T=L.W[0];if(A.p){const sum=sumT(T,nowT0(A));sum.g=T.g;sum.vg=T.g;sum.p=T;T=sum}
  const P1=pwin(p),P0=pwin(probs(T,B,zF(r.w.start))),d=Math.round(P1*100)-Math.round(P0*100),who=off.map(q=>esc(q.n)).join(', ');
  el.hidden=false;
- el.innerHTML=(d>0?`Streaming bringt dir diese Woche <b>+${d} Pkt.</b> Siegchance (${pc(P0)} → ${pc(P1)}).`:`Streaming lohnt sich diese Woche <b>nicht</b> (Siegchance ${pc(P0)} ohne, ${pc(P1)} mit).`)+(who?` ${d>0?'Platz macht':'Du müsstest dafür droppen:'} ${who}.`:' Du hast dafür einen freien Platz.');
+ el.innerHTML=(d>0?`Streaming bringt dir diese Woche <b>+${d} Pkt.</b> Siegchance (${pc(P0)} → ${pc(P1)}).`:`Streaming lohnt sich diese Woche <b>nicht</b> (Siegchance ${pc(P0)} ohne, ${pc(P1)} mit).`)+(who?` ${d>0?'Platz macht':'Du müsstest dafür droppen:'} ${who}${who.endsWith('.')?'':'.'}`:' Du hast dafür einen freien Platz.');
 }
 // ---------- players ----------
 const trendOf=p=>p.ms>0?p.ml-p.ms:0;
