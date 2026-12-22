@@ -188,7 +188,8 @@ button.sm{white-space:nowrap;min-height:38px;padding:5px 14px;font-size:14px}
 dialog{border:0;padding:0;background:var(--card);color:var(--ink);border-radius:18px;width:min(620px,calc(100vw - 32px));max-height:88dvh;overflow:auto;overscroll-behavior:contain}
 dialog::backdrop{background:rgba(4,20,13,.55)}
 /* Spielerfenster: letzte Spiele */
-main span.pn{cursor:pointer;display:inline!important;color:inherit!important;font:inherit!important;text-decoration:underline dotted color-mix(in srgb,currentColor 45%,transparent) 1px;text-underline-offset:3px}.pn:hover{text-decoration-style:solid}.pn:focus-visible{outline:3px solid var(--ball);border-radius:4px}
+main span.pn{cursor:pointer;display:inline!important;color:inherit!important;font:inherit!important;text-decoration:underline dotted color-mix(in srgb,currentColor 45%,transparent) 1px;text-underline-offset:3px}/* Yahoo-Positionen hinter dem Namen, nicht im Text (kopierte Nachrichten bleiben sauber) */
+span.pn[data-pos]::after{content:attr(data-pos);display:inline-block;margin-left:5px;font-size:12px;font-weight:500;color:var(--mute);white-space:nowrap}#t-players span.pn::after{content:none}.pn:hover{text-decoration-style:solid}.pn:focus-visible{outline:3px solid var(--ball);border-radius:4px}
 .pl{min-height:0;border:0;background:none;color:var(--good);padding:9px 6px;margin:-4px -6px;line-height:0;align-self:center}.pl svg{width:18px;height:18px}
 #pstats{width:min(760px,calc(100vw - 32px))}#pstats .edin>*+*{margin-top:12px}
 #pslog{overflow-x:auto;margin-inline:-22px}#pslog table{font-size:14px}#pslog th,#pslog td{padding:8px 5px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -1028,7 +1029,7 @@ function renderOverview(){
 // ---------- trade ----------
 function tradeScn(){const scn={};UI.give.forEach(n=>scn[n]=UI.partner);UI.get.forEach(n=>scn[n]=ME);if(UI.fa){scn[UI.fa]=ME;if(UI.fadrop)scn[UI.fadrop]=-1}return scn}
 function ownedBy(t){return BASE.filter(p=>owner0(p)===t).sort((a,b)=>V[a.n].rk9-V[b.n].rk9)}
-const plabel=p=>`<span><span class="nm">${esc(p.n)}</span><span class="sb">${esc(team(p))}${stOf(p)?' · '+esc(SLAB[stOf(p)]||stOf(p)):''}<span class="mo"> · Rang ${V[p.n].rkB}</span></span></span><span class="rk">${V[p.n].rkB}${V[p.n].rk9!==V[p.n].rkB?`<span class="sb">9-Cat ${V[p.n].rk9}</span>`:''}</span><button type="button" class="pl" data-pn="${esc(p.n)}" title="Letzte Spiele" aria-label="Letzte Spiele von ${esc(p.n)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg></button>`;
+const plabel=p=>`<span><span class="nm">${esc(p.n)}</span><span class="sb">${esc(team(p))} · ${esc(p.pos.join('/'))}${stOf(p)?' · '+esc(SLAB[stOf(p)]||stOf(p)):''}<span class="mo"> · <span style="white-space:nowrap">Rang ${V[p.n].rkB}</span></span></span></span><span class="rk">${V[p.n].rkB}${V[p.n].rk9!==V[p.n].rkB?`<span class="sb">9-Cat ${V[p.n].rk9}</span>`:''}</span><button type="button" class="pl" data-pn="${esc(p.n)}" title="Letzte Spiele" aria-label="Letzte Spiele von ${esc(p.n)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg></button>`;
 function renderTradeLists(){
  const ps=document.getElementById('partner'),fp=document.getElementById('fpartner');
  const opts=TEAMS.map((n,i)=>i).filter(i=>i!==ME).map(i=>`<option value="${i}">${esc(TEAMS[i])}</option>`).join('');
@@ -1036,8 +1037,8 @@ function renderTradeLists(){
  document.getElementById('give').innerHTML=ownedBy(ME).map(p=>`<label class="pk"><input type="checkbox" data-g="${esc(p.n)}"${UI.give.includes(p.n)?' checked':''}>${plabel(p)}</label>`).join('');
  document.getElementById('get').innerHTML=ownedBy(UI.partner).map(p=>`<label class="pk"><input type="checkbox" data-r="${esc(p.n)}"${UI.get.includes(p.n)?' checked':''}>${plabel(p)}</label>`).join('');
  const fas=BASE.filter(p=>owner0(p)===-1).sort((a,b)=>V[a.n].rkB-V[b.n].rkB);
- document.getElementById('faadd').innerHTML='<option value="">keiner</option>'+fas.map(p=>`<option value="${esc(p.n)}"${UI.fa===p.n?' selected':''}>${esc(p.n)} (${esc(team(p))}, dein Rang ${V[p.n].rkB})</option>`).join('');
- document.getElementById('fadrop').innerHTML='<option value="">keiner</option>'+ownedBy(ME).map(p=>`<option value="${esc(p.n)}"${UI.fadrop===p.n?' selected':''}>${esc(p.n)}</option>`).join('');
+ document.getElementById('faadd').innerHTML='<option value="">keiner</option>'+fas.map(p=>`<option value="${esc(p.n)}"${UI.fa===p.n?' selected':''}>${esc(p.n)} (${esc(team(p))}, ${esc(p.pos.join('/'))}, dein Rang ${V[p.n].rkB})</option>`).join('');
+ document.getElementById('fadrop').innerHTML='<option value="">keiner</option>'+ownedBy(ME).map(p=>`<option value="${esc(p.n)}"${UI.fadrop===p.n?' selected':''}>${esc(p.n)} (${esc(p.pos.join('/'))})</option>`).join('');
 }
 // ---------- Marktwert: wie andere Manager einen Spieler sehen ----------
 // Nicht unser Modell, sondern Yahoo (market.js): Rang nach Saisonschnitt 50 % (weniger bei unter 15 Spielen), Rang vor der Saison 30 %, Draft in dieser Liga 20 %.
@@ -1062,6 +1063,10 @@ const chance=(f,g)=>!f.ok?['bad','unwahrscheinlich']:f.d>=2&&needOk(g)?['good','
 const fairOk=(g,r)=>{const f=fairness(g,r);return f.ok&&f.d<=15};
 // Nur dein Team und der Partner werden neu gerechnet. Sonst würde ein geholter Free Agent allen Gegnern als Streamer fehlen und der Gewinn doppelt zählen.
 function tradeCalc(scn){const L={...BASEC.L};L[ME]=lineup(ME,scn);if(UI.give.length||UI.get.length)L[UI.partner]=oppLine(UI.partner,scn);const SP=streamPlan(L[ME],scn);return {L,SP,me:[0,1,2].map(w=>sumT(L[ME].W[w],SP.W[w]))}}
+// Wie viele Spieler pro Position nach dem Trade. Dünn: nicht mehr Spieler als feste Plätze (PG, SG, SF, PF je 1, C 2) und weniger als vorher.
+// Die Siegchance rechnet leere Plätze schon ein, das hier zeigt nur den Grund.
+function posBox(scn){const cnt=s=>{const R=BASE.filter(p=>ownerOf(p,s)===ME&&stOf(p)!=='OFS');return k=>R.filter(p=>p.pos.includes(k)).length},a=cnt(null),b=cnt(scn),P=['PG','SG','SF','PF','C'],thin=P.filter(k=>b(k)<a(k)&&b(k)<=(k==='C'?2:1));
+ return `<p class="muted">Deine Spieler pro Position danach: ${P.map(k=>{const d=b(k)-a(k);return `<span style="white-space:nowrap">${k} <b>${b(k)}</b>${d?` <span class="delta ${d>0?'pos':'neg'}">${d>0?'+':''}${d}</span>`:''}</span>`}).join(' · ')}.${thin.length?` <span class="pill bad">${thin.join(' und ')} dünn besetzt</span>`:''}</p>`}
 function renderTrade(){
  const out=document.getElementById('tradeout'),tb=document.getElementById('tradebar'),none=!UI.give.length&&!UI.get.length&&!UI.fa;
  document.getElementById('tradebtns').hidden=none;tb.classList.toggle('on',!none);
@@ -1074,7 +1079,7 @@ function renderTrade(){
  let h=`<div class="res3"><div><b>${pc(a1.P)} ${dP}</b><span>Siegchance danach</span></div><div><b>${f1(a1.E)} ${delta(a1.E-a0.E)}</b><span>Kategorien danach</span></div></div>`;
  if(deal)h+=`<div style="background:var(--mist);border-radius:12px;padding:12px 14px;font-size:14px"><span class="pill ${ch[0]}">${ch[1]}</span> Marktwert: du gibst ${Math.round(fr.out)}, ${esc(TEAMS[UI.partner])} gibt ${Math.round(fr.inn)}.${!fr.star?` Für ${esc(fr.best)} fehlt ein ähnlich grosser Name.`:fr.d<-(S.mkt??3)?' Das ist ihm nach Namen und Rang zu wenig.':fr.d>15?' Du gibst nach Namen viel mehr, verhandle nach oben.':''}</div>`;
  h+=`<div>${CATS.map(c=>{const d=Math.round((a1.p[c]-a0.p[c])*100);return `<div class="catrow"><b>${CL[c]}</b>${bar(a1.p[c],a0.p[c])}<span style="min-width:84px">${pc(a1.p[c])} <span class="delta ${d>0?'pos':d<0?'neg':''}">${d>0?'+':''}${d}</span></span></div>`}).join('')}</div><p class="muted">Siegchance pro Kategorie nach dem Trade. Der kräftige Strich zeigt den Wert vorher.</p>`;
- if(deal)h+=partnerBox(pg);
+ h+=posBox(scn);if(deal)h+=partnerBox(pg);
  h+=`<p class="muted">Einsätze W20–22: du ${Math.round(BASEC.me.reduce((s,x)=>s+x.g,0))} → ${Math.round(C.me.reduce((s,x)=>s+x.g,0))}, ${esc(TEAMS[UI.partner])} ${Math.round(pl0.reduce((s,x)=>s+x.g,0))} → ${Math.round(pl1.reduce((s,x)=>s+x.g,0))}.</p>`;
  out.innerHTML=h;
  const pcb=document.getElementById('pcopy');if(pcb)pcb.onclick=async()=>{const t=pitch(pg,UI.give,UI.get),m=document.getElementById('pmsg');try{await navigator.clipboard.writeText(t);m.textContent='Kopiert.'}catch(e){m.textContent=t}};
@@ -1398,7 +1403,7 @@ async function openStats(n){const p=BY[n];if(!p)return;const d=document.getEleme
 function linkNames(){
  const rx=new RegExp('(?<![\\p{L}])('+BASE.map(p=>p.n).sort((a,b)=>b.length-a.length).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\p{L}])','gu'),skip='button,label,select,option,textarea,a,dialog,script,style,.pn';
  const walk=el=>{if(el.nodeType===1&&el.closest(skip))return;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,x=>x.data.length>5&&x.data.includes(' ')&&!x.parentElement?.closest(skip)?1:2),T=[];while(w.nextNode())T.push(w.currentNode);
-  for(const x of T){rx.lastIndex=0;const s=x.data,f=document.createDocumentFragment();let l=0,m;while(m=rx.exec(s)){f.append(s.slice(l,m.index));const b=document.createElement('span');b.className='pn';b.dataset.pn=b.textContent=m[1];b.tabIndex=0;b.setAttribute('role','button');f.append(b);l=m.index+m[1].length}if(l){f.append(s.slice(l));x.replaceWith(f)}}};
+  for(const x of T){rx.lastIndex=0;const s=x.data,f=document.createDocumentFragment();let l=0,m;while(m=rx.exec(s)){f.append(s.slice(l,m.index));const b=document.createElement('span');b.className='pn';b.dataset.pn=b.textContent=m[1];const po=BY[m[1]]?.pos;if(po?.length)b.dataset.pos=po.join('/');b.tabIndex=0;b.setAttribute('role','button');f.append(b);l=m.index+m[1].length}if(l){f.append(s.slice(l));x.replaceWith(f)}}};
  const root=document.querySelector('main');walk(root);
  new MutationObserver(ms=>{for(const m of ms)for(const x of m.addedNodes)if(x.isConnected&&x.nodeType===1&&!x.classList.contains('pn'))walk(x);else if(x.isConnected&&x.nodeType===3&&x.data.includes(' ')&&x.parentElement&&!x.parentElement.querySelector(':scope>.pn'))walk(x.parentElement)}).observe(root,{childList:true,subtree:true});
  document.addEventListener('click',e=>{const b=e.target.closest?.('[data-pn]');if(b){e.preventDefault();openStats(b.dataset.pn)}});
