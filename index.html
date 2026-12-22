@@ -527,6 +527,7 @@ ul.tips li{break-inside:avoid;padding:0 0 18px;max-width:64ch}ul.tips li b:first
   <div class="card"><h3>Datenstand</h3><p id="asof"></p><p class="muted">Spielerwerte, Verletzungen und NBA-Spielplan erneuern sich automatisch alle 3 Stunden. Kader und Tabelle stammen vom Datum oben, bis Yahoo den automatischen Zugriff freigibt. Neue Trades und Adds kannst du bis dahin unter Spieler selbst eintragen. Deine Parameter und Notizen bleiben dabei erhalten und liegen nur in diesem Browser.</p></div>
   <div class="card"><h3>Einstellungen sichern</h3><p class="muted">Kopiere den Text, um Parameter und Notizen auf ein anderes Gerät zu bringen.</p><textarea id="exp" rows="3" aria-label="Einstellungen als Text"></textarea><div class="row"><button id="expcopy" class="ghost" type="button">Kopieren</button><button id="expload" class="ghost" type="button">Eingefügten Text laden</button></div><p class="muted" id="expmsg"></p></div>
  </div>
+ <div class="card"><h3>Wie gut lag das Modell?</h3><p class="muted">Jeden Morgen speichert die Seite ihre Prognose pro Spiel. Nach 7 Tagen wird sie mit den echten Spielen verglichen, zusammen mit dem einfachen Saisonschnitt als Massstab. Fehler 0 wäre perfekt, 1 so gut wie raten.</p><div id="evalout" class="muted">Noch keine abgeschlossene Woche. Die erste Abrechnung kommt am 30.12.</div></div>
  <div class="card"><h3>So rechnet das Modell</h3>
  <ul class="tips">
   <li>Projektion pro Spiel: Werte pro Minute aus laufender Saison, Vorsaison und letzten 30 Tagen, mal die erwarteten Minuten. Die Gewichte stehen unter Parameter.</li>
@@ -1483,6 +1484,10 @@ window.TL_API={injDe,avDay,get V(){return V},boostAt,returnCut,gamesLeft,stD,get
 {
 const SB='https://halkucubhnaesmfhcmxv.supabase.co',PK='sb_publishable_grsPpMeqmhsHTsW7zApCyA_AHE9Yi7y',PID='halkucubhnaesmfhcmxv';
 const CK='trade-labor-live',TK='trade-labor-team';
+// Wöchentliche Abrechnung der gespeicherten Prognosen (proj/eval.json, erstellt von GitHub Actions)
+fetch('proj/eval.json?t='+Date.now()).then(r=>r.ok?r.json():null).then(j=>{const W=j?.wochen||[],el=document.getElementById('evalout');if(!W.length||!el)return;const f=x=>x.toFixed(2),dd2=d=>d.slice(8,10)+'.'+d.slice(5,7)+'.';
+ const CL={fg:'FG%',ft:'FT%',tpm:'3PM',pts:'PTS',reb:'REB',ast:'AST',stl:'STL',blk:'BLK',to:'TO'};const L=W[W.length-1],avg=W.reduce((a,w)=>a+w.besser,0)/W.length;
+ el.classList.remove('muted');el.innerHTML=`<p>Letzte Woche (${dd2(L.tag)}–${dd2(L.bis)}, ${L.spieler} Spieler): Fehler <b>${f(L.modell.gesamt)}</b>, Saisonschnitt ${f(L.saisonschnitt.gesamt)}, also ${L.besser>0?L.besser.toFixed(0)+' % besser':(-L.besser).toFixed(0)+' % schlechter'}. Über ${W.length} Woche${W.length>1?'n':''} im Schnitt ${avg.toFixed(0)} % besser.</p><p class="muted">Pro Kategorie (Modell / Saisonschnitt): ${Object.keys(CL).map(c=>`${CL[c]} ${f(L.modell[c])} / ${f(L.saisonschnitt[c])}`).join(' · ')}</p>`}).catch(()=>{});
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Verletzungen und Saison gelten auch, wenn das Yahoo-Modell noch fehlt
 const apply=d=>{if(!d)return;if(d.season)window.SEASON=d.season;if(d.rmin)window.RMIN_RAW=d.rmin;if(d.pform)window.PFORM_RAW=d.pform;if(d.twp)window.TEAMWP_RAW=d.twp;if(d.ib)window.IBOOST_RAW=d.ib;if(d.pcomp)window.PCOMP_RAW=d.pcomp;if(d.pret)window.PRET_RAW=d.pret;if(d.nig)window.NIG_RAW=d.nig;window.INJ=d.inj||[];if(!d.model)return;for(const k of ['ASOF','TEAMS','STANDINGS','GAMES','PLAYERS','POS','DAYS','COMP'])if(d.model[k])window[k]=d.model[k];window.LIVE_AT=d.at};

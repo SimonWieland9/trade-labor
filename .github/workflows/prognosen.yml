@@ -1,0 +1,25 @@
+name: Prognosen speichern und abrechnen
+# Täglich die eigene Prognose der Seite speichern (proj/<Tag>.csv) und jede abgeschlossene Woche abrechnen (proj/eval.json).
+on:
+  schedule:
+    - cron: '30 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: node scripts/snapshot.cjs $(date -u +%F)
+      - run: node scripts/abrechnung.cjs
+      - run: |
+          git config user.name "prognosen-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add proj
+          git commit -m "Prognose $(date -u +%F) gespeichert und abgerechnet" || echo "nichts neu"
+          git push
