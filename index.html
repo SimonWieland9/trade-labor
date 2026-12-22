@@ -191,7 +191,7 @@ button.sm{white-space:nowrap;min-height:38px;padding:5px 14px;font-size:14px}
 .rkt .no{grid-column:1/3!important}.rkt .a{grid-column:3/8!important;margin-left:-12px}.rkt .g,.rkt .pc{grid-column:8/10}}
 @media(max-width:640px){.rkt2 b{flex-basis:100%}.rkt2 button{flex:1 0 auto;padding-inline:8px}#rkw{grid-template-columns:repeat(5,1fr);gap:6px}#rkw button{min-height:46px;font-size:14px}.rkset .seg button{padding:6px 9px}}
 #seaout{display:grid;gap:16px}#seaout>*{margin:0}.seg.tm{margin:0 0 14px;width:100%}.seg.tm button{flex:1}.res3.r3{grid-template-columns:repeat(3,1fr);gap:14px 10px}.res3.r3 b{font-size:25px}.res3.r3 .delta{display:block;margin-top:2px}.tline{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}.tline>div{border-radius:10px;padding:8px 3px;background:var(--mist)}.tline b{display:block;font-size:17px}.tline span{display:block;font-size:12px;color:var(--mute);line-height:1.3}.tline .delta{font-size:13.5px}
-tr.grp,tr.grp:hover td{background:var(--mist)}tr.grp td{font-weight:700;padding-block:8px}.stack tr.grp td{color:var(--ink)}.mus{display:grid;grid-template-columns:1fr 1fr;gap:12px}.muc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.muc:empty{display:none}.muc button{min-height:40px;padding:6px 12px;border:1px solid var(--good);border-radius:99px;background:var(--card);color:var(--ink);font-size:14px;font-weight:600}.muc button::after{content:' ×';color:var(--mute)}
+tr.grp,tr.grp:hover td{background:var(--mist)}tr.grp td{font-weight:700;padding-block:8px}.stack tr.grp td{color:var(--ink)}.mus{display:grid;grid-template-columns:1fr 1fr;gap:12px}.muc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.muc:empty{display:none}.mus .wide{grid-column:1/-1}.muc.no button{border-color:var(--bad)}.muc button{min-height:40px;padding:6px 12px;border:1px solid var(--good);border-radius:99px;background:var(--card);color:var(--ink);font-size:14px;font-weight:600}.muc button::after{content:' ×';color:var(--mute)}
 .fset{margin-bottom:18px}.fset h3{margin:0}.fset h3 small{font-weight:500;color:var(--mute);font-size:13.5px;margin-left:4px}.fset p{margin:2px 0 10px}
 .chips{display:grid;grid-template-columns:repeat(9,1fr);gap:8px}@media(max-width:900px){.chips{grid-template-columns:repeat(3,1fr)}}
 .chips button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:50px;padding:6px 4px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:14.5px;font-weight:700;line-height:1.2}
@@ -416,19 +416,19 @@ ul.tips li{break-inside:avoid;padding:0 0 18px;max-width:64ch}ul.tips li b:first
  </div>
  <div class="pane" id="p-find" hidden>
   <div class="card">
-  <div class="fset"><h3>Bestimmte Spieler <small>optional</small></h3><p class="muted">Jeder Vorschlag enthält alle Spieler, die du hier wählst.</p>
-   <div class="mus"><div><label for="fmg">Will ich abgeben</label><select id="fmg"></select><div class="muc" id="fmgc"></div></div><div><label for="fmr">Will ich haben</label><select id="fmr"></select><div class="muc" id="fmrc"></div></div></div></div>
+  <div class="fset"><h3>Bestimmte Spieler <small>optional</small></h3><p class="muted">Abgeben und haben: Jeder Vorschlag enthält alle diese Spieler. Nicht hergeben: kommt in keinem Vorschlag vor.</p>
+   <div class="mus"><div><label for="fmg">Will ich abgeben</label><select id="fmg"></select><div class="muc" id="fmgc"></div></div><div><label for="fmr">Will ich haben</label><select id="fmr"></select><div class="muc" id="fmrc"></div></div><div class="wide"><label for="fmn">Gebe ich nicht her</label><select id="fmn"></select><div class="muc no" id="fmnc"></div></div></div></div>
   <div class="fset"><h3 id="fwl">Was zählt für dich?</h3><p class="muted">Antippen wechselt zwischen voll, Punt und halb. Punt zählt in der Suche nicht.</p><div class="chips" id="fw" role="group" aria-labelledby="fwl"></div></div>
   <div class="fset"><h3 id="ffl">Besser werden in <small>optional</small></h3><p class="muted">Zeigt nur Trades, die dich in allen gewählten Kategorien stärker machen.</p><div class="chips" id="ff" role="group" aria-labelledby="ffl"></div></div>
   <div class="row">
    <div><label for="fmode">Soll mir helfen</label><select id="fmode"><option value="po">in den Playoffs</option><option value="sea">bis Playoffs</option></select></div>
    <div><label for="fpartner">Partner</label><select id="fpartner"></select></div>
-   <div><label for="ftype">Art</label><select id="ftype"><option value="0" hidden disabled>alle Arten</option><option value="1">1 für 1</option><option value="2">2 für 1 (du gibst 2)</option><option value="3">1 und 2 für 1</option><option value="4">2 für 2</option><option value="8">3 für 3</option></select></div>
+   <div><label for="ftype">Art</label><select id="ftype"><option value="0" selected>alle Arten</option><option value="1">1 für 1</option><option value="2">2 für 1 (du gibst 2)</option><option value="3">1 und 2 für 1</option><option value="4">2 für 2</option><option value="8">3 für 3</option></select></div>
    <label class="chk" style="border:0;margin:0"><input type="checkbox" id="freal" checked> nur realistische</label>
    <button id="fgo" type="button">Suchen</button>
   </div><p class="muted" id="fstatus"></p></div>
   <div class="card flush" id="fcard" hidden><div class="scroll"><table id="t-finder" class="stack"></table></div></div>
-  <details class="how"><summary>Was heisst realistisch?</summary><p>Sortiert wird nach deinem Gewinn an Kategorien gegen die gewählten Gegner. Punts zählen dabei nicht, halbe Kategorien halb. Die Siegchance rechnet weiter mit allen 9, weil im Matchup alle 9 gewertet werden. Was du hier einstellst, gilt auch für „Dein Rang“, Aufstellung und Streamer.</p><p>„Bis Playoffs“ rechnet eine mittlere Woche der restlichen Saison gegen alle anderen Teams statt der Playoff-Wochen.</p><p>Realistisch heisst: Der Partner verliert kaum Marktwert, bekommt für seinen besten Spieler einen ähnlich grossen Namen und gewinnt in mindestens einer Kategorie, ohne insgesamt schwächer zu werden. Du gibst dabei auch nicht viel mehr Marktwert ab, als du bekommst. Wer noch über 30 Tage fehlt, wird dir nicht vorgeschlagen. Der Marktwert zeigt, wie andere Manager einen Spieler sehen: Yahoo-Rang nach Saisonschnitt, Rang vor der Saison, Draft in eurer Liga und Verletzungen. Unser Modell zählt dort nicht mit.</p><p>Was die Seite nicht weiss: Lieblingsspieler, Gerüchte und wie jemand verhandelt. Mit „gibt er nicht her“ nimmst du einen Spieler aus der Suche. Rückgängig machst du das unter Ranglisten, „Spieler bearbeiten“.</p><p>Wählst du bestimmte Spieler, sucht die Seite über alle Teams und alle Arten von 1 für 1 bis 3 für 3. Bis zu 3 Spieler pro Seite, die gewünschten Spieler müssen alle vom selben Team sein. Einfache Trades stehen oben, pro Art höchstens vier. Findet sie nichts Realistisches, das dich verbessert, sagt sie es.</p><p>Bei 2 für 2 und 3 für 3 ohne bestimmte Spieler suchst du mit einem gewählten Partner. Die Seite sortiert zuerst alle Kombinationen grob vor und rechnet dann die besten genau.</p></details>
+  <details class="how"><summary>Was heisst realistisch?</summary><p>Sortiert wird nach deinem Gewinn an Kategorien gegen die gewählten Gegner. Punts zählen dabei nicht, halbe Kategorien halb. Die Siegchance rechnet weiter mit allen 9, weil im Matchup alle 9 gewertet werden. Was du hier einstellst, gilt auch für „Dein Rang“, Aufstellung und Streamer.</p><p>„Bis Playoffs“ rechnet eine mittlere Woche der restlichen Saison gegen alle anderen Teams statt der Playoff-Wochen.</p><p>Realistisch heisst: Der Partner verliert kaum Marktwert, bekommt für seinen besten Spieler einen ähnlich grossen Namen und gewinnt in mindestens einer Kategorie, ohne insgesamt schwächer zu werden. Du gibst dabei auch nicht viel mehr Marktwert ab, als du bekommst. Wer noch über 30 Tage fehlt, wird dir nicht vorgeschlagen. Der Marktwert zeigt, wie andere Manager einen Spieler sehen: Yahoo-Rang nach Saisonschnitt, Rang vor der Saison, Draft in eurer Liga und Verletzungen. Unser Modell zählt dort nicht mit.</p><p>Was die Seite nicht weiss: Lieblingsspieler, Gerüchte und wie jemand verhandelt. Mit „gibt er nicht her“ nimmst du einen Spieler aus der Suche. Rückgängig machst du das unter Ranglisten, „Spieler bearbeiten“.</p><p>„Alle Arten“ sucht in einem Durchgang von 1 für 1 bis 3 für 3. Ohne festen Partner und ohne bestimmte Spieler dauert das am längsten, weil über eine Million Kombinationen geprüft werden. Die Seite sortiert zuerst alle grob vor und rechnet dann die besten genau. Einfache Trades stehen oben, pro Art höchstens vier.</p><p>Bei „Will ich abgeben“ und „Will ich haben“ gehen bis zu 3 Spieler, die gewünschten müssen alle vom selben Team sein. „Gebe ich nicht her“ hat keine Grenze und bleibt auf diesem Gerät gespeichert. Diese Spieler schlägt die Seite auch nicht zum Droppen vor.</p></details>
  </div>
 </section>
 
@@ -1245,24 +1245,28 @@ function evSea(t,g,r,scn){const X=seaCtx(),pl=r.length?X.line(t,scn):null,a=X.av
 function evTrade(t,g,r,base){const scn={};g.forEach(n=>scn[n]=r.length?t:-1);r.forEach(n=>scn[n]=ME);if(tmode()==='sea')return evSea(t,g,r,scn);const L={...BASEC.L};L[ME]=lineup(ME,scn);const pl=r.length?partnerLine(t,scn):null;if(pl&&S.opps.includes(t))L[t]=pl;
   const a=oppAvg({L,me:[0,1,2].map(w=>sumT(L[ME].W[w],BASEC.SP.W[w]))}),dc={};CATS.forEach(c=>dc[c]=a.p[c]-base.p[c]);return {dc,dW:CATS.reduce((s,c)=>s+S.w[c]*dc[c],0),dP:a.P-base.P,pg:pl?partnerGain(t,scn,pl):null}}
 // ---------- Suche mit festen Spielern: UI.mg = unbedingt abgeben, UI.mr = unbedingt bekommen ----------
-const MMAX=3,MCAP=120,MSHOW=4;
-function mustSets(){const own=new Set(ownedBy(ME).filter(p=>!S.drop[p.n]).map(p=>p.n));UI.mg=(UI.mg||[]).filter(n=>own.has(n));UI.mr=(UI.mr||[]).filter(n=>BY[n]&&owner0(BY[n])>=0&&owner0(BY[n])!==ME);const t=UI.mr.length?owner0(BY[UI.mr[0]]):-1;UI.mr=UI.mr.filter(n=>owner0(BY[n])===t);return {G:UI.mg,H:UI.mr,t}}
+let REFN=4;const MMAX=3,MCAP=120,MSHOW=4;
+function mustSets(){const own=new Set(ownedBy(ME).filter(p=>!S.drop[p.n]&&!S.nt[p.n]).map(p=>p.n));UI.mg=(UI.mg||[]).filter(n=>own.has(n));UI.mr=(UI.mr||[]).filter(n=>BY[n]&&owner0(BY[n])>=0&&owner0(BY[n])!==ME);const t=UI.mr.length?owner0(BY[UI.mr[0]]):-1;UI.mr=UI.mr.filter(n=>owner0(BY[n])===t);return {G:UI.mg,H:UI.mr,t}}
 function renderMust(){const g=id=>document.getElementById(id),{G,H,t}=mustSets(),op=p=>`<option value="${esc(p.n)}">${esc(p.n)} (${esc(p.pos.join('/'))})</option>`,by=L=>[...L].sort((a,b)=>a.n.localeCompare(b.n));
- g('fmg').innerHTML=`<option value="">${G.length?'noch einen':'Spieler wählen'}</option>`+by(ownedBy(ME).filter(p=>!S.drop[p.n]&&!G.includes(p.n))).map(op).join('');g('fmg').disabled=G.length>=MMAX;
+ g('fmg').innerHTML=`<option value="">${G.length?'noch einen':'Spieler wählen'}</option>`+by(ownedBy(ME).filter(p=>!S.drop[p.n]&&!S.nt[p.n]&&!G.includes(p.n))).map(op).join('');g('fmg').disabled=G.length>=MMAX;
  g('fmr').innerHTML=`<option value="">${H.length?'noch einen':'Spieler wählen'}</option>`+TEAMS.map((n,i)=>i===ME||(t>=0&&i!==t)?'':`<optgroup label="${esc(n)}">${by(ownedBy(i).filter(p=>!H.includes(p.n))).map(op).join('')}</optgroup>`).join('');g('fmr').disabled=H.length>=MMAX;
- for(const [id,L] of [['fmgc',G],['fmrc',H]])g(id).innerHTML=L.map(n=>`<button type="button" data-mx="${esc(n)}" aria-label="${esc(n)} entfernen">${esc(n)}</button>`).join('');
- const o=g('ftype').options[0],on=!!(G.length||H.length);if(on&&o.disabled){o.hidden=o.disabled=false;g('ftype').value='0'}else if(!on&&!o.disabled){o.hidden=o.disabled=true;g('ftype').value='1'}
+ const N=by(ownedBy(ME).filter(p=>S.nt[p.n])).map(p=>p.n);g('fmn').innerHTML=`<option value="">${N.length?'noch einen':'Spieler wählen'}</option>`+by(ownedBy(ME).filter(p=>!S.drop[p.n]&&!S.nt[p.n])).map(op).join('');
+ for(const [id,L] of [['fmgc',G],['fmrc',H],['fmnc',N]])g(id).innerHTML=L.map(n=>`<button type="button" data-mx="${esc(n)}" aria-label="${esc(n)} entfernen">${esc(n)}</button>`).join('');
  if(t>=0)g('fpartner').value=t;g('fpartner').disabled=t>=0}
 function bindMust(){const g=id=>document.getElementById(id),upd=()=>{finderRun++;g('fcard').hidden=true;g('fstatus').textContent='';renderMust();snap()};
  g('fmg').onchange=e=>{if(e.target.value)UI.mg=[...(UI.mg||[]),e.target.value];upd();g('fmg').focus({preventScroll:true})};
  g('fmr').onchange=e=>{if(e.target.value)UI.mr=[...(UI.mr||[]),e.target.value];upd();g('fmr').focus({preventScroll:true})};
- for(const [id,k] of [['fmgc','mg'],['fmrc','mr']])g(id).onclick=e=>{const n=e.target.closest('[data-mx]')?.dataset.mx;if(!n)return;UI[k]=UI[k].filter(x=>x!==n);if(k==='mr'&&!UI.mr.length)g('fpartner').value='-1';upd()}}
+ for(const [id,k] of [['fmgc','mg'],['fmrc','mr']])g(id).onclick=e=>{const n=e.target.closest('[data-mx]')?.dataset.mx;if(!n)return;UI[k]=UI[k].filter(x=>x!==n);if(k==='mr'&&!UI.mr.length)g('fpartner').value='-1';upd()};
+ // Gesperrte eigene Spieler = S.nt (gleich wie „Nicht tradebar“ bei „Spieler bearbeiten“), auf dem Gerät gespeichert. Sperren nimmt den Spieler aus „Will ich abgeben“.
+ const lock=(n,on)=>{if(on)S.nt[n]=1;else delete S.nt[n];save();FAR=null;faRun++;faSoon();upd()};
+ g('fmn').onchange=e=>{if(e.target.value)lock(e.target.value,true);g('fmn').focus({preventScroll:true})};
+ g('fmnc').onclick=e=>{const n=e.target.closest('[data-mx]')?.dataset.mx;if(n)lock(n,false)}}
 // Zuerst alle fairen Kombinationen nach Marktwert, dann grob sortiert (Wirkung jedes Spielers einzeln, addiert), dann pro Art die besten MCAP genau,
 // höchstens 3 Runden, bis genug gute da sind. Einfache Trades stehen oben: Je mehr Spieler, desto eher sagt jemand Nein.
 function runMust(id,type,fp,real){
  const st=document.getElementById('fstatus'),{G,H,t:ht}=mustSets(),SH={1:[[1,1]],2:[[2,1]],3:[[1,1],[2,1]],4:[[2,2]],8:[[3,3]],0:[[1,1],[2,1],[2,2],[3,3]]}[type].filter(([a,b])=>a>=G.length&&b>=H.length);
  if(!SH.length){document.getElementById('fcard').hidden=true;st.textContent='Diese Art hat zu wenig Plätze für deine Auswahl. Wähle „alle Arten“ oder weniger Spieler.';return}
- const base=baseAvg(),F=focus(),give=ownedBy(ME).filter(p=>!S.drop[p.n]&&(!S.nt[p.n]||G.includes(p.n))).map(p=>p.n),free=give.filter(n=>!G.includes(n)),ref=G.length?G:give,ts=ht>=0?[ht]:fp>=0?[fp]:TEAMS.map((_,i)=>i).filter(i=>i!==ME);
+ const base=baseAvg(),F=focus(),give=ownedBy(ME).filter(p=>!S.drop[p.n]&&!S.nt[p.n]).map(p=>p.n),free=give.filter(n=>!G.includes(n)),ref=G.length?G:REFN&&give.length>REFN&&!H.length?[...give].sort((a,b)=>mk(b)-mk(a)).filter((_,i,L)=>i%Math.ceil(L.length/REFN)===0):give,ts=ht>=0?[ht]:fp>=0?[fp]:TEAMS.map((_,i)=>i).filter(i=>i!==ME);
  const A={},T={},C=[],res=[];let all=0,fair=0,best=null;
  const run=(jobs,txt,then)=>{let i=0;const step=()=>{if(id!==finderRun)return;const t0=performance.now();while(i<jobs.length&&performance.now()-t0<40)jobs[i++]();if(i<jobs.length){st.textContent=txt(i,jobs.length);setTimeout(step,0)}else then()};step()};
  const ok=(g,r)=>{if(!real)return true;if(r.some(n=>!H.includes(n)&&longOut(BY[n])))return false;const f=fairness(g,r);return f.ok&&f.d<=15};
@@ -1285,11 +1289,11 @@ function runMust(id,type,fp,real){
     for(const k in L){const n={};out[k]=pickDiv(good.filter(x=>sh(x)===k&&(ts.length===1||(n[x.t]=(n[x.t]||0)+1)<=6)),ts.length===1?MSHOW:40,H.length?x=>x.g.filter(n=>!G.includes(n)).slice(0,1).join():null);const m={};if(ts.length>1)out[k]=out[k].filter(x=>(m[x.t]=(m[x.t]||0)+1)<=2).slice(0,MSHOW)}
     round++;if(round<3&&Object.keys(L).some(k=>out[k].length<MSHOW&&L[k].length>round*MCAP))return more();
     const who=[G.length?G.join(', ')+' abgeben':'',H.length?H.join(', ')+' bekommen':''].filter(Boolean).join(' und ');
-    st.textContent=`${who}: ${all.toLocaleString('de-CH')} Kombinationen geprüft${real?`, ${fair.toLocaleString('de-CH')} davon nach Marktwert fair`:''}, die besten ${cnt} genau gerechnet.`;
+    st.textContent=`${who?who+': ':''}${all.toLocaleString('de-CH')} Kombinationen geprüft${real?`, ${fair.toLocaleString('de-CH')} davon nach Marktwert fair`:''}, die besten ${cnt} genau gerechnet.`;const no=Object.keys(L).filter(k=>!out[k].length).map(k=>k.replace('|',' für '));if(no.length&&no.length<Object.keys(L).length)st.textContent+=` Nichts Passendes bei ${no.join(', ')}.`;
     const dw=best?Math.abs(best.dW).toFixed(2):'';renderFinder(Object.keys(L).flatMap(k=>out[k]),!C.length?'Kein Trade mit dieser Auswahl ist nach Marktwert fair. Wähle weniger oder andere Spieler.':!best?`Kein realistischer Trade mit dieser Auswahl. ${fair.toLocaleString('de-CH')} wären nach Marktwert fair, aber bei den besten davon würde der Partner schwächer.`:F.length&&best.dW>=.005?'Kein realistischer Trade mit dieser Auswahl macht dich in allen gewählten Kategorien stärker.':`Kein realistischer Trade mit dieser Auswahl verbessert dich. Der beste gefundene ${best.dW<-.005?`kostet dich ${dw} Kategorien`:'bringt dir praktisch nichts'}: ${best.g.join(' + ')} für ${best.r.join(' + ')} mit ${TEAMS[best.t]}.`,true)})};
    more()})})}
 function runBigFinder(id,k,t,real){
- const st=document.getElementById('fstatus');if(t<0){st.textContent='Wähle für diese Art zuerst einen Partner, sonst sind es zu viele Kombinationen.';document.getElementById('fcard').hidden=true;return}
+ const st=document.getElementById('fstatus');
  const mine=ownedBy(ME).filter(p=>!S.drop[p.n]).map(p=>p.n),his=ownedBy(t).map(p=>p.n).filter(n=>!S.nt[n]),give=mine.filter(n=>!S.nt[n]),base=baseAvg(),F=focus(),A={},B={},Q={},res=[];
  const ev=(g,r)=>evTrade(t,g,r,base);
  let jobs=[...give.map(g=>()=>{A[g]=ev([g],[]).dW}),...his.flatMap(r=>{B[r]=0;return give.map(g=>()=>{const x=ev([g],[r]);B[r]+=(x.dW-A[g])/give.length;Q[g]=(Q[g]||0)+x.pg.E/his.length;Q[r]=(Q[r]||0)+x.pg.E/give.length;Q.m=(Q.m||0)+x.pg.E/(give.length*his.length)})})],i=0,phase=0,all=0;
@@ -1304,9 +1308,9 @@ function runBigFinder(id,k,t,real){
 function runFinder(){
  if(tmode()==='sea'&&!SQC){const st=document.getElementById('fstatus'),id=++finderRun;document.getElementById('fcard').hidden=true;return prepSea(i=>st.textContent=`Saison wird gerechnet, Woche ${i} von ${SWEEKS.length}`,()=>id===finderRun,()=>{seaCtx();runFinder()})}
  const id=++finderRun,real=document.getElementById('freal').checked,type=+document.getElementById('ftype').value,fp=+document.getElementById('fpartner').value;
- if((UI.mg||[]).length||(UI.mr||[]).length)return runMust(id,type,fp,real);
+ if(!type||(type>=4&&fp<0)||(UI.mg||[]).length||(UI.mr||[]).length)return runMust(id,type,fp,real);
  if(type>=4)return runBigFinder(id,type===4?2:3,fp,real);
- const mine=ownedBy(ME).filter(p=>!S.drop[p.n]).map(p=>p.n);
+ const mine=ownedBy(ME).filter(p=>!S.drop[p.n]&&!S.nt[p.n]).map(p=>p.n);
  const partners=fp>=0?[fp]:TEAMS.map((_,i)=>i).filter(i=>i!==ME);
  const jobs=[];
  for(const t of partners)for(const r of ownedBy(t).map(p=>p.n).filter(n=>!S.nt[n])){
