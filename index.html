@@ -725,12 +725,16 @@ const MRF=.375,mrecAt=d=>(S.mrec??.4)*(d&&d>=addD(TODAY,14)?MRF:1);
 let PRETM=null;const PRET=p=>{if(!PRETM){PRETM={};for(const x of window.PRET_RAW||[])PRETM[nk(x.name)]=x}return PRETM[nk(p.n)]||null};
 function retMins(p,m,pv,far){const r=PRET(p);if(!r||!(r.since<=10)||!(r.gap>=10))return m;const wpre=Math.min(1,(r.pre_n||0)/20),wp=pv&&pv[0]>0?.5*Math.min(1,pv[0]/40):0;
  if(wpre+wp<=0)return m;const mt=(wpre*(r.pre_m||0)+wp*(wp?pv[1]:0))/(wpre+wp),a=far?.5:.25;return Math.max(m,(1-a)*m+a*mt)}
+const KMIN=3;
 function project(p,mrec=S.mrec,far=false){const C=COMP?.[p.n];if(!C)return null;if(!LGR)LGR=lgRates();
  const [c,pv,l]=C,w=S.pw||DEF.pw,wc=Math.max(.05,w.cur),parts=[[c,w.cur],[pv,w.prev],[l,(w.l30)*(pv?1:1.5)]];
  let WM=0;const WT=Object.fromEntries(SK.map(k=>[k,0])),WK=Object.fromEntries(SK.map(k=>[k,0]));
  for(const [x,wi] of parts){if(!x||!x[0]||!wi)continue;const m=x[0]*x[1],isP=x===pv;WM+=wi/wc*m;SK.forEach((k,i)=>{const wk=isP?wi*PREVC[k]/.4:wi;WK[k]+=wk/wc*m;WT[k]+=wk/wc*x[0]*x[2+i]})}
  const rf=S.regf??1;if(WM<=0)return null;
- const r7=RMIN()?.[nk(p.n)],lm=r7&&r7[0]>=2?r7[1]:l&&l[0]>=3?l[1]:null,cm=c&&c[0]>0?c[1]:null,pm=pv&&pv[0]>0?pv[1]:0;
+ const r7=RMIN()?.[nk(p.n)],lm=r7&&r7[0]>=2?r7[1]:l&&l[0]>=3?l[1]:null,pm=pv&&pv[0]>0?pv[1]:0,
+  // Wenige Spiele diese Saison (Knueppel 1 Spiel, 6 Minuten): Saisonminuten mit 3 Spielen der Vorsaison mischen, falls dort 20+ Spiele.
+  // Backtest 22.12. im ganzen Minutenmodell, Fehler bei 1-8 Spielen: 14 Tage -15 % (2025-26) / -12 % (2026-27), später -17 / -15 %; ab 16 Spielen fast 0.
+  cm=c&&c[0]>0?(pv&&pv[0]>=20?(c[0]*c[1]+KMIN*pm)/(c[0]+KMIN):c[1]):null;
  let mins=lm!==null&&cm!==null?mrec*lm+(1-mrec)*cm:cm??lm??pm;
  // Rollenwechsel (Start-Anteil letzte 3 Spiele weicht 50 %+ von der Saison ab): letzte 3 Spiele zählen 25 % (Backtest: Minutenfehler -5 bis -7 %)
  const f=PF(p);if(f&&f.m3!=null&&f.st3!=null&&f.ss!=null&&Math.abs(f.st3-f.ss)>=.5)mins=.75*mins+.25*f.m3;
