@@ -1,8 +1,12 @@
 name: Prognosen speichern und abrechnen
-# Täglich die eigene Prognose der Seite speichern (proj/<Tag>.csv) und jede abgeschlossene Woche abrechnen (proj/eval.json).
+# Täglich (vor den US-Spielen) die eigene Prognose der Seite speichern (proj/<Tag>.csv) und jede abgeschlossene Woche abrechnen (proj/eval.json).
 on:
+  # GitHub startet geplante Läufe oft verspätet oder lässt sie aus (am 23.12. kam der 06:30-Lauf gar nicht).
+  # Darum drei Versuche zu ungeraden Minuten vor den US-Spielen; ist der Tag schon gespeichert, passiert nichts.
   schedule:
-    - cron: '30 6 * * *'
+    - cron: '17 6 * * *'
+    - cron: '43 10 * * *'
+    - cron: '11 16 * * *'
   workflow_dispatch:
 permissions:
   contents: write
@@ -14,9 +18,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
-      - run: node scripts/snapshot.cjs $(date -u +%F)
-      - run: node scripts/abrechnung.cjs
+      - id: check
+        run: if [ -f proj/$(date -u +%F).csv ]; then echo "done=1" >> $GITHUB_OUTPUT; fi
+      - if: steps.check.outputs.done != '1'
+        run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - if: steps.check.outputs.done != '1'
+        run: node scripts/snapshot.cjs $(date -u +%F)
+      - if: steps.check.outputs.done != '1'
+        run: node scripts/abrechnung.cjs
       - run: |
           git config user.name "prognosen-bot"
           git config user.email "actions@users.noreply.github.com"
