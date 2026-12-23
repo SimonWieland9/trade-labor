@@ -179,6 +179,8 @@ button.sm{white-space:nowrap;min-height:38px;padding:5px 14px;font-size:14px}
 :focus-visible{outline:3px solid var(--ball);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.row>*{flex:1 1 150px}.row>button{flex:0 1 auto}
 .narrow{max-width:640px}
+@media(max-width:640px){.sdrow{display:grid;grid-template-columns:1fr 1fr}.sdrow select{width:100%;min-width:0}}
+.slt{display:grid;grid-template-columns:minmax(96px,1fr) 1fr 1fr;gap:8px 10px;align-items:center;max-width:480px;margin:12px 0}.slt input{width:100%;min-width:0}.slt b{font-size:14px;overflow-wrap:anywhere}
 .chk{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:500;color:var(--ink);margin:0;min-height:46px;border-bottom:1px solid var(--line)}
 .chk:last-child{border:0}.chk small{color:var(--mute);margin-left:auto;font-size:13.5px}
 .sl{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}.sl label{margin:0}.sl output{font-weight:700;color:var(--ink)}.sl input{grid-column:1/-1}
@@ -382,7 +384,7 @@ ul.tips li{break-inside:avoid;padding:0 0 18px;max-width:64ch}ul.tips li b:first
    <div class="card" style="order:5"><h3>Du gegen jedes Team, diese Woche</h3><p class="muted">So stünden deine Chancen, wenn du diese Woche gegen das Team spielen würdest.</p><div id="nowall" class="allgrid"></div></div>
   </div>
   <div class="stackcol">
-   <div class="card" style="order:2"><h3>Deine Tage</h3><div id="nowdays" class="cal list"></div><p class="muted" id="nowstream" hidden></p><p><a href="#trade" data-pane="p-fa">Besten Add/Drop suchen</a> · <a href="#saison">Streams und Notizen</a></p></div>
+   <div class="card" style="order:2"><h3>Deine Tage</h3><div id="nowdays" class="cal list"></div><p class="muted" id="nowstream" hidden></p><p><a href="#streaming" data-pane="p-day">Streamer für einen Tag finden</a> · <a href="#trade" data-pane="p-fa">Besten Add/Drop suchen</a> · <a href="#saison">Streams und Notizen</a></p></div>
    <div class="card" id="nowleague" style="order:3" hidden></div>
    <div class="card" id="boosthome" style="order:4" hidden></div>
   </div>
@@ -459,8 +461,18 @@ ul.tips li{break-inside:avoid;padding:0 0 18px;max-width:64ch}ul.tips li b:first
 
 <section id="v-streaming" hidden>
  <h2>Streaming</h2>
- <div class="seg"><button type="button" data-pane="p-cal" aria-pressed="true">Kalender</button><button type="button" data-pane="p-stream" aria-pressed="false">Plan</button><button type="button" data-pane="p-stash" aria-pressed="false">Stash</button><button type="button" data-pane="p-teams" aria-pressed="false">NBA-Teams</button></div>
- <div class="pane" id="p-cal">
+ <div class="seg"><button type="button" data-pane="p-day" aria-pressed="true">Finden</button><button type="button" data-pane="p-cal" aria-pressed="false">Kalender</button><button type="button" data-pane="p-stream" aria-pressed="false">Plan</button><button type="button" data-pane="p-stash" aria-pressed="false">Stash</button><button type="button" data-pane="p-teams" aria-pressed="false">NBA-Teams</button></div>
+ <div class="pane" id="p-day">
+  <p class="muted">Wähl den Tag und deinen Gegner. Du siehst, welcher freie Spieler deine Siegchance am meisten verbessert.</p>
+  <div class="row sdrow"><div><label for="sday">Tag</label><select id="sday"></select></div><div><label for="sopp">Gegner</label><select id="sopp"></select></div><div><label for="skeep">Wie lange behalten</label><select id="skeep"><option value="1">nur diesen Tag</option><option value="7">bis Ende Woche</option></select></div><div><label for="sdrop">Dafür droppen</label><select id="sdrop"></select></div></div>
+  <details class="how" id="slived"><summary id="slives"></summary><p id="slivex"></p><div id="slivef"></div></details>
+  <div id="sbest"></div>
+  <div class="row" style="max-width:300px;margin-top:22px"><div><label for="ssort">Sortieren nach</label><select id="ssort"></select></div></div>
+  <div class="card flush" style="margin-top:14px"><table id="t-day" class="stack"></table></div>
+  <div id="sduel"></div>
+  <details class="how"><summary>So wird gerechnet</summary><p>Für jeden freien Spieler, der an diesem Tag spielt, stellt die Seite dein Team neu auf und rechnet das ganze Matchup nochmals. Er zählt nur, wenn er in deine Aufstellung passt, und nur mit der Chance, dass er wirklich spielt. „+3 Pkt.“ heisst zum Beispiel 57 statt 54 % Siegchance. Weitere Streamer sind auf beiden Seiten nicht eingerechnet. Tage ohne Zwischenstand zählen mit der Prognose.</p></details>
+ </div>
+ <div class="pane" id="p-cal" hidden>
   <div class="key"><span><i style="background:var(--green)"></i>deine Spieler</span><span><i style="background:var(--ball)"></i>Streamer</span><span><i style="background:var(--track)"></i>freier Platz</span></div>
   <div id="cal"></div>
   <details class="how"><summary>So liest du den Kalender</summary><p>Jeder Strich ist einer deiner 10 Plätze. Orange hinterlegt sind leichte Tage mit höchstens 6 NBA-Spielen. Dort hat jeder Lücken, ein Streamer zählt voll.</p></details>
@@ -1595,6 +1607,71 @@ function renderStreaming(){
  document.getElementById('t-teams').innerHTML=`<thead><tr><th>Team</th><th class="n">Total</th><th class="n">W20/21/22</th><th class="n">Back-to-backs</th><th>Spiele an leichten Tagen</th></tr></thead><tbody>${tm.map(x=>`<tr><td class="a"><span class="nm">${x.t}</span></td><td class="n r"><span class="rk">${x.tot}</span></td><td class="n" data-l="Pro Woche">${x.gw.join('/')}</td><td class="n" data-l="B2B">${x.b2b}</td><td data-l="Leichte Tage">${x.light.join(', ')}</td></tr>`).join('')}</tbody>`;
 }
 
+// ---------- Streamer für einen Tag ----------
+// Frist: Adds gelten ab dem nächsten Spieltag, Yahoo schaltet um Mitternacht Pazifikzeit um
+function cutOf(d){let t=Date.parse(d+'T07:00:00Z');const h=x=>+new Date(x).toLocaleTimeString('en-GB',{hour:'2-digit',timeZone:'America/Los_Angeles'}).slice(0,2);if(h(t)===23)t+=36e5;const x=new Date(t);return `${wd(x.toLocaleDateString('sv-SE'))} ${dd(x.toLocaleDateString('sv-SE'))}, ${x.toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'})} Uhr`}
+const LKEY=[['fgm','FG Treffer'],['fga','FG Versuche'],['ftm','FT Treffer'],['fta','FT Versuche'],['tpm','3PM'],['pts','PTS'],['reb','REB'],['ast','AST'],['stl','STL'],['blk','BLK'],['to','TO']];
+const dayOpen=()=>!document.getElementById('v-streaming').hidden&&!document.getElementById('p-day').hidden;
+function sdDays(){const from=S.addlag!==0?addCut().from:TODAY,L=[];SWEEKS.slice(0,3).forEach((w,i)=>Object.keys(RD).filter(d=>d>=from&&d>=w.start&&d<=w.end&&RD[d].length).sort().forEach(d=>L.push({d,i})));return L}
+// Zwischenstand, bester zuerst: Yahoo, eigene Eingabe für genau diesen Gegner, Schätzung aus den Boxscores. to = letzter Tag, der darin schon zählt, now(t) = Stand von Team t
+function sdLive(i,o){const w=SWEEKS[i];if(w.start>TODAY)return null;
+ if(o>=0){const L={[ME]:liveT(w.live?.[TEAMS[ME]]),[o]:liveT(w.live?.[TEAMS[o]])};if(L[ME]&&L[o])return {src:'yahoo',now:t=>L[t],to:addD(LIVEDAY,-1)};
+  const m=S.wlive?.[w.week];if(m&&m.o===o)return {src:'own',now:t=>({...ZERO(),...(t===ME?m.a:m.b)}),to:m.to}}
+ return sdBox(w)}
+// Schätzung: echte Spielwerte der laufenden Woche für die beste Aufstellung aus dem heutigen Kader. Ein Tag zählt erst, wenn alle Boxscores da sind.
+let SDB=null,SDBt=0;
+function sdLoad(){const w=SWEEKS[0];if(!w||w.start>=TODAY||!window.SBR||Date.now()-SDBt<9e5)return;SDBt=Date.now();
+ const q=o=>fetch(`${SBR.url}gamelogs?select=game_date,name,team,min,fgm,fga,ftm,fta,tpm,pts,reb,ast,stl,blk,tov&game_date=gte.${w.start}&order=game_date,game_id,player_id&limit=1000&offset=${o}`,{headers:SBR.h}).then(r=>{if(!r.ok)throw 0;return r.json()});
+ (async()=>{const L=[];for(let o=0;;o+=1000){const x=await q(o);L.push(...x);if(x.length<1000)break}
+  const D={};for(const g of L){const d=D[g.game_date]||={t:new Set(),p:{}};d.t.add(g.team);if(g.min>0)d.p[nk(g.name)]=g}SDB=D;renderDay()})().catch(()=>{SDBt=Date.now()-84e4})}
+function sdBox(w){if(!SDB)return null;const dk=[];for(const d of Object.keys(RD).filter(d=>d>=w.start&&d<=w.end).sort()){if(!SDB[d]||SDB[d].t.size<RD[d].length)break;dk.push(d)}if(!dk.length)return null;
+ const C={};return {src:'box',to:dk[dk.length-1],now:t=>C[t]||=dk.reduce((T,d)=>{const G=SDB[d].p,key=keyOf(t),pl=rosterAll(t).filter(p=>G[nk(p.n)]).sort((a,b)=>gD(b,d,key)-gD(a,d,key)),m=SL.map(()=>-1);
+  pl.map((p,i)=>tryP(pl,i,m,{})).forEach((on,i)=>{if(!on)return;const g=G[nk(pl[i].n)];addTo(T,{fgm:+g.fgm,fga:+g.fga,ftm:+g.ftm,fta:+g.fta,tpm:+g.tpm,pts:+g.pts,reb:+g.reb,ast:+g.ast,stl:+g.stl,blk:+g.blk,to:+g.tov},1)});return T},ZERO())}}
+// Beste Aufstellung an einem Tag (gleiche Regel wie lineup)
+function dayLine(ros,d,key){const pl=ros.filter(p=>(RD[d]||[]).includes(team(p))&&avDay(p,d)>0).sort((a,b)=>gD(b,d,key)-gD(a,d,key)),match=SL.map(()=>-1),on=[];pl.forEach((p,i)=>{if(tryP(pl,i,match,{}))on.push(p)});
+ const T=ZERO();for(const p of on)addTo(T,stD(p,d),avDay(p,d));return {T,on,match}}
+function sdCalc(day,i,o,keep,drop){
+ const w=SWEEKS[i],lv=sdLive(i,o),dk=Object.keys(RD).filter(d=>d>=w.start&&d<=w.end&&(!lv||d>lv.to)).sort(),sl=S.slots;let ros;S.slots=0;try{ros=TEAMS.map((_,t)=>rosterOf(t))}finally{S.slots=sl}
+ const add=L=>L.reduce((s,x)=>sumT(s,x),ZERO()),full=(T,now)=>{if(!now)return T;const r=sumT(T,now);r.g=r.vg=T.g;r.p=T;return r};
+ const opp=(o>=0?[o]:TEAMS.map((_,t)=>t).filter(t=>t!==ME)).map(t=>full(add(dk.map(d=>dayLine(ros[t],d,keyOf(t)).T)),lv?.now(t)));
+ const mine=ros[ME],less=drop?mine.filter(p=>p.n!==drop):mine,at=d=>d>=day?less:mine,D0=dk.map(d=>dayLine(mine,d,'gB')),D1=dk.map(d=>dayLine(at(d),d,'gB'));
+ const f=zF(w.start),rate=T=>{const r={P:0,E:0,p:{},by:[]};CATS.forEach(c=>r.p[c]=0);for(const B of opp){const p=probs(T,B,f),P=pwin(p);r.raw=p;r.by.push(P);r.P+=P/opp.length;for(const c of CATS){r.p[c]+=p[c]/opp.length;r.E+=p[c]/opp.length}}return r};
+ const A=full(add(D0.map(x=>x.T)),lv?.now(ME)),base=rate(A),end=keep>1?w.end:day,res=[];
+ for(const q of BASE){if(owner0(q)!==-1||!(RD[day]||[]).includes(team(q))||!(avDay(q,day)>0))continue;
+  const on=[];let ok=false;const T=full(add(dk.map((d,k)=>{if(d<day||d>end||!(RD[d]||[]).includes(team(q))||!(avDay(q,d)>0))return D1[k].T;const x=dayLine([...at(d),q],d,'gB');if(!x.on.includes(q))return D1[k].T;on.push(d);if(d===day)ok=true;return x.T})),lv?.now(ME));
+  if(!ok)continue;const x=rate(T);res.push({q,on,T,x,dP:x.P-base.P,dE:x.E-base.E,dc:Object.fromEntries(CATS.map(c=>[c,x.p[c]-base.p[c]]))})}
+ res.sort((a,b)=>b.dP-a.dP);
+ const k=dk.indexOf(day);return {w,lv,A,B:opp[0],opp,base,res,day:D1[k],end}}
+function renderDay(){
+ const g=id=>document.getElementById(id);if(!dayOpen())return;sdLoad();
+ const L=sdDays();if(!L.length){g('sbest').innerHTML='<p>Keine Spieltage mehr in der Regular Season. Für die Playoffs nimm den Matchup-Plan.</p>';g('t-day').innerHTML='';g('sduel').innerHTML='';g('slived').hidden=true;return}
+ const cur=L.find(x=>x.d===UI.sday)||L[0],{d,i}=cur,w=SWEEKS[i],o=oppOf(i,ME),own=ownedBy(ME);if(UI.sdrop&&!own.some(p=>p.n===UI.sdrop))UI.sdrop='';
+ g('sday').innerHTML=[...new Set(L.map(x=>x.i))].map(k=>`<optgroup label="Woche ${SWEEKS[k].week}">${L.filter(x=>x.i===k).map(x=>`<option value="${x.d}"${x.d===d?' selected':''}>${wd(x.d)} ${dd(x.d)} (${RD[x.d].length/2} ${RD[x.d].length===2?'Spiel':'Spiele'})</option>`).join('')}</optgroup>`).join('');
+ g('sopp').dataset.wopp=w.week;g('sopp').disabled=!!w.pairs;g('sopp').innerHTML=`<option value="-1">unbekannt (alle 11 Teams)</option>${TEAMS.map((n,t)=>t).filter(t=>t!==ME).map(t=>`<option value="${t}"${t===o?' selected':''}>${esc(TEAMS[t])}</option>`).join('')}`;
+ g('skeep').value=UI.skeep>1?'7':'1';
+ g('sdrop').innerHTML='<option value="">niemand, Platz ist frei</option>'+own.slice().reverse().map(p=>`<option value="${esc(p.n)}"${p.n===UI.sdrop?' selected':''}>${esc(p.n)}</option>`).join('');
+ const so=UI.ssort||'P';g('ssort').innerHTML=`<option value="P">Siegchance</option>${CATS.map(c=>`<option value="${c}"${c===so?' selected':''}>${CL[c]}</option>`).join('')}`;
+ const R=sdCalc(d,i,o,UI.skeep||1,UI.sdrop),lv=R.lv,first=w.start>TODAY;
+ // Zwischenstand
+ g('slived').hidden=first;
+ if(!first){g('slives').textContent=({yahoo:'Zwischenstand aus Yahoo ist eingerechnet',own:`Dein Zwischenstand bis ${wd(lv?.to||d)} ${dd(lv?.to||d)} ist eingerechnet`,box:`Zwischenstand bis ${wd(lv?.to||d)} ${dd(lv?.to||d)} ist geschätzt, echten Stand eintragen`})[lv?.src]||'Zwischenstand eintragen (macht es genauer)';
+  g('slivex').textContent=lv?.src==='yahoo'?`Stand ${window.KSTAND}.`:(lv?.src==='box'?'Geschätzt aus den echten Boxscores dieser Woche, mit der besten Aufstellung aus dem gespeicherten Kader. Gedroppte Streamer und Spieler auf der Bank können abweichen. ':'')+(o<0?'Für den echten Stand wähl zuerst oben deinen Gegner.':'Sobald Yahoo freigeschaltet ist, kommt der Stand automatisch. Bis dahin kannst du ihn aus dem Yahoo-Matchup abtippen.');
+  if(lv?.src==='yahoo'||o<0)g('slivef').innerHTML='';else{const m=S.wlive?.[w.week],ok=m&&m.o===o?m:null,td=Object.keys(RD).filter(x=>x>=w.start&&x<=TODAY).sort(),def=ok?.to||[...td].reverse().find(x=>x<TODAY)||td[0];
+   g('slivef').innerHTML=`<div class="narrow" style="max-width:300px"><label for="slto">Gespielt bis und mit</label><select id="slto">${td.map(x=>`<option value="${x}"${x===def?' selected':''}>${wd(x)} ${dd(x)}</option>`).join('')}</select></div><div class="slt"><span></span><b>${esc(TEAMS[ME])}</b><b>${esc(TEAMS[o])}</b>${LKEY.map(([k,l])=>`<span>${l}</span>${['a','b'].map(s=>`<input type="number" inputmode="numeric" min="0" data-sl="${s}.${k}" aria-label="${l}, ${esc(TEAMS[s==='a'?ME:o])}" value="${ok?ok[s][k]??'':''}">`).join('')}`).join('')}</div><div class="row"><button type="button" id="slsave">Übernehmen</button><button type="button" class="ghost" id="slclear"${ok?'':' hidden'}>Löschen</button></div><p class="muted" id="slmsg" role="status"></p>`;
+   g('slsave').onclick=()=>{const m={o,to:g('slto').value,a:{},b:{}};let bad=!m.to;g('slivef').querySelectorAll('[data-sl]').forEach(e=>{const [s,k]=e.dataset.sl.split('.');if(e.value===''||!(+e.value>=0))bad=true;m[s][k]=+e.value});
+    if(bad){g('slmsg').textContent='Bitte alle Felder ausfüllen, bei null eine 0.';return}if(['a','b'].some(s=>m[s].fgm>m[s].fga||m[s].ftm>m[s].fta)){g('slmsg').textContent='Es können nicht mehr Treffer als Versuche sein.';return}
+    (S.wlive||={})[w.week]=m;save();renderDay();snap()};
+   g('slclear').onclick=()=>{delete S.wlive[w.week];save();renderDay();snap()}}}
+ const pt=x=>{const r=Math.round(x*1000)/10||0;return `<span class="delta ${r>0?'pos':r<0?'neg':''}">${r>0?'+':r<0?'−':'±'}${Math.abs(r).toFixed(1).replace('.',',')} Pkt.</span>`};
+ const cats=(x,s)=>CATS.filter(c=>s*Math.round(x.dc[c]*100)>0).sort((a,b)=>s*(x.dc[b]-x.dc[a])).map(c=>`${CL[c]} ${s>0?'+':'−'}${Math.abs(Math.round(x.dc[c]*100))}`).join(', ');
+ const b=R.res[0],free=SL.filter((_,k)=>R.day.match[k]<0).map(x=>x==='UT'?'Util':x),n=R.opp.length;
+ if(!b||b.dP<=0){g('sbest').innerHTML=`<div class="card" style="margin-top:18px"><h3>Kein Streamer hilft an diesem Tag</h3><p>${free.length?'Kein freier Spieler verbessert deine Siegchance.':'Deine 10 Plätze sind schon mit besseren Spielern besetzt.'}</p></div>`}
+ else{const top=n>1?b.x.by.filter((p,k)=>!R.res.some(y=>y.x.by[k]>p+1e-9)).length:0;
+  g('sbest').innerHTML=`<div class="card" style="margin-top:18px"><h3>${esc(b.q.n)} holen</h3><p>Siegchance <b>${pc(R.base.P)} → ${pc(b.x.P)}</b> (${pt(b.dP)}) ${o>=0?`gegen ${esc(TEAMS[o])}`:`im Schnitt gegen alle ${n} Teams, bei ${top} davon die beste Wahl`}.</p><p>${cats(b,1)?`Besser: ${cats(b,1)}.`:''}${cats(b,-1)?` Schlechter: ${cats(b,-1)}.`:''}</p><p class="muted">${S.addlag!==0?`Hol den Spieler bis ${cutOf(d)}. `:''}Am ${wd(d)} ${dd(d)} spielen ${R.day.on.length} deiner Leute, ${free.length?`frei: ${free.join(', ')}`:'alle Plätze sind besetzt'}. Kader-Stand ${esc(window.KSTAND||window.ASOF)}, prüf in Yahoo, ob der Spieler noch frei ist.</p></div>`}
+ const T=R.res.slice().sort((x,y)=>so==='P'?y.dP-x.dP:y.dc[so]-x.dc[so]).slice(0,12);
+ g('t-day').innerHTML=T.length?`<thead><tr><th>Spieler</th><th class="n">Siegchance</th>${so==='P'?'':`<th class="n">${CL[so]}</th>`}<th class="n">Spielt zu</th><th>Besser in</th><th>Schlechter in</th>${UI.skeep>1?'<th>Einsätze</th>':''}</tr></thead><tbody>${T.map(x=>`<tr><td class="a"><span class="nm">${esc(x.q.n)} ${isOut(x.q)&&retOf(x.q)?`<span class="pill mid">verletzt, zurück ca. ${dd(retOf(x.q))}</span>`:spill(stOf(x.q))}</span><span class="sb">${esc(team(x.q))}</span></td><td class="n${so==='P'?' r':''}" data-l="Siegchance">${pt(x.dP)}</td>${so==='P'?'':`<td class="n r" data-l="${CL[so]}">${pt(x.dc[so])}</td>`}<td class="n" data-l="Spielt zu">${pc(avDay(x.q,d))}</td><td class="x" data-l="Besser in">${cats(x,1)||'–'}</td><td class="x" data-l="Schlechter in">${cats(x,-1)||'–'}</td>${UI.skeep>1?`<td class="x" data-l="Einsätze">${x.on.map(y=>wd(y)+' '+dd(y)).join(', ')}</td>`:''}</tr>`).join('')}</tbody>`:'<tbody><tr><td class="p">Kein freier Spieler passt an diesem Tag in deine Aufstellung.</td></tr></tbody>';
+ g('sduel').innerHTML=b&&o>=0?`<details class="how"><summary>Ganzes Matchup mit diesem Streamer</summary>${duel(b.T,R.B,b.x.raw,esc(TEAMS[o]),lv?' offen':'')}</details>`:'';
+}
 // ---------- matchup plan ----------
 function renderPlan(){
  const C=BASEC,w=UI.pweek,t=UI.popp;
@@ -2028,11 +2105,11 @@ function tips(){
 
 // ---------- flow ----------
 function recalc(){AVC={};STDC={};MKC={};calcValues();BASEC=compute(null);SEAC=null;SIM=null;raceRun++;NOWC=null;ROSC=null;SQC=null;SIMC=null;TSC={};tsRun++;vtRun++;RKC={};HTC={};PWC={};pwRun++;FAR=null;faRun++;faOn=false;}
-function renderAll(){renderFinderSet();renderKPIs();renderNow();renderTodo();if(!document.getElementById('v-saison').hidden){renderSeason();runRace()}renderOverview();renderTradeLists();renderFav();renderMust();renderTrade();renderVt();renderStreaming();renderPlan();renderPlayers();renderRank();renderRise();renderPower();renderInj();renderBoost();renderParams();tips();document.getElementById('exp').value=JSON.stringify(S);}
+function renderAll(){renderFinderSet();renderKPIs();renderNow();renderTodo();if(!document.getElementById('v-saison').hidden){renderSeason();runRace()}renderOverview();renderTradeLists();renderFav();renderMust();renderTrade();renderVt();renderStreaming();renderDay();renderPlan();renderPlayers();renderRank();renderRise();renderPower();renderInj();renderBoost();renderParams();tips();document.getElementById('exp').value=JSON.stringify(S);}
 function changed(){save();recalc();renderAll();if(faOpen())runFa();else faSoon();snap()}
 function snap(){window.claude?.hot?.snapshot?.(()=>({UI}))}
 function show(){const h=(location.hash||'#matchups').slice(1),ok=['matchups','saison','trade','streaming','plan','spieler','verletzungen','parameter','daten'];const t=ok.includes(h)?h:'matchups';
- ok.forEach(x=>document.getElementById('v-'+x).hidden=x!==t);document.getElementById('hero').hidden=t!=='matchups';if(t==='saison'){renderSeason();runRace()}if(faOpen())runFa();if(t==='spieler'){renderRank();renderPower()}
+ ok.forEach(x=>document.getElementById('v-'+x).hidden=x!==t);document.getElementById('hero').hidden=t!=='matchups';if(t==='saison'){renderSeason();runRace()}if(faOpen())runFa();if(t==='spieler'){renderRank();renderPower()}if(t==='streaming')renderDay();
  document.querySelectorAll('#tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  document.getElementById('morebtn').classList.toggle('on',!!document.querySelector('#morelinks [aria-current]'));
  const n=document.getElementById('tabs'),a=n.querySelector('[aria-current]');if(n.scrollWidth>n.clientWidth&&a)n.scrollLeft=a.offsetLeft-n.clientWidth/2}
@@ -2057,7 +2134,9 @@ function bind(){
  document.getElementById('fgo').onclick=runFinder;
  document.getElementById('fasort').onchange=()=>FAR&&renderFa();
  document.addEventListener('click',e=>{if(e.target.closest('[data-pane=p-fa]'))setTimeout(()=>{if(faOpen())runFa()},30)});
- for(const id of ['v-saison','hero'])document.getElementById(id).addEventListener('change',e=>{const w=e.target.dataset.wopp;if(w===undefined)return;S.wopp=S.wopp||{};const v=+e.target.value;if(v<0)delete S.wopp[w];else S.wopp[w]=v;save();SIM=null;SIMC=null;TSC={};FAR=null;faRun++;faOn=false;faSoon();renderNow();renderTodo();renderSeason();runRace()});
+ for(const id of ['v-saison','hero','v-streaming'])document.getElementById(id).addEventListener('change',e=>{const w=e.target.dataset.wopp;if(w===undefined)return;S.wopp=S.wopp||{};const v=+e.target.value;if(v<0)delete S.wopp[w];else S.wopp[w]=v;save();SIM=null;SIMC=null;TSC={};FAR=null;faRun++;faOn=false;faSoon();renderNow();renderTodo();renderSeason();runRace();renderDay()});
+ for(const [id,k] of [['sday','sday'],['skeep','skeep'],['sdrop','sdrop'],['ssort','ssort']])document.getElementById(id).onchange=e=>{UI[k]=k==='skeep'?+e.target.value:e.target.value;renderDay();snap()};
+ document.addEventListener('click',e=>{if(e.target.closest('[data-pane=p-day]'))setTimeout(renderDay,0)});
  document.getElementById('v-saison').addEventListener('click',e=>{const b=e.target.closest('[data-swk]');if(!b)return;UI.swk=+b.dataset.swk;renderSeason();document.getElementById('sweek').scrollIntoView({behavior:'smooth',block:'start'})});
  document.addEventListener('click',e=>{if(e.target.closest('[data-pane=p-sim]'))setTimeout(runRace,30)});
  document.getElementById('simout').addEventListener('click',e=>{const s=e.target.closest('[data-rs]'),t=e.target.closest('[data-rt]');if(s){UI.rsort=s.dataset.rs;renderSim();document.querySelector(`[data-rs=${UI.rsort}]`).focus()}else if(t){UI.rt=+t.dataset.rt;renderSim();document.getElementById('rway').scrollIntoView({behavior:'smooth',block:'start'})}else return;snap()});
