@@ -109,6 +109,19 @@ tr.me td{background:color-mix(in srgb,var(--green) 8%,transparent)}
 .bar.lo i{background:var(--badfill)}.bar.mi i{background:light-dark(#7d9488,#8ba397)}
 .bar::after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.35}
 .bar u{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 2px var(--card);z-index:1}
+/* Titelrennen */
+.rtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:14px}.rtiles .card>*+*{margin-top:4px}.rtiles .muted{display:block;font-size:14px}
+.rbig{font:700 40px/1.1 Archivo,system-ui,sans-serif;letter-spacing:-.02em}
+#simout>.head{margin-bottom:14px}.rnote{margin:14px 0 0;color:var(--mute);font-size:14px}
+.pb{display:block;height:8px;flex:1;min-width:40px;background:var(--track);border-radius:4px}.pb i{display:block;height:100%;background:light-dark(#7d9488,#8ba397);border-radius:4px}.pb.me i{background:var(--green)}
+.pbl{display:flex;align-items:center;gap:10px}.pbl b{min-width:48px;text-align:right;font-variant-numeric:tabular-nums}
+@container card (min-width:641px){#t-race td.r{width:30%}}@container card (max-width:640px){#t-race td.a{flex-basis:calc(100% - 134px);max-width:calc(100% - 130px)}#t-race td.r{width:116px}}
+.tlink{background:none;border:0;padding:0;min-height:0;color:inherit;font:inherit;font-weight:650;text-align:left}.tlink:hover{text-decoration:underline;background:none}
+.rstep{display:grid;grid-template-columns:140px 1fr 52px;gap:12px;align-items:center;min-height:38px;font-size:14.5px}.rstep>b{text-align:right;font-variant-numeric:tabular-nums}.rstep.fin{grid-template-columns:minmax(0,1.6fr) 1fr 52px;padding:7px 0}
+.rseed td,.rseed th{padding:6px 8px}.rseed tr>:first-child{padding-left:0}.rseed tr>:last-child{padding-right:0}.rseed .no{color:var(--mute)}
+.rrds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px}.rrd{margin:0 0 4px;font-size:15px}.ropp{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.ropp .heat{min-width:62px;padding:5px 8px}
+.rmx{overflow-x:auto;margin-top:14px}.rmx table{border-collapse:separate;border-spacing:2px;font-size:14px;font-variant-numeric:tabular-nums}.rmx th,.rmx td{border:0;padding:8px 6px;border-radius:5px}.rmx th{font-size:12px}.rmx tr>:first-child{position:sticky;left:0;background:var(--card);padding-left:22px;white-space:nowrap;border-radius:0;display:table-cell}.rmx tr.me td:not(:first-child):not([style]){background:none}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* Duell */
 .score{background:var(--pine);color:#fff;border-radius:16px;padding:22px 24px}
 .score .t{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center}
@@ -312,6 +325,7 @@ ul.tips li{break-inside:avoid;padding:0 0 18px;max-width:64ch}ul.tips li b:first
  ul.tips{columns:1}
  #pstats{width:100vw}#pstats .edin{padding:18px 14px}#pslog{margin-inline:-14px}#pslog table{font-size:12.5px}#pslog th{font-size:11px;letter-spacing:-.01em}#pslog th,#pslog td{padding:8px 3px}#pslog th:first-child,#pslog td:first-child{padding-left:14px;position:sticky;left:0;background:var(--card)}#pslog .av td:first-child{background:var(--mist)}#pslog th:last-child,#pslog td:last-child{padding-right:14px}
  dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
+ .rtiles{grid-template-columns:1fr;gap:10px}.rtiles .card{padding:16px 18px;display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:center}.rtiles .card>*{grid-column:1;margin:0!important}.rtiles .rbig{grid-column:2;grid-row:1/4;font-size:34px}.rstep{grid-template-columns:122px 1fr 48px}.rstep.fin{grid-template-columns:minmax(0,1fr) 56px 40px}.rrds{grid-template-columns:1fr;gap:22px}.rmx tr>:first-child{padding-left:12px;white-space:normal;min-width:104px}.pbl{gap:8px}
  .dist{gap:2px;height:140px}.dist div{font-size:11.5px}
 }
 @container card (max-width:640px){
@@ -383,7 +397,7 @@ ul.tips li{break-inside:avoid;padding:0 0 18px;max-width:64ch}ul.tips li b:first
  </div>
  <div class="two poside">
   <div class="card"><h3>Deine Kategorien</h3><p class="muted" id="oppnames"></p><div id="catbars"></div></div>
-  <div class="card"><div class="head" style="align-items:center"><h3>Wahrscheinlicher Playoff-Weg</h3><div style="display:flex;align-items:center;gap:10px"><label for="seed" style="margin:0">Dein Seed</label><select id="seed" style="width:72px"></select></div></div><div id="path"></div></div>
+  <div class="card"><div class="head" style="align-items:center"><h3>Wahrscheinlicher Playoff-Weg</h3><div style="display:flex;align-items:center;gap:10px"><label for="seed" style="margin:0">Dein Seed</label><select id="seed" style="width:72px"></select></div></div><div id="path"></div><p><a href="#saison" data-pane="p-sim">Alle Wege und Titelchancen aller Teams</a></p></div>
  </div>
  </div>
 </div>
@@ -469,7 +483,7 @@ ul.tips li{break-inside:avoid;padding:0 0 18px;max-width:64ch}ul.tips li b:first
 
 <section id="v-saison" hidden>
  <h2>Saison bis zu den Playoffs</h2>
- <div class="seg"><button type="button" data-pane="p-weeks" aria-pressed="true">Wochen</button><button type="button" data-pane="p-sim" aria-pressed="false">Simulation</button></div>
+ <div class="seg"><button type="button" data-pane="p-weeks" aria-pressed="true">Wochen</button><button type="button" data-pane="p-sim" aria-pressed="false">Titelrennen</button></div>
  <div class="pane" id="p-weeks">
   <div class="weeks"><div>
   <div class="card flush"><table id="t-season" class="stack"></table></div>
@@ -478,9 +492,13 @@ ul.tips li{break-inside:avoid;padding:0 0 18px;max-width:64ch}ul.tips li b:first
   <div id="sweek"></div></div>
  </div>
  <div class="pane" id="p-sim" hidden>
-  <div class="card"><p class="muted">Spielt jede restliche Woche 5000-mal durch und zeigt, wie oft du die Playoffs erreichst.</p><button id="simgo" type="button">Saison simulieren</button></div>
+  <p class="muted" id="simst" role="status"></p>
   <div id="simout"></div>
-  <details class="how"><summary>So rechnet die Simulation</summary><p>Pro Kategorie gewinnt ein Team mit der berechneten Chance. Die Kategorien werden zur aktuellen Bilanz addiert. Die besten 8 erreichen die Playoffs.</p></details>
+  <details class="how"><summary>So rechnet das Titelrennen</summary>
+   <p><b>Restliche Saison.</b> Ab der heutigen Bilanz wird jede Woche durchgespielt, Kategorie für Kategorie, mit täglicher Aufstellung, NBA-Spielplan, Verletzungen und Streaming aller Teams. Auch Unentschieden kommen vor. Die besten 8 erreichen die Playoffs.</p>
+   <p><b>Playoffs.</b> Für jede Schlusstabelle rechnet die Seite alle 128 möglichen Verläufe aus, jeden mit seiner Wahrscheinlichkeit. Nach jeder Runde wird neu gesetzt: Der beste verbliebene Seed trifft auf den schlechtesten. Bei Gleichstand gewinnt der höhere Seed.</p>
+   <p><b>Unsicherheit.</b> Je weiter eine Woche weg ist, desto stärker kann ein Team von der heutigen Prognose abweichen, etwa durch Verletzungen oder Trades. Diese Abweichung bleibt dem Team bis in die Playoffs. Wie gross sie ist, wurde an zwei früheren NBA-Saisons gemessen.</p>
+   <p><b>Nicht dabei.</b> Künftige Trades, und ob ein Manager aufmerksam aufstellt oder nicht. Alle streamen gleich viel. Yahoos Regel bei gleicher Bilanz ist nicht eingebaut, dort entscheidet das Los.</p></details>
  </div>
 </section>
 
@@ -1004,37 +1022,84 @@ function seasonCalc(){
 function oppOf(i,t){const w=SWEEKS[i];if(w.pairs){for(const pr of w.pairs){const a=TEAMS.indexOf(pr[0]),b=TEAMS.indexOf(pr[1]);if(a===t)return b;if(b===t)return a}}
  if(t===ME&&S.wopp&&S.wopp[w.week]!==undefined)return S.wopp[w.week];return -1}
 function parseRec(r){const [w,l,t]=String(r||'0-0-0').split('-').map(Number);return {w:w||0,l:l||0,t:t||0}}
-// Monte Carlo: pro Durchlauf bekommt jedes Team einen Formfaktor für den Rest der Saison (Verletzungen, Trades, Rollen),
-// danach pro Woche und Kategorie Sieg oder Niederlage mit der Modellchance. Rang nach Siegquote (Unentschieden halb), Top 8 = Playoffs.
-const SHOCK=.07;
-function gauss(rnd=Math.random){let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
-function scaleT(T,m){if(m===1)return T;const r={...T},P=T.p||T,q={...P};for(const k of ['fgm','fga','ftm','fta','tpm','pts','reb','ast','stl','blk','to']){const d=P[k]*(m-1);r[k]=T[k]+d;q[k]=P[k]+d}r.p=q;r.vg=(T.vg??T.g)*m;return r}
+// Monte Carlo bis zum Titel. Pro Durchlauf:
+// 1. Jede restliche Woche: pro Kategorie eine gezogene Differenz (Schnitt und Streuung wie in probs), auf halbe Einheiten genau, darum gibt es auch Unentschieden.
+// 2. Rang nach Siegquote (Unentschieden halb), Top 8 = Playoffs.
+// 3. Playoffs nicht gewürfelt, sondern ausgerechnet: alle 128 möglichen Verläufe dieser Setzliste (4 + 2 + 1 Duelle) mit ihrer Wahrscheinlichkeit,
+//    nach jeder Runde neu gesetzt, bei 4,5 : 4,5 gewinnt der höhere Seed.
+// Unsicherheit der Teamstärke (Verletzungen, Trades, Form): Zufallsweg pro Team und Kategorie, der mit dem Vorlauf wächst und dann bleibt. Grösse so, dass
+// die Streuung im Mittel genau der geprüften Dämpfung zF entspricht (Varianz 1/zF² - 1). Wer in Woche 15 stärker geworden ist, ist es auch in den Playoffs.
+function gaussGen(rnd){let k=null;return()=>{if(k!==null){const x=k;k=null;return x}let u=0;while(!u)u=rnd();const r=Math.sqrt(-2*Math.log(u)),a=2*Math.PI*rnd();k=r*Math.sin(a);return r*Math.cos(a)}}
 // rnd mit festem Startwert: vorher und nachher mit denselben Zufallszahlen, dann ist der Unterschied der Trade und nicht der Zufall.
-// PT[w][t] = Summen der drei Playoff-Wochen: dann wird auch der Titel ausgespielt (Top 8, höherer Seed gegen tieferen, neu gesetzt nach jeder Runde). log = Ränge und Titel aller Teams pro Durchlauf.
 const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-function simulate(N,R=seasonCalc(),rnd=Math.random,PT=null,log=null){
- const n=TEAMS.length;
- const base=TEAMS.map(nm=>parseRec(window.STANDINGS[nm]));
- const out=TEAMS.map(()=>({po:0,top4:0,first:0,seed:0,w:0,l:0,ti:0,dist:new Array(n).fill(0)}));
- const known=R.map((r,i)=>{const done=new Set(),pairs=[];for(let t=0;t<n;t++){if(done.has(t))continue;const o=oppOf(i,t);if(o>=0&&!done.has(o)){pairs.push([t,o]);done.add(t);done.add(o)}}return {pairs,rest:[...Array(n).keys()].filter(t=>!done.has(t))}});
+const NC=CATS.length,LCAT=CATS.map(c=>LOAD[c]*LOADK),LRES=LCAT.map(l=>Math.sqrt(1-l*l)),TIEH=CATS.map(c=>c==='fg'||c==='ft'?0:.5);
+// Schnitt und Streuung eines Teams pro Kategorie, gleiche Formeln wie probs. TO mit Minus: mehr ist immer besser.
+function simRow(T){const P=T.p||T,g=T.vg??T.g,sc=g>0?Math.sqrt(GREF/g):0,mu=[],sd=[];
+ for(const c of CATS){if(c==='fg'||c==='ft'){const m=c+'m',a=c+'a';mu.push(T[a]?T[m]/T[a]:0);sd.push(T[a]?(c==='fg'?S.sdfg:S.sdft)*sc*P[a]/T[a]:0)}
+  else{mu.push(c==='to'?-T.to:T[c]);sd.push(S.cv[c]*P[c]*sc)}}
+ return {mu,sd}}
+const wkVar=d=>1/zF(d<TODAY?TODAY:d)**2-1;
+// Wochen, die gespielt sind, aber in der Tabelle noch fehlen (Tabelle älter als die laufende Woche)
+const missW=()=>{if(!SWEEKS.length)return 0;const pl=Math.max(...TEAMS.map(n=>{const r=parseRec(window.STANDINGS[n]);return Math.round((r.w+r.l+r.t)/NC)}));return Math.max(0,SWEEKS[0].week-1-pl)};
+const nGames=(a,b)=>Object.keys(RD).reduce((s,d)=>s+(d>=a&&d<=b?RD[d].length:0),0);
+// R = Wochen bis zu den Playoffs, PT[w][t] = Summen der drei Playoff-Wochen
+function simPrep(R,PT){
+ const n=TEAMS.length,W=[],B=seasonCalc(),full=R.length>1&&SWEEKS[0].start<=TODAY?1:0;
+ const pairsOf=i=>{const done=new Set(),pairs=[];for(let t=0;t<n;t++){if(done.has(t))continue;const o=oppOf(i,t);if(o>=0&&!done.has(o)){pairs.push([t,o]);done.add(t);done.add(o)}}return {pairs,rest:[...Array(n).keys()].filter(t=>!done.has(t))}};
+ if(R.length)for(let i=missW();i>0;i--)W.push({rows:TEAMS.map((_,t)=>simRow(B[full].T[t])),v:0,pairs:[],rest:[...Array(n).keys()]});
+ R.forEach((r,i)=>{let T=TEAMS.map((_,t)=>r.T[t]);
+  // Laufende Woche ohne Zwischenstand: was schon gespielt ist, kennt die Seite nicht. Die ganze Woche zählt, der gespielte Teil aus dem Kader ohne Trade.
+  if(i===0&&!r.w.live&&r.w.start<TODAY){const rest=nGames(TODAY,r.w.end),all=nGames(r.w.start,r.w.end);
+   if(rest>0)T=T.map((x,t)=>{const b=B[0].T[t],k=all/rest-1,o={};for(const q in ZERO())o[q]=x[q]+k*b[q];return o});else T=TEAMS.map((_,t)=>B[full].T[t])}
+  W.push({rows:T.map(simRow),v:wkVar(r.w.start),...pairsOf(i)})});
+ return {n,W,PO:PT?PT.map((L,w)=>({rows:L.map(simRow),v:wkVar(pwStart(w))})):null,base:TEAMS.map(nm=>parseRec(window.STANDINGS[nm]))}}
+// Chance, dass a (höherer Seed) gegen b weiterkommt; ua, ub = momentane Stärke-Abweichung
+const PD=new Float64Array(2*NC+3);
+function poWin(ra,rb,ua,ub){let r=0;
+ for(const [x,gw] of GH){PD.fill(0);const m=NC+1;PD[m]=1;
+  for(let c=0;c<NC;c++){const sa=ra.sd[c],sb=rb.sd[c],s=Math.sqrt(sa*sa+sb*sb)||1e-9,d=ra.mu[c]-rb.mu[c]+sa*ua[c]-sb*ub[c],h=TIEH[c],q=s*LRES[c],y=d+LCAT[c]*x*s,
+    pw=Phi((y-h)/q),pt=h?Phi((y+h)/q)-pw:0,pl=1-pw-pt;
+   let prev=0;for(let k=m-c-1;k<=m+c+1;k++){const cur=PD[k];PD[k]=prev*pw+cur*pt+PD[k+1]*pl;prev=cur}}
+  let p=PD[m];for(let k=m+1;k<=m+NC;k++)p+=PD[k];r+=gw*p}
+ return r}
+const simAcc=n=>{const Z=()=>new Float64Array(n);return {N:0,seed:Z(),w:Z(),l:Z(),ti:Z(),reach:[Z(),Z(),Z(),Z()],dist:TEAMS.map(()=>new Array(n).fill(0)),tseed:TEAMS.map(()=>new Array(n).fill(0)),
+ meet:[0,1,2].map(()=>new Float64Array(n*n)),win:[0,1,2].map(()=>new Float64Array(n*n))}};
+// N Durchläufe zu Q addieren. log = Ränge und Titelchance aller Teams pro Durchlauf.
+function simulate(N,X,rnd,Q=simAcc(X.n),log=null){
+ const {n,W,PO,base}=X,gs=gaussGen(rnd),U=TEAMS.map(()=>new Float64Array(NC)),rw=new Float64Array(n),rl=new Float64Array(n),rt=new Float64Array(n);
+ const walk=dv=>{if(dv<=0)return;const f=Math.sqrt(dv);for(let t=0;t<n;t++){const x=gs(),u=U[t];for(let c=0;c<NC;c++)u[c]+=f*(LCAT[c]*x+LRES[c]*gs())}};
  for(let s=0;s<N;s++){
-  const rec=base.map(r=>({...r})),m=TEAMS.map(()=>Math.max(.6,1+SHOCK*gauss(rnd)));
-  R.forEach((r,i)=>{
-   const pairs=known[i].pairs.slice(),rest=known[i].rest.slice();
+  for(let t=0;t<n;t++){U[t].fill(0);rw[t]=base[t].w;rl[t]=base[t].l;rt[t]=base[t].t}
+  let v=0;
+  for(const wk of W){
+   walk(wk.v-v);v=Math.max(v,wk.v);
+   const pairs=wk.pairs.slice(),rest=wk.rest.slice();
    for(let k=rest.length-1;k>0;k--){const j=Math.floor(rnd()*(k+1));[rest[k],rest[j]]=[rest[j],rest[k]]}
    for(let k=0;k+1<rest.length;k+=2)pairs.push([rest[k],rest[k+1]]);
-   for(const [a,b] of pairs){const p0=probs(scaleT(r.T[a],m[a]),scaleT(r.T[b],m[b])),p=LOADK?condP(p0,gauss(rnd)):p0;for(const c of CATS){const x=rnd();if(x<p[c]){rec[a].w++;rec[b].l++}else{rec[b].w++;rec[a].l++}}}
-  });
-  const ord=[...Array(n).keys()].map(t=>({t,r:(rec[t].w+.5*rec[t].t)/Math.max(1,rec[t].w+rec[t].l+rec[t].t)+rnd()*1e-9})).sort((a,b)=>b.r-a.r);
-  ord.forEach((x,k)=>{const o=out[x.t];o.dist[k]++;o.seed+=k+1;if(k<8)o.po++;if(k<4)o.top4++;if(k===0)o.first++});
-  let ti=-1;if(PT){let A=ord.slice(0,8).map(x=>x.t);const rk=Object.fromEntries(ord.map((x,k)=>[x.t,k]));
-   for(let w=0;w<3;w++){const W=[];for(let k=0;k<A.length/2;k++){const a=A[k],b=A[A.length-1-k],p0=probs(scaleT(PT[w][a],m[a]),scaleT(PT[w][b],m[b])),p=LOADK?condP(p0,gauss(rnd)):p0;let q=0;for(const c of CATS)if(rnd()<p[c])q++;W.push(q>4?a:b)}A=W.sort((a,b)=>rk[a]-rk[b])}
-   ti=A[0];out[ti].title=(out[ti].title||0)+1}
-  if(log){const r=new Int8Array(n);ord.forEach((x,k)=>r[x.t]=k+1);log.push({r,ti})}
-  rec.forEach((r,t)=>{out[t].w+=r.w;out[t].l+=r.l;out[t].ti+=r.t});
+   for(const [a,b] of pairs){const A=wk.rows[a],B=wk.rows[b],ua=U[a],ub=U[b],x=gs();
+    for(let c=0;c<NC;c++){const sa=A.sd[c],sb=B.sd[c],d=A.mu[c]-B.mu[c]+sa*ua[c]-sb*ub[c]+Math.sqrt(sa*sa+sb*sb)*(LCAT[c]*x+LRES[c]*gs());
+     if(Math.abs(d)<=TIEH[c]){rt[a]++;rt[b]++}else if(d>0){rw[a]++;rl[b]++}else{rw[b]++;rl[a]++}}}
+  }
+  const ord=[...Array(n).keys()].map(t=>({t,r:(rw[t]+.5*rt[t])/Math.max(1,rw[t]+rl[t]+rt[t])+rnd()*1e-9})).sort((a,b)=>b.r-a.r).map(x=>x.t);
+  ord.forEach((t,k)=>{Q.dist[t][k]++;Q.seed[t]+=k+1;Q.w[t]+=rw[t];Q.l[t]+=rl[t];Q.ti[t]+=rt[t]});Q.N++;
+  let tp=null;
+  if(PO){tp=new Float32Array(n);let st=new Map([[ord.slice(0,8).map((_,k)=>k).join(''),1]]);// Zustand = wer noch dabei ist (Seeds 0-7), mit Wahrscheinlichkeit
+   for(let w=0;w<3;w++){walk(PO[w].v-v);v=Math.max(v,PO[w].v);const nx=new Map(),memo={};
+    const P=(i,j)=>memo[i*8+j]??=poWin(PO[w].rows[ord[i]],PO[w].rows[ord[j]],U[ord[i]],U[ord[j]]);
+    for(const [key,p0] of st){const A=[...key].map(Number),m=A.length/2;let R=[[[],p0]];
+     for(const i of A)Q.reach[w][ord[i]]+=p0;
+     for(let k=0;k<m;k++){const i=A[k],j=A[A.length-1-k],p=P(i,j),a=ord[i],b=ord[j];Q.meet[w][a*n+b]+=p0;Q.meet[w][b*n+a]+=p0;Q.win[w][a*n+b]+=p0*p;Q.win[w][b*n+a]+=p0*(1-p);
+      R=R.flatMap(([L,q])=>[[[...L,i],q*p],[[...L,j],q*(1-p)]])}
+     for(const [L,q] of R){const k=L.sort((a,b)=>a-b).join('');nx.set(k,(nx.get(k)||0)+q)}}
+    st=nx}
+   for(const [k,p] of st){const t=ord[+k];tp[t]=p;Q.reach[3][t]+=p;Q.tseed[t][+k]+=p}}
+  if(log){const r=new Int8Array(n);ord.forEach((t,k)=>r[t]=k+1);log.push({r,tp})}
  }
- out.forEach(o=>{for(const k of ['po','top4','first','seed','w','l','ti'])o[k]/=N;o.dist=o.dist.map(x=>x/N)});
- return out}
+ return Q}
+// Summen in Anteile umrechnen
+function simDone(Q){const N=Q.N,n=TEAMS.length,div=x=>Array.from(x,y=>y/N),meet=Q.meet.map(div),win=Q.win.map(div);
+ return {N,meet,win,T:TEAMS.map((_,t)=>{const dist=Q.dist[t].map(x=>x/N);return {t,dist,po:Q.reach[0][t]/N,semi:Q.reach[1][t]/N,fin:Q.reach[2][t]/N,title:Q.reach[3][t]/N,top4:dist.slice(0,4).reduce((a,b)=>a+b,0),first:dist[0],
+  seed:Q.seed[t]/N,w:Q.w[t]/N,l:Q.l[t]/N,ti:Q.ti[t]/N,tseed:Q.tseed[t].map((x,k)=>Q.dist[t][k]?x/Q.dist[t][k]:0)}})}}
 
 // ---------- render helpers ----------
 const f1=x=>(Math.round(x*10)/10).toLocaleString('de-CH',{minimumFractionDigits:1,maximumFractionDigits:1});
@@ -1197,14 +1262,14 @@ function prepSea(say,live,then){const R=seasonCalc();let i=0;const step=()=>{if(
 const SIMN=4000,SIMB=200;let SIMC=null,TSC={},tsRun=0;
 const poT=C=>[0,1,2].map(w=>TEAMS.map((_,t)=>t===ME?C.me[w]:C.L[t].W[w]));
 // In Blöcken mit festem Startwert, siehe simulate
-function simRuns(R,PT,live,then){const log=[];let b=0;const step=()=>{if(!live())return;simulate(SIMB,R,rng(1000+b),PT,log);if(++b*SIMB<SIMN)setTimeout(step,0);else then(log)};step()}
+function simRuns(R,PT,live,then){const log=[],X=simPrep(R,PT);let b=0;const step=()=>{if(!live())return;simulate(SIMB,X,rng(1000+b),undefined,log);if(++b*SIMB<SIMN)setTimeout(step,0);else then(log)};step()}
 const weekWin=(T,i,me=ME)=>{const o=oppOf(i,me),U=o>=0?[o]:TEAMS.map((_,t)=>t).filter(t=>t!==me),p={};CATS.forEach(c=>p[c]=0);let P=0;for(const u of U){const q=probs(T[me],T[u],zF(SWEEKS[i].start<TODAY?TODAY:SWEEKS[i].start));P+=pwin(q)/U.length;CATS.forEach(c=>p[c]+=q[c]/U.length)}return {P,p}};
 function seaTrade(scn,C,then,say,alive){const key=JSON.stringify(scn);if(TSC[key])return then(TSC[key]);const run=alive?0:++tsRun,live=alive||(()=>run===tsRun),ch=[ME,...(UI.give.length||UI.get.length?[UI.partner]:[])];
  prepSea(i=>say(`Woche ${i} von ${SWEEKS.length}`),live,()=>{const R=seasonCalc(),A=[];let i=0;
   const step=()=>{if(!live())return;if(i<SWEEKS.length){const X=weekCtx(i),T={...R[i].T};for(const t of ch)T[t]=weekTeam(SWEEKS[i],X,t,scn).T;A.push({w:SWEEKS[i],T});i++;return setTimeout(step,0)}
    const x=ch.map(t=>({b:R.map((y,k)=>weekWin(y.T,k,t)),a:A.map((y,k)=>weekWin(y.T,k,t)),sim:null}));then(x);
    const fin=()=>simRuns(A,poT(C),live,l1=>{const l0=SIMC,n=l0.length;ch.forEach((t,h)=>{const q=g=>{const m0=l0.reduce((s,y)=>s+g(y),0)/n,D=l0.map((y,j)=>g(l1[j])-g(y)),d=D.reduce((s,y)=>s+y,0)/n,se=Math.sqrt(D.reduce((s,y)=>s+(y-d)**2,0)/n/n);return {v0:m0,v:m0+d,d,se,sure:Math.abs(d)>2*se}};
-    x[h].sim={po:q(y=>+(y.r[t]<=8)),top4:q(y=>+(y.r[t]<=4)),title:q(y=>+(y.ti===t)),seed:q(y=>y.r[t])}});TSC[key]=x;then(x)});
+    x[h].sim={po:q(y=>+(y.r[t]<=8)),top4:q(y=>+(y.r[t]<=4)),title:q(y=>y.tp[t]),seed:q(y=>y.r[t])}});TSC[key]=x;then(x)});
    if(SIMC)fin();else simRuns(R,poT(BASEC),live,l=>{SIMC=l;fin()})};step()})}
 const mean=(L,k)=>L.reduce((s,x)=>s+k(x),0)/L.length;
 // Ab 2 Punkten (gerundet, wie angezeigt), darunter „ändert sich wenig“
@@ -1583,16 +1648,49 @@ function renderWeek(){
  const sv=()=>{S.wnotes=S.wnotes||{};S.wres=S.wres||{};const a=document.getElementById('wnote').value.trim(),b=document.getElementById('wres').value.trim();if(a)S.wnotes[wk]=a;else delete S.wnotes[wk];if(b)S.wres[wk]=b;else delete S.wres[wk];save();document.getElementById('wmsg').textContent='Gespeichert.'};
  document.getElementById('wnote').onchange=sv;document.getElementById('wres').onchange=()=>{sv();renderSeason()};
 }
+// ---------- Titelrennen: Playoff- und Titelchance aller Teams ----------
+const RACEN=10000;let raceRun=0;
+const raceOpen=()=>!document.getElementById('v-saison').hidden&&!document.getElementById('p-sim').hidden;
+const pc1=x=>x>0&&x<.005?'<1 %':x<1&&x>=.995?'>99 %':pc(x);
+function runRace(){
+ if(!raceOpen())return;if(SIM)return renderSim();
+ const run=++raceRun,live=()=>run===raceRun,st=t=>{document.getElementById('simst').textContent=t};
+ if(!SWEEKS.length)return st('Noch keine Saisondaten geladen.');
+ document.getElementById('simout').innerHTML='';st('Rechne …');
+ prepSea(i=>st(`Kader und Spielplan: Woche ${i} von ${SWEEKS.length}`),live,()=>{const X=simPrep(seasonCalc(),poT(BASEC)),Q=simAcc(X.n);let b=0;
+  const step=()=>{if(!live())return;simulate(SIMB,X,rng(1000+b),Q);st(`Saison ${(++b*SIMB).toLocaleString('de-CH')} von ${RACEN.toLocaleString('de-CH')}`);if(b*SIMB<RACEN)setTimeout(step,0);else{SIM=simDone(Q);renderSim()}};step()})}
+// Balken von 0 bis max, eine Farbe; eigenes Team hervorgehoben
+const pbar=(x,mx,me)=>`<span class="pb${me?' me':''}"><i style="width:${mx?Math.max(x>0?1:0,x/mx*100):0}%"></i></span>`;
+const RND=['Viertelfinal','Halbfinal','Final'];
 function renderSim(){
- const el=document.getElementById('simout');if(!SIM){el.innerHTML='';return}
- const rows=TEAMS.map((n,t)=>({...SIM[t],t})).sort((a,b)=>a.seed-b.seed);
- const myd=SIM[ME].dist,mx=Math.max(...myd);
- const md=myd.slice(0,8).reduce((b,x,k,arr)=>x>arr[b]?k:b,0);
- let h=`<div class="two"><div class="card"><h3>${esc(TEAMS[ME])}</h3><div class="res3" style="grid-template-columns:repeat(3,1fr)">${[[SIM[ME].po,'Playoffs'],[SIM[ME].top4,'Top 4'],[SIM[ME].first,'Platz 1']].map(([v,l])=>`<div><b>${pc(v)}</b><span>${l}</span></div>`).join('')}</div>${SWEEKS.some(w=>w.pairs)?'':'<p class="muted">Gegner der anderen Teams sind noch unbekannt und werden pro Woche zufällig gelost. Sobald Yahoo freigeschaltet ist, rechnet die Simulation mit dem echten Spielplan.</p>'}<button type="button" class="ghost" id="simseed">Seed ${md+1} übernehmen</button><p class="muted">Wahrscheinlichster Playoff-Platz. Für die Playoff-Rechnung eingestellt ist Seed ${S.seed}.</p></div>`;
- h+=`<div class="card"><h3>Wo du landest</h3><div class="dist">${myd.map((x,k)=>`<div class="${k<8?'':'no'}" title="Platz ${k+1}: ${pc(x)}">${x>=.005?Math.round(x*100):''}<i style="height:${mx?x/mx*100:0}%"></i><span>${k+1}</span></div>`).join('')}</div><p class="muted">Chance pro Schlussrang in %. Grau heisst Playoffs verpasst.</p></div></div>`;
- h+=`<div class="card flush" style="margin-top:18px"><table class="stack"><thead><tr><th>Team</th><th class="c">Playoffs</th><th class="n">Top 4</th><th class="n">Platz 1</th><th class="n">Ø Platz</th><th class="n">Prognose Ende</th></tr></thead><tbody>${rows.map(x=>`<tr class="${x.t===ME?'me':''}"><td class="a"><span class="nm">${esc(TEAMS[x.t])}</span><span class="sb">jetzt ${esc(window.STANDINGS[TEAMS[x.t]])}</span></td><td class="c r">${cell(x.po)}</td><td class="n">${pc(x.top4)}</td><td class="n">${pc(x.first)}</td><td class="n">${f1(x.seed)}</td><td class="n" data-l="Ende">${Math.round(x.w)}-${Math.round(x.l)}${x.ti>=.5?'-'+Math.round(x.ti):''}</td></tr>`).join('')}</tbody></table></div>`;
+ const el=document.getElementById('simout'),st=document.getElementById('simst');if(!SIM){el.innerHTML='';return}
+ const n=TEAMS.length,L=SIM.T,by=k=>[...L].sort((a,b)=>b[k]-a[k]||a.seed-b.seed),fav=by('title')[0],safe=by('po')[0],me=L[ME],nm=t=>esc(TEAMS[t]),key=UI.rsort==='po'?'po':'title';
+ const mw=missW(),noP=!SWEEKS.some(w=>w.pairs);
+ st.innerHTML=`${SIM.N.toLocaleString('de-CH')} Saisons durchgespielt, in jeder alle 128 möglichen Playoff-Verläufe.`;
+ const tile=(l,t,v,s)=>`<div class="card"><span class="muted">${l}</span><h3>${nm(t)}</h3><div class="rbig">${pc1(v)}</div><span class="muted">${s}</span></div>`;
+ let h=`<div class="rtiles">${tile('Höchste Titelchance',fav.t,fav.title,`Titel. Playoffs ${pc1(fav.po)}`)}${tile('Höchste Playoff-Chance',safe.t,safe.po,`Playoffs. Titel ${pc1(safe.title)}`)}${tile('Dein Team',ME,me.title,`Titel, Platz ${by('title').indexOf(me)+1} von ${n}. Playoffs ${pc1(me.po)}`)}</div>`;
+ if(noP||mw)h+=`<p class="rnote">${noP?'Die Paarungen der restlichen Wochen fehlen noch (Yahoo). Sie werden in jedem Durchlauf neu gelost'+(Object.keys(S.wopp||{}).length?', ausser den Gegnern, die du selbst eingetragen hast':'')+'. ':''}${mw?`Die Tabelle ist vom ${esc(window.KSTAND||window.ASOF)}, ${mw===1?'eine gespielte Woche fehlt':mw+' gespielte Wochen fehlen'} darin und ${mw===1?'wird':'werden'} mitsimuliert.`:''}</p>`;
+ // Alle Teams
+ const mx=Math.max(...L.map(x=>x[key]));
+ h+=`<div class="head" style="margin-top:32px"><h2>Alle Teams</h2><div class="seg" role="group" aria-label="Sortieren nach"><button type="button" data-rs="title" aria-pressed="${key==='title'}">Titel</button><button type="button" data-rs="po" aria-pressed="${key==='po'}">Playoffs</button></div></div>`;
+ h+=`<div class="card flush"><table class="stack" id="t-race"><thead><tr><th>Team</th><th>${key==='po'?'Playoffs':'Titel'}</th><th class="n">${key==='po'?'Titel':'Playoffs'}</th><th class="n">Halbfinal</th><th class="n">Final</th><th class="n">Ø Platz</th><th class="n">Bilanz am Ende</th></tr></thead><tbody>${by(key).map(x=>`<tr class="${x.t===ME?'me':''}"><td class="a"><button type="button" class="tlink" data-rt="${x.t}">${nm(x.t)}</button><span class="sb">jetzt ${esc(window.STANDINGS[TEAMS[x.t]])}</span></td><td class="r"><span class="pbl"><b>${pc1(x[key])}</b>${pbar(x[key],mx,x.t===ME)}</span></td><td class="n">${pc1(key==='po'?x.title:x.po)}</td><td class="n">${pc1(x.semi)}</td><td class="n">${pc1(x.fin)}</td><td class="n">${f1(x.seed)}</td><td class="n" data-l="Ende">${Math.round(x.w)}-${Math.round(x.l)}${x.ti>=.5?'-'+Math.round(x.ti):''}</td></tr>`).join('')}</tbody></table></div>`;
+ // Weg eines Teams
+ const t=UI.rt>=0&&UI.rt<n?UI.rt:ME,x=L[t],steps=[['Playoffs erreicht',x.po],['Halbfinal erreicht',x.semi],['Final erreicht',x.fin],['Titel',x.title]];
+ const opp=w=>{const R=[];for(let u=0;u<n;u++){const m=SIM.meet[w][t*n+u];if(m>0)R.push({u,m,p:SIM.win[w][t*n+u]/m})}return R.sort((a,b)=>b.m-a.m)};
+ h+=`<div class="head" id="rway" style="margin-top:32px"><h2>Weg zum Titel</h2><div><label for="rteam" style="margin:0" class="vh">Team</label><select id="rteam">${TEAMS.map((_,k)=>`<option value="${k}"${k===t?' selected':''}>${nm(k)}</option>`).join('')}</select></div></div>`;
+ h+=`<div class="two"><div class="card"><h3>Wie weit kommt ${nm(t)}?</h3><div>${steps.map(([l,v])=>`<div class="rstep"><span>${l}</span>${pbar(v,1,true)}<b>${pc1(v)}</b></div>`).join('')}</div>`;
+ const mdk=x.dist.slice(0,8).reduce((b,v,k,a)=>v>a[b]?k:b,0);
+ h+=`</div><div class="card"><h3>Was der Platz ausmacht</h3><table class="rseed"><thead><tr><th>Platz</th><th>Chance auf diesen Platz</th><th class="n">Titel von dort</th></tr></thead><tbody>${x.dist.map((v,k)=>`<tr class="${k>7?'no':''}"><td>${k+1}</td><td><span class="pbl"><b>${pc1(v)}</b>${pbar(v,Math.max(...x.dist),k<8)}</span></td><td class="n">${k>7||!v?'–':v*SIM.N<50?'<span title="Zu selten für eine Zahl">selten</span>':pc1(x.tseed[k])}</td></tr>`).join('')}</tbody></table>${t===ME&&S.seed!==mdk+1?`<p><button type="button" class="ghost" id="simseed">Seed ${mdk+1} für „Playoffs“ übernehmen</button></p>`:''}</div></div>`;
+ h+=`<div class="card" style="margin-top:18px"><h3>Mögliche Gegner pro Runde</h3><p class="muted">Nur für den Fall, dass ${nm(t)} die Runde erreicht. Rechts die Chance, das Duell zu gewinnen.</p><div class="rrds">${RND.map((r,w)=>{const O=opp(w),re=[x.po,x.semi,x.fin][w];return `<div><h4 class="rrd">${r} <span class="muted">erreicht in ${pc1(re)}</span></h4>${re*SIM.N<20?'<p class="muted">Kommt fast nie vor.</p>':O.filter(o=>o.m/re>=.03).map(o=>`<div class="ropp"><span class="nm">${nm(o.u)}</span><span class="muted">Gegner in ${pc1(o.m/re)}</span>${cell(o.p)}</div>`).join('')}</div>`}).join('')}</div><p class="muted">Gegner unter 3 % sind ausgeblendet, zählen aber mit.</p></div>`;
+ // Wer schlägt wen
+ const od=by('title').map(x=>x.t),mt=(a,b)=>[0,1,2].reduce((s,w)=>s+SIM.meet[w][a*n+b],0),wn=(a,b)=>[0,1,2].reduce((s,w)=>s+SIM.win[w][a*n+b],0);
+ h+=`<h2 style="margin-top:32px">Wer schlägt wen in den Playoffs?</h2><p class="muted" style="margin-top:6px">Chance des Teams links gegen das Team oben, falls sie sich treffen. Grün heisst Favorit. Teams von weit hinten wirken hier stärker als heute, weil sie nur dann in die Playoffs kommen, wenn sie bis dahin besser geworden sind.</p><div class="card flush rmx" tabindex="0" role="region" aria-label="Siegchancen Team gegen Team"><table><thead><tr><th>Team</th>${od.map(b=>`<th class="c" title="${nm(b)}">${nm(b).length>9?esc(TEAMS[b].slice(0,8).trim())+'…':nm(b)}</th>`).join('')}</tr></thead><tbody>${od.map(a=>`<tr${a===ME?' class="me"':''}><td class="nm">${nm(a)}</td>${od.map(b=>{const m=mt(a,b);return a===b?'<td></td>':m*SIM.N<30?`<td class="c muted" title="${nm(a)} gegen ${nm(b)}: treffen sich fast nie">–</td>`:`<td class="c" style="background:${heat(wn(a,b)/m)}" title="${nm(a)} gegen ${nm(b)}: ${pc(wn(a,b)/m)}. Sie treffen sich in ${pc1(m)} der Saisons.">${Math.round(wn(a,b)/m*100)}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`;
+ // Häufigste Finals
+ const F=[];for(let a=0;a<n;a++)for(let b=a+1;b<n;b++){const m=SIM.meet[2][a*n+b];if(m>0)F.push({a,b,m,p:SIM.win[2][a*n+b]/m})}F.sort((a,b)=>b.m-a.m);const T5=F.slice(0,5);
+ h+=`<div class="card" style="margin-top:18px"><h3>Häufigste Finals</h3><p class="muted">${F.length} Paarungen sind möglich. Die fünf häufigsten machen zusammen ${pc(T5.reduce((s,f)=>s+f.m,0))} aus.</p><div>${T5.map(f=>{const [a,b,p]=f.p>=.5?[f.a,f.b,f.p]:[f.b,f.a,1-f.p];return `<div class="rstep fin"><span><b>${nm(a)}</b> gegen ${nm(b)}<span class="sb">${nm(a)} gewinnt in ${pc(p)}</span></span>${pbar(f.m,T5[0].m,a===ME||b===ME)}<b>${pc1(f.m)}</b></div>`}).join('')}</div></div>`;
  el.innerHTML=h;
- document.getElementById('simseed').onclick=()=>{S.seed=md+1;const keep=SIM;changed();SIM=keep;renderSim()};
+ const sb=document.getElementById('simseed');if(sb)sb.onclick=()=>{S.seed=mdk+1;const keep=SIM;changed();SIM=keep;raceRun++;renderSim()};
+ document.getElementById('rteam').onchange=e=>{UI.rt=+e.target.value;renderSim();document.getElementById('rteam').focus();snap()};
 }
 // ---------- Startseite: laufende Woche ----------
 function oppSelect(i,o){const wk=SWEEKS[i].week;return `<select data-wopp="${wk}" aria-label="Gegner Woche ${wk}"><option value="-1">Gegner wählen</option>${TEAMS.map((n,t)=>t).filter(t=>t!==ME).map(t=>`<option value="${t}"${t===o?' selected':''}>${esc(TEAMS[t])}</option>`).join('')}</select>`}
@@ -1929,12 +2027,12 @@ function tips(){
 }
 
 // ---------- flow ----------
-function recalc(){AVC={};STDC={};MKC={};calcValues();BASEC=compute(null);SEAC=null;SIM=null;NOWC=null;ROSC=null;SQC=null;SIMC=null;TSC={};tsRun++;vtRun++;RKC={};HTC={};PWC={};pwRun++;FAR=null;faRun++;faOn=false;}
-function renderAll(){renderFinderSet();renderKPIs();renderNow();renderTodo();if(!document.getElementById('v-saison').hidden){renderSeason();renderSim()}renderOverview();renderTradeLists();renderFav();renderMust();renderTrade();renderVt();renderStreaming();renderPlan();renderPlayers();renderRank();renderRise();renderPower();renderInj();renderBoost();renderParams();tips();document.getElementById('exp').value=JSON.stringify(S);}
+function recalc(){AVC={};STDC={};MKC={};calcValues();BASEC=compute(null);SEAC=null;SIM=null;raceRun++;NOWC=null;ROSC=null;SQC=null;SIMC=null;TSC={};tsRun++;vtRun++;RKC={};HTC={};PWC={};pwRun++;FAR=null;faRun++;faOn=false;}
+function renderAll(){renderFinderSet();renderKPIs();renderNow();renderTodo();if(!document.getElementById('v-saison').hidden){renderSeason();runRace()}renderOverview();renderTradeLists();renderFav();renderMust();renderTrade();renderVt();renderStreaming();renderPlan();renderPlayers();renderRank();renderRise();renderPower();renderInj();renderBoost();renderParams();tips();document.getElementById('exp').value=JSON.stringify(S);}
 function changed(){save();recalc();renderAll();if(faOpen())runFa();else faSoon();snap()}
 function snap(){window.claude?.hot?.snapshot?.(()=>({UI}))}
 function show(){const h=(location.hash||'#matchups').slice(1),ok=['matchups','saison','trade','streaming','plan','spieler','verletzungen','parameter','daten'];const t=ok.includes(h)?h:'matchups';
- ok.forEach(x=>document.getElementById('v-'+x).hidden=x!==t);document.getElementById('hero').hidden=t!=='matchups';if(t==='saison'){renderSeason();renderSim()}if(faOpen())runFa();if(t==='spieler'){renderRank();renderPower()}
+ ok.forEach(x=>document.getElementById('v-'+x).hidden=x!==t);document.getElementById('hero').hidden=t!=='matchups';if(t==='saison'){renderSeason();runRace()}if(faOpen())runFa();if(t==='spieler'){renderRank();renderPower()}
  document.querySelectorAll('#tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  document.getElementById('morebtn').classList.toggle('on',!!document.querySelector('#morelinks [aria-current]'));
  const n=document.getElementById('tabs'),a=n.querySelector('[aria-current]');if(n.scrollWidth>n.clientWidth&&a)n.scrollLeft=a.offsetLeft-n.clientWidth/2}
@@ -1959,9 +2057,10 @@ function bind(){
  document.getElementById('fgo').onclick=runFinder;
  document.getElementById('fasort').onchange=()=>FAR&&renderFa();
  document.addEventListener('click',e=>{if(e.target.closest('[data-pane=p-fa]'))setTimeout(()=>{if(faOpen())runFa()},30)});
- for(const id of ['v-saison','hero'])document.getElementById(id).addEventListener('change',e=>{const w=e.target.dataset.wopp;if(w===undefined)return;S.wopp=S.wopp||{};const v=+e.target.value;if(v<0)delete S.wopp[w];else S.wopp[w]=v;save();SIM=null;FAR=null;faRun++;faOn=false;faSoon();renderNow();renderTodo();renderSeason();renderSim()});
+ for(const id of ['v-saison','hero'])document.getElementById(id).addEventListener('change',e=>{const w=e.target.dataset.wopp;if(w===undefined)return;S.wopp=S.wopp||{};const v=+e.target.value;if(v<0)delete S.wopp[w];else S.wopp[w]=v;save();SIM=null;SIMC=null;TSC={};FAR=null;faRun++;faOn=false;faSoon();renderNow();renderTodo();renderSeason();runRace()});
  document.getElementById('v-saison').addEventListener('click',e=>{const b=e.target.closest('[data-swk]');if(!b)return;UI.swk=+b.dataset.swk;renderSeason();document.getElementById('sweek').scrollIntoView({behavior:'smooth',block:'start'})});
- document.getElementById('simgo').onclick=()=>{const b=document.getElementById('simgo');b.disabled=true;b.textContent='Rechne …';setTimeout(()=>{SIM=simulate(5000);renderSim();b.disabled=false;b.textContent='Neu simulieren'},30)};
+ document.addEventListener('click',e=>{if(e.target.closest('[data-pane=p-sim]'))setTimeout(runRace,30)});
+ document.getElementById('simout').addEventListener('click',e=>{const s=e.target.closest('[data-rs]'),t=e.target.closest('[data-rt]');if(s){UI.rsort=s.dataset.rs;renderSim();document.querySelector(`[data-rs=${UI.rsort}]`).focus()}else if(t){UI.rt=+t.dataset.rt;renderSim();document.getElementById('rway').scrollIntoView({behavior:'smooth',block:'start'})}else return;snap()});
  document.getElementById('stfrom').oninput=document.getElementById('stto').oninput=()=>renderStreaming();
  document.getElementById('pweek').onchange=e=>{UI.pweek=+e.target.value;renderPlan();snap()};
  document.getElementById('popp').onchange=e=>{UI.popp=+e.target.value;renderPlan();snap()};
