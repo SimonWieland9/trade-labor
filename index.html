@@ -213,6 +213,9 @@ main span.pn{cursor:pointer;display:inline!important;color:inherit!important;fon
 span.pn[data-pos]::after{content:attr(data-pos);display:inline-block;margin-left:5px;font-size:12px;font-weight:500;color:var(--mute);white-space:nowrap}#t-players span.pn::after,#t-rank span.pn::after{content:none}.pn:hover{text-decoration-style:solid}.pn:focus-visible{outline:3px solid var(--ball);border-radius:4px}
 .pl{min-height:0;border:0;background:none;color:var(--good);padding:9px 6px;margin:-4px -6px;line-height:0;align-self:center}.pl svg{width:18px;height:18px}
 #pstats{width:min(760px,calc(100vw - 32px))}#pstats .edin>*+*{margin-top:12px}
+.psh{margin:18px 0 0!important;font-size:16px}#pswhy{display:grid;gap:14px}#pswhy h4{margin:0 0 6px;font-size:16px}#pswhy p{margin:0;font-size:15px}#pswhy p+p{margin-top:4px}
+.zg{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin-bottom:8px}.zg span{border-radius:8px;padding:6px 2px;text-align:center;font-size:12px;font-weight:600;border:1px solid var(--line)}.zg b{display:block;font-size:14.5px;font-variant-numeric:tabular-nums}.zg .off{opacity:.45;background:none!important}@media(max-width:640px){.zg{grid-template-columns:repeat(5,1fr)}}
+.rks{width:100%;font-size:14.5px}.rks th,.rks td{padding:7px 0!important;text-align:right;font-variant-numeric:tabular-nums}.rks th+th,.rks td+td{padding-left:14px!important}.rks th:first-child,.rks td:first-child{text-align:left}.rks td b{font-size:16px}
 #pslog{overflow-x:auto;margin-inline:-22px}#pslog table{font-size:14px}#pslog th,#pslog td{padding:8px 5px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 #pslog th:first-child,#pslog td:first-child{text-align:left;padding-left:22px}#pslog th:last-child,#pslog td:last-child{padding-right:22px}
 #pslog .av td{background:var(--mist);font-weight:600}#pslog .av td:first-child{font-weight:700}#pslog .pr td{color:var(--good)}#pslog .ms td{color:var(--mute);text-align:left;white-space:normal}
@@ -489,7 +492,7 @@ ul.tips li{break-inside:avoid;padding:0 0 18px;max-width:64ch}ul.tips li b:first
 
 <section id="v-spieler" hidden>
  <div class="head"><h2>Ranglisten</h2><button id="ednew" class="ghost sm" type="button">Spieler bearbeiten</button></div>
- <div class="seg"><button type="button" data-pane="p-rank" aria-pressed="true">Spieler</button><button type="button" data-pane="p-power" aria-pressed="false">Power Rankings</button><button type="button" data-pane="p-build2" aria-pressed="false">Spielplan &amp; Minuten</button></div>
+ <div class="seg"><button type="button" data-pane="p-rank" aria-pressed="true">Spieler</button><button type="button" data-pane="p-rise" aria-pressed="false">Wer steigt</button><button type="button" data-pane="p-power" aria-pressed="false">Power<span class="tw"> Rankings</span></button><button type="button" data-pane="p-build2" aria-pressed="false">Spielplan<span class="tw"> &amp; Minuten</span></button></div>
  <div class="pane" id="p-rank">
   <div class="rkset"><div class="seg" id="rkper" role="group" aria-label="Zeitraum"><button type="button" data-per="ros">Restsaison</button><button type="button" data-per="n14">14 Tage</button><button type="button" data-per="sea">Bisher</button><button type="button" data-per="l30">30 Tage</button></div><p class="muted" id="rkinfo" aria-live="polite"></p></div>
   <div><div class="build rkb"><div><b>Punt ausprobieren</b><span>Antippen wechselt zwischen voll, Punt und halb. Gilt nur für diese Liste.</span></div><div class="rkbt"><button type="button" class="ghost sm" id="rkall">Alle 9</button><button type="button" class="ghost sm" id="rkmine">Mein Punt</button><button type="button" class="ghost sm" id="rksave">Als meinen Punt speichern</button></div></div><div class="chips" id="rkw" role="group" aria-label="Punt für diese Liste"></div></div>
@@ -504,6 +507,13 @@ ul.tips li{break-inside:avoid;padding:0 0 18px;max-width:64ch}ul.tips li b:first
   <div class="card flush"><table id="t-rank" class="rkt"></table></div>
   <button type="button" class="ghost" id="rkmore"></button>
   <details class="how"><summary>So liest du die Rangliste</summary><p>Die Zahlen sind immer Werte pro Spiel. Grün ist besser als der Schnitt der besten Fantasy-Spieler, Rot schlechter, je kräftiger, desto deutlicher. Bei FG% und FT% zählt auch, wie viel jemand wirft. Gepuntete Kategorien sind grau.</p><p>Mit einem Punt steht unter dem Rang der 9-Cat-Rang und der Unterschied in Plätzen: +20 heisst, für deinen Punt 20 Plätze besser. „Vorteil Punt“ sortiert danach, „Mehr wert für andere“ umgekehrt. Plätze weit vorne zählen dabei mehr: Von 60 auf 30 bringt viel, von 300 auf 220 fast nichts. Ob ein Trade fair ist, zeigt erst „Trade bauen“.</p><p>„Gesamt“ rechnet den Wert pro Spiel über einem freien Spieler mal die Spiele. Wer oft fehlt, rutscht nach hinten. „Pro Spiel“ lässt die Zahl der Spiele weg.</p><p>„Restsaison“ (bis 4. April) und „14 Tage“ sind unsere Prognosen. „Bisher“ und „30 Tage“ sind die echten Werte, ab 5 beziehungsweise 3 Spielen. In der Liste stehen die Spieler, die das Trade-Labor kennt, also nicht jeder NBA-Spieler.</p></details>
+ </div>
+ <div class="pane" id="p-rise" hidden>
+  <div class="head" style="align-items:end"><h3>Wer steigt gerade?</h3><div><label for="risef">Anzeigen</label><select id="risef"><option value="free">freie Spieler</option><option value="me">mein Team</option><option value="all">alle</option></select></div></div>
+  <p class="muted">Spieler mit mindestens 4 Minuten mehr als bisher. Die besten für dich stehen oben.</p>
+  <div class="card" id="riseout"></div>
+  <button type="button" class="ghost" id="risemore" hidden></button>
+  <details class="how"><summary>Wie sicher ist so ein Anstieg?</summary><p>Verglichen werden die letzten 7 Tage (mindestens 3 Spiele, mindestens 20 Minuten) mit allen Spielen davor.</p><p>Wir haben das an rund 600 Fällen aus den letzten zwei Saisons geprüft: In den zwei Wochen danach blieb im Schnitt gut die Hälfte des Anstiegs, bei Spielern neu in der Startelf rund zwei Drittel. In etwa der Hälfte der Fälle blieb weniger als die Hälfte. Rechne also nicht mit den vollen Minuten.</p><p>Der Rang 14 Tage ist darum vorsichtig: Er mischt die neuen Minuten mit dem Saisonschnitt. Wer fehlt, kommt aus der Verletzungsliste. Ob das wirklich der Grund ist, weiss die Seite nicht sicher.</p></details>
  </div>
  <div class="pane" id="p-power" hidden>
   <div class="rkset"><div class="seg" id="pwper" role="group" aria-label="Zeitraum"><button type="button" data-pwp="week">Diese Woche</button><button type="button" data-pwp="sea">Bis Playoffs</button><button type="button" data-pwp="po">Playoffs</button></div><p class="muted" id="pwinfo" aria-live="polite"></p></div>
@@ -591,6 +601,7 @@ ul.tips li{break-inside:avoid;padding:0 0 18px;max-width:64ch}ul.tips li b:first
   <div class="card"><h3>Datenstand</h3><p id="asof"></p><p class="muted">Spielerwerte, Verletzungen und NBA-Spielplan erneuern sich automatisch alle 3 Stunden. Kader und Tabelle stammen vom Datum oben, bis Yahoo den automatischen Zugriff freigibt. Neue Trades und Adds kannst du bis dahin unter Ranglisten, „Spieler bearbeiten“, selbst eintragen. Deine Parameter und Notizen bleiben dabei erhalten und liegen nur in diesem Browser.</p></div>
   <div class="card"><h3>Einstellungen sichern</h3><p class="muted">Kopiere den Text, um Parameter und Notizen auf ein anderes Gerät zu bringen.</p><textarea id="exp" rows="3" aria-label="Einstellungen als Text"></textarea><div class="row"><button id="expcopy" class="ghost" type="button">Kopieren</button><button id="expload" class="ghost" type="button">Eingefügten Text laden</button></div><p class="muted" id="expmsg"></p></div>
  </div>
+ <div class="card"><h3>Hashtag-Ränge einfügen</h3><p class="muted">Mit einem Hashtag-Basketball-Abo: Öffne dort die Projections, zeig die Top 300 an, markiere die ganze Seite und kopiere sie hier hinein. Die Seite rechnet daraus auch den Rang mit deinem Punt. Die Zahlen bleiben nur auf diesem Gerät und werden nirgends hochgeladen.</p><p id="htstate"></p><div class="row"><div><label for="htkind">Tabelle, falls nicht erkennbar</label><select id="htkind"><option value="ros">Rest of Season</option><option value="s14">STREAM14</option></select></div></div><textarea id="httext" rows="2" placeholder="Hier einfügen, die Seite liest die Tabelle sofort ein" aria-label="Kopierte Hashtag-Tabelle" autocomplete="off" spellcheck="false"></textarea><div class="row"><button id="htdel" class="ghost" type="button" hidden>Vom Gerät löschen</button></div><p class="muted" id="htmsg" role="status"></p></div>
  <div class="card"><h3>Wie gut lag das Modell?</h3><p class="muted">Jeden Morgen speichert die Seite ihre Prognose pro Spiel. Nach 7 Tagen wird sie mit den echten Spielen verglichen, zusammen mit dem einfachen Saisonschnitt als Massstab. Fehler 0 wäre perfekt, 1 so gut wie raten.</p><div id="evalout" class="muted">Noch keine abgeschlossene Woche. Die erste Abrechnung kommt am 30.12.</div></div>
  <div class="card"><h3>So rechnet das Modell</h3>
  <ul class="tips">
@@ -605,6 +616,8 @@ ul.tips li{break-inside:avoid;padding:0 0 18px;max-width:64ch}ul.tips li b:first
 
 <dialog id="pstats" aria-labelledby="pstitle"><div class="edin">
  <div class="head" style="align-items:center;flex-wrap:nowrap"><div><h3 id="pstitle" style="font-size:21px"></h3><p class="muted" id="psinfo" style="margin:2px 0 0"></p></div><button id="psclose" class="cls" type="button" aria-label="Schliessen">×</button></div>
+ <div id="pswhy"></div>
+ <h4 class="psh">Letzte Spiele</h4>
  <div id="pslog"></div>
  <p class="muted" style="font-size:13px">Schnitt pro Spiel, nur gespielte Spiele. Prognose: unser Modell für die nächsten zwei Wochen.</p>
  <div class="row"><button id="psmore" class="ghost sm" type="button">Ganze Saison zeigen</button><button id="psedit" class="ghost sm" type="button">Spieler bearbeiten</button></div>
@@ -1122,8 +1135,8 @@ const longOut=p=>stOf(p)==='OFS'||retOf(p)>addD(TODAY,30);
 const outTxt=p=>{const t=stOf(p),d=retOf(p);return t?t==='OFS'?SLAB.OFS:(SLAB[t]||t)+(d&&d>TODAY?` bis mind. ${dd(d)}`:''):''};
 // 9-Cat = derselbe Rang (Rest der Saison, mit Ausfällen), aber alle 9 Kategorien voll. Ohne Punt sind beide gleich, dann nur eine Zahl.
 const isPunt=()=>CATS.some(c=>+S.w[c]!==1),ros9=()=>RKC.r9||(RKC.r9=rkRank(rkRows('ros'),W9,'tot'));
-const rkTxt=n=>isPunt()?`Dein Punt ${ros()[n]}, 9-Cat ${ros9()[n]}`:`Rang ${ros()[n]}`;
-const plabel=p=>`<span><span class="nm">${esc(p.n)}</span><span class="sb">${esc(team(p))} · ${esc(posT(p))}<span class="mo">${isPunt()?`<span class="prk"><b>Dein Punt ${ros()[p.n]}</b></span><span class="prk">9-Cat ${ros9()[p.n]}</span>`:` · <span style="white-space:nowrap"><b>Rang ${ros()[p.n]}</b></span>`}</span><span class="gt" title="Erwartete Spiele von den restlichen Teamspielen, Minuten pro Spiel">${playTxt(p)}</span>${stOf(p)?`<span class="ot">${esc(outTxt(p))}</span>`:''}</span></span><span class="rk">${isPunt()?`Punt ${ros()[p.n]}<span class="sb">9-Cat ${ros9()[p.n]}</span>`:ros()[p.n]}</span><button type="button" class="pl" data-pn="${esc(p.n)}" title="Letzte Spiele" aria-label="Letzte Spiele von ${esc(p.n)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg></button>`;
+const rkTxt=n=>(isPunt()?`Dein Punt ${ros()[n]}, 9-Cat ${ros9()[n]}`:`Rang ${ros()[n]}`)+(htTxt(n)?', '+htTxt(n):'');
+const plabel=p=>`<span><span class="nm">${esc(p.n)}</span><span class="sb">${esc(team(p))} · ${esc(posT(p))}<span class="mo">${isPunt()?`<span class="prk"><b>Dein Punt ${ros()[p.n]}</b></span><span class="prk">9-Cat ${ros9()[p.n]}</span>`:` · <span style="white-space:nowrap"><b>Rang ${ros()[p.n]}</b></span>`}</span><span class="gt" title="Erwartete Spiele von den restlichen Teamspielen, Minuten pro Spiel">${playTxt(p)}</span>${htTxt(p.n)?`<span class="gt">${htTxt(p.n)}</span>`:''}${stOf(p)?`<span class="ot">${esc(outTxt(p))}</span>`:''}</span></span><span class="rk">${isPunt()?`Punt ${ros()[p.n]}<span class="sb">9-Cat ${ros9()[p.n]}</span>`:ros()[p.n]}</span><button type="button" class="pl" data-pn="${esc(p.n)}" title="Letzte Spiele" aria-label="Letzte Spiele von ${esc(p.n)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg></button>`;
 const byRos=L=>[...L].sort((a,b)=>ros()[a.n]-ros()[b.n]);
 function renderTradeLists(){
  const ps=document.getElementById('partner'),fp=document.getElementById('fpartner');
@@ -1650,15 +1663,17 @@ const RKP={ros:'Prognose bis 4. April. Spiele: erwartete Einsätze von den restl
 const catRaw=(x,lf,lt)=>({fg:x.fgm-lf*x.fga,ft:x.ftm-lt*x.fta,tpm:x.tpm,pts:x.pts,reb:x.reb,ast:x.ast,stl:x.stl,blk:x.blk,to:x.to});
 const zOf=(r,m)=>Object.fromEntries(CATS.map(c=>[c,(c==='to'?-1:1)*(r[c]-m.mu[c])/m.sd[c]])),sumW=(z,w)=>CATS.reduce((a,c)=>a+w[c]*z[c],0),W9=Object.fromEntries(CATS.map(c=>[c,1]));
 let RKC={};
+// Echte oder fremde Werte: Schnitt und Streuung aus den besten S.pool Spielern derselben Tabelle
+function zPool(L){let m;let pool=[...L].sort((a,b)=>b.x.pts-a.x.pts).slice(0,S.pool);
+  for(let it=0;it<3&&pool.length;it++){const t=k=>pool.reduce((a,o)=>a+o.x[k],0);m={mu:{},sd:{},lgf:t('fgm')/t('fga'),lgt:t('ftm')/t('fta')};const R=pool.map(o=>catRaw(o.x,m.lgf,m.lgt));
+   for(const c of CATS){const u=R.reduce((a,r)=>a+r[c],0)/R.length;m.mu[c]=u;m.sd[c]=Math.sqrt(R.reduce((a,r)=>a+(r[c]-u)**2,0)/R.length)||1}
+   for(const o of L)o.z=zOf(catRaw(o.x,m.lgf,m.lgt),m);pool=[...L].sort((a,b)=>sumW(b.z,W9)-sumW(a.z,W9)).slice(0,S.pool)}}
 function rkRows(per){if(RKC[per])return RKC[per];const N=nowRanks();let L;
  if(per==='ros')L=BASE.map(p=>({p,x:V[p.n].st,g:N[p.n].gl,of:teamLeft(p),m:pMin(p)}));
  else if(per==='n14')L=BASE.map(p=>({p,x:N[p.n].st,g:N[p.n].exp,of:N[p.n].n,m:PMN14[p.n]||p.ms||0}));
  else{const i=per==='sea'?0:2,mg=i?3:5;L=BASE.map(p=>{const c=COMP?.[p.n]?.[i];return c&&c[0]>=mg?{p,x:Object.fromEntries(SK.map((k,j)=>[k,c[2+j]])),g:c[0],of:i?null:p.tgp||null,m:c[1]}:null}).filter(Boolean)}
  let m=M;
- if(per==='sea'||per==='l30'){let pool=[...L].sort((a,b)=>b.x.pts-a.x.pts).slice(0,S.pool);
-  for(let it=0;it<3&&pool.length;it++){const t=k=>pool.reduce((a,o)=>a+o.x[k],0);m={mu:{},sd:{},lgf:t('fgm')/t('fga'),lgt:t('ftm')/t('fta')};const R=pool.map(o=>catRaw(o.x,m.lgf,m.lgt));
-   for(const c of CATS){const u=R.reduce((a,r)=>a+r[c],0)/R.length;m.mu[c]=u;m.sd[c]=Math.sqrt(R.reduce((a,r)=>a+(r[c]-u)**2,0)/R.length)||1}
-   for(const o of L)o.z=zOf(catRaw(o.x,m.lgf,m.lgt),m);pool=[...L].sort((a,b)=>sumW(b.z,W9)-sumW(a.z,W9)).slice(0,S.pool)}}
+ if(per==='sea'||per==='l30')zPool(L);
  else for(const o of L)o.z=zOf(catRaw(o.x,m.lgf,m.lgt),m);
  return RKC[per]=L}
 // Rang mit Gewichten w. Gesamt = (Wert pro Spiel - letzter im Pool) x Spiele, gleiche Regel wie ros()
@@ -1680,10 +1695,11 @@ function renderRank(){const g=id=>document.getElementById(id);if(g('v-spieler').
  const so=g('rksort').value,po=g('rkpos').value,ow=g('rkown').value,q=nk(g('rkq').value),dg=so==='up'?1:so==='dn'?-1:0,gn=o=>rkGain(R[o.p.n],R9[o.p.n]);g('rkget').setAttribute('aria-pressed',so==='up'&&ow==='oth');g('rkgive').setAttribute('aria-pressed',so==='dn'&&ow===String(ME));
  const key=so==='rank'?o=>R[o.p.n]:dg?o=>-dg*gn(o):so==='g'||so==='m'?o=>-o[so]:o=>-o.z[so];
  let A=L.filter(o=>(!po||o.p.pos.includes(po))&&(ow==='all'||(ow==='oth'?owner0(o.p)>=0&&owner0(o.p)!==ME:owner0(o.p)===+ow))&&(!dg||dg*gn(o)>0)&&nk(o.p.n).includes(q)).sort((a,b)=>key(a)-key(b)||R[a.p.n]-R[b.p.n]);const tot=A.length;A=A.slice(0,UI.rlim||50);
+ const hk=per==='ros'?'ros':per==='n14'?'s14':'',hx=hk&&htRanks(hk),hr=hx?(pu?rkRank(hx.L,w,'pg'):Object.fromEntries(Object.entries(HT[hk].R).map(([k,a])=>[k,a[0]]))):null;
  const th=(k,l,c='n')=>`<th class="${c}"${so===k?' aria-sort="descending"':''}><button type="button" data-rs="${k}">${l}</button></th>`;
  const val=(x,c)=>c==='fg'?pctS(x.fgm,x.fga):c==='ft'?pctS(x.ftm,x.fta):f1(x[c]);
  g('t-rank').innerHTML=`<thead><tr>${th('rank','Rang','')}<th>Spieler</th>${th('g','Spiele')}${th('m','Min.')}${CATS.map(c=>th(c,CL[c],'c')).join('')}</tr></thead><tbody>${A.map(o=>{const p=o.p,x=o.x,gs=fc?Math.round(o.g*(per==='n14'?10:1))/(per==='n14'?10:1):o.g;
-  return `<tr class="${owner0(p)===ME?'me':''}"><td class="no"><b>${R[p.n]}</b>${R9?`<small>9-Cat ${R9[p.n]}</small>${R9[p.n]!==R[p.n]?`<small class="${R9[p.n]>R[p.n]?'pos':'neg'}">${R9[p.n]>R[p.n]?'+':'−'}${Math.abs(R9[p.n]-R[p.n])}</small>`:''}`:''}</td><td class="a"><span class="nm">${esc(p.n)}</span><span class="sb">${esc(team(p))} · ${esc(posT(p))} · ${owner0(p)<0?'frei':esc(TEAMS[owner0(p)])}</span>${stOf(p)?`<span class="ot">${esc(outTxt(p))}</span>`:''}</td><td class="n g" data-m="${Math.round(o.m)} Min.">${gs.toLocaleString('de-CH')}${o.of?`/${o.of}`:''}${`<span class="hs"> Sp.</span>`}</td><td class="n mi">${Math.round(o.m)}</td>${CATS.map(c=>`<td class="k${w[c]===0?' off':''}" data-l="${CL[c]}"><i style="background:${w[c]===0?'transparent':zCol(o.z[c])}"${c==='fg'?` title="${f1(x.fgm)} von ${f1(x.fga)}"`:c==='ft'?` title="${f1(x.ftm)} von ${f1(x.fta)}"`:''}>${val(x,c)}</i></td>`).join('')}</tr>`}).join('')||'<tr><td colspan="13" class="p">Kein Spieler gefunden.</td></tr>'}</tbody>`;
+  return `<tr class="${owner0(p)===ME?'me':''}"><td class="no"><b>${R[p.n]}</b>${R9?`<small>9-Cat ${R9[p.n]}</small>${R9[p.n]!==R[p.n]?`<small class="${R9[p.n]>R[p.n]?'pos':'neg'}">${R9[p.n]>R[p.n]?'+':'−'}${Math.abs(R9[p.n]-R[p.n])}</small>`:''}`:''}${hr?.[nk(p.n)]?`<small>Hashtag ${hr[nk(p.n)]}</small>`:''}</td><td class="a"><span class="nm">${esc(p.n)}</span><span class="sb">${esc(team(p))} · ${esc(posT(p))} · ${owner0(p)<0?'frei':esc(TEAMS[owner0(p)])}</span>${stOf(p)?`<span class="ot">${esc(outTxt(p))}</span>`:''}</td><td class="n g" data-m="${Math.round(o.m)} Min.">${gs.toLocaleString('de-CH')}${o.of?`/${o.of}`:''}${`<span class="hs"> Sp.</span>`}</td><td class="n mi">${Math.round(o.m)}</td>${CATS.map(c=>`<td class="k${w[c]===0?' off':''}" data-l="${CL[c]}"><i style="background:${w[c]===0?'transparent':zCol(o.z[c])}"${c==='fg'?` title="${f1(x.fgm)} von ${f1(x.fga)}"`:c==='ft'?` title="${f1(x.ftm)} von ${f1(x.fta)}"`:''}>${val(x,c)}</i></td>`).join('')}</tr>`}).join('')||'<tr><td colspan="13" class="p">Kein Spieler gefunden.</td></tr>'}</tbody>`;
  const mb=g('rkmore');mb.hidden=A.length>=tot;mb.textContent=`Weitere anzeigen (${A.length} von ${tot})`}
 // ---------- Power Rankings: jedes Team gegen alle anderen elf, mit derselben Rechnung wie die Matchups ----------
 let PWC={},pwRun=0;
@@ -1708,7 +1724,7 @@ function bindRank(){const g=id=>document.getElementById(id),again=()=>{UI.rlim=5
  g('t-rank').onclick=e=>{const k=e.target.closest('[data-rs]')?.dataset.rs;if(k){g('rksort').value=k;again();g('t-rank').querySelector(`[data-rs="${k}"]`)?.focus({preventScroll:true})}};
  const tr=(so,ow)=>{const on=g('rksort').value===so&&g('rkown').value===ow;g('rksort').value=on?'rank':so;g('rkown').value=on?'all':ow;again()};g('rkget').onclick=()=>tr('up','oth');g('rkgive').onclick=()=>tr('dn',String(ME));
  g('rkmore').onclick=()=>{UI.rlim=(UI.rlim||50)+50;renderRank()};
- document.addEventListener('click',e=>{if(e.target.closest('[data-pane=p-rank],[data-pane=p-power]'))setTimeout(()=>{renderRank();renderPower()},0)})}
+ document.addEventListener('click',e=>{if(e.target.closest('[data-pane=p-rank],[data-pane=p-power]'))setTimeout(()=>{renderRank();renderPower()},0);if(e.target.closest('[data-pane=p-rise]'))setTimeout(renderRise,0)});g('risef').onchange=()=>{UI.rilim=12;renderRise()};g('risemore').onclick=()=>{UI.rilim=(UI.rilim||12)+15;renderRise()}}
 // ---------- Letzte Spiele: Tipp auf einen Namen, die Spiele werden erst dann geladen (gamelogs, eigene Boxscores) ----------
 const PSC={};let PS=null;
 const psName=p=>{const R=window.PCOMP_RAW||[],k=nk(p.n),ini=n=>{const w=nk(n).split(' ');return w.length>1?w[0][0]+' '+w.slice(1).join(' '):n},x=R.find(x=>nk(x.name)===k);if(x)return x.name;const y=R.filter(x=>ini(x.name)===ini(p.n));return y.length===1?y[0].name:p.n};
@@ -1719,9 +1735,68 @@ const psWhy=d=>!d?'nicht eingesetzt':/INJURY/.test(d)?'verletzt':/REST/.test(d)?
 const PSH=['min','fg','ft','tpm','pts','reb','ast','stl','blk','to'];
 function psAvg(l,G){const n=G.length;if(!n)return '';const m=k=>G.reduce((s,g)=>s+(+g[k]||0),0)/n;return psRow(l,{min:m('min'),fgm:m('fgm'),fga:m('fga'),ftm:m('ftm'),fta:m('fta'),tpm:m('tpm'),pts:m('pts'),reb:m('reb'),ast:m('ast'),stl:m('stl'),blk:m('blk'),to:m('tov')},'av')}
 const psRow=(l,x,c)=>`<tr class="${c}"><td>${l}</td>${PSH.map(k=>`<td>${k==='fg'||k==='ft'?(x[k+'a']>0?(100*x[k+'m']/x[k+'a']).toFixed(1):'–'):x[k]===undefined?'–':x[k].toFixed(k==='min'?0:1)}</td>`).join('')}</tr>`;
+// ---------- Minuten-Trend und Ausfälle im NBA-Team (Boxscores: player_comp, recent_min, player_form; Verletzungsliste) ----------
+// Schnitt der letzten 7 Tage (ab 3 Spielen) gegen die Spiele davor (ab 8). Was von Anstiegen ab 4 Minuten bleibt, aus den Boxscores 2024-25 und 2025-26 (rund 300 Fälle pro Saison):
+// nächste 14 Tage im Schnitt 52-56 % des Anstiegs, neu in der Startelf 65-67 %. In der Hälfte der Fälle blieb weniger als die Hälfte.
+let PCM=null;const PCX=n=>{if(!PCM){PCM={};for(const x of window.PCOMP_RAW||[])PCM[nk(x.name)]=x}return PCM[nk(n)]||null};
+function minTrend(n){const c=PCX(n),l=RMIN()?.[nk(n)];if(!c||!l||l[0]<3||c.gp-l[0]<8)return null;const b=(c.gp*c.min-l[0]*l[1])/(c.gp-l[0]),f=PF({n});
+ return {c,now:l[1],n:l[0],before:b,d:l[1]-b,st:!!f&&f.st3>=.66&&f.ss<=.5,back:(q=>q&&q.since<=10&&q.gap>=10?q.gap:0)(PRET({n}))}}
+let INM=null;const outOf=n=>{if(!INM){INM=new Map();for(const x of window.INJ||[])if(OUTS.includes(x.status)&&!(x.return_date&&x.return_date<=TODAY)){const k=nk(x.name),o=INM.get(k);if(!o||(!o.return_date&&x.return_date))INM.set(k,x)}}const x=INM.get(nk(n));return x?{st:x.status,ret:S.ov[xP(n)?.n]?.ret||x.return_date||''}:null};
+// Mitspieler mit mindestens 15 Minuten pro Spiel (diese oder letzte Saison), die gemeldet fehlen oder nach langer Pause gerade zurück sind
+function matesOf(n){const c=PCX(n);if(!c)return {out:[],back:[]};const out=[],back=[],B=IB()[nk(n)]||[];
+ for(const x of window.PCOMP_RAW)if(x.team===c.team&&x.name!==c.name&&Math.max(x.gp?x.min:0,x.pgp>=20?x.pmin:0)>=15){const o=outOf(x.name),q=PRET({n:x.name});
+  if(o){const b=B.find(r=>nk(r.xname)===nk(x.name)&&r.team===c.team);out.push({n:x.name,...o,g30:x.gp30||0,m:Math.max(x.gp?x.min:0,x.pgp>=20?x.pmin:0),dm:b&&b.n_out>=5?b.dmin*ibSh(b):0,k:b?.n_out||0})}
+  else if(q&&q.since>0&&q.since<=5&&q.gap>=10)back.push({n:x.name,s:q.since,g:q.gap})}
+ out.sort((a,b)=>b.m-a.m);return {out,back}}
+const outWhen=o=>o.st==='OFS'?'Rest der Saison':o.ret?`bis mind. ${dd(o.ret)}`:'Rückkehr offen';
+const soonBack=o=>o.st!=='OFS'&&o.ret&&o.ret<=addD(TODAY,14);
+const sg=(v,k=0)=>`${v<0?'−':'+'}${k?f1(Math.abs(v)):Math.round(Math.abs(v))}`;
+const trendTxt=t=>{const d=Math.round(t.now)-Math.round(t.before);return `<b>${Math.round(t.now)} Minuten</b> in den letzten 7 Tagen, vorher ${Math.round(t.before)}${Math.abs(d)<2?' (stabil)':` (<b class="${d>0?'pos':'neg'}">${sg(d)}</b>)`}.`};
+function whyDraw(p){const e=document.getElementById('pswhy'),v=V[p.n],z=v.z,on=c=>+S.w[c]>0,U=CATS.filter(c=>on(c)&&z[c]>=.5).sort((a,b)=>z[b]-z[a]).slice(0,3),D=CATS.filter(c=>on(c)&&z[c]<=-.5).sort((a,b)=>z[a]-z[b]).slice(0,3),pu=isPunt(),j=L=>L.map(c=>CL[c]).join(', ');
+ let h=`<div><h4>Woher kommt sein Rang?</h4><div class="zg">${CATS.map(c=>`<span class="${on(c)?'':'off'}" style="background:${zCol(z[c])}">${CL[c]}<b>${sg(z[c],1)}</b></span>`).join('')}</div><p>${U.length?`Hebt ihn: <b>${j(U)}</b>.`:'Keine Kategorie hebt ihn klar.'}${D.length?` Drückt ihn: <b>${j(D)}</b>.`:''}</p></div>`;
+ // Ränge: eigene, Hashtag (nur auf diesem Gerät), Yahoo
+ const row=(l,a,b)=>`<tr><td>${l}</td>${pu?`<td><b>${a??'–'}</b></td>`:''}<td><b>${b??'–'}</b></td></tr>`,ht=htRow(p.n,'ros'),h14=htRow(p.n,'s14'),mk=window.MARKET?.R?.[p.n],md=String(window.MARKET?.date||'').replace(/\d{4}$/,'');
+ h+=`<div><table class="rks"><thead><tr><th>Rang</th>${pu?'<th>Dein Punt</th>':''}<th>9-Cat</th></tr></thead><tbody>${row('Unser Rang, Rest der Saison',ros()[p.n],ros9()[p.n])}${ht||h14?row('Unser Rang, pro Spiel',rkPg('ros',S.w)[p.n],rkPg('ros',W9)[p.n]):''}${ht?row(`Hashtag pro Spiel <small>(${dd(HT.ros.d)})</small>`,ht.w,ht.r):''}${h14?row(`Hashtag 14 Tage <small>(${dd(HT.s14.d)})</small>`,h14.w,h14.r):''}${mk?row(`Yahoo bisher <small>(${md})</small>`,null,mk[2]||null)+row(`Yahoo vor der Saison`,null,mk[0]||null):''}</tbody></table></div>`;
+ const t=minTrend(p.n),m=matesOf(p.n),L=[];
+ if(t){L.push(trendTxt(t));if(t.st)L.push('Er steht neu in der Startelf.');if(t.back)L.push(`Er ist selbst erst zurück, nach ${t.back} verpassten Spielen.`);if(t.d>=4)L.push(`<span class="muted">Von solchen Anstiegen blieb in den letzten zwei Saisons im Schnitt ${t.st?'rund zwei Drittel':'gut die Hälfte'}.</span>`)}
+ if(L.length)h+=`<div><h4>Spielt er mehr oder weniger?</h4>${L.map(x=>`<p>${x}</p>`).join('')}</div>`;
+ if(PCX(p.n))h+=`<div><h4>Wer fehlt bei ${esc(team(p))}?</h4>${m.out.length?m.out.map(o=>`<p><b>${esc(o.n)}</b>, ${outWhen(o)}${Math.abs(o.dm)>=1?`. Ohne ihn spielt ${esc(p.n.split(' ').slice(1).join(' ')||p.n)} ${sg(o.dm,1)} Min. (${o.k} Spiele)`:''}</p>`).join(''):'<p>Laut Verletzungsliste niemand mit grösserer Rolle.</p>'}${m.back.map(o=>`<p>Wieder da: <b>${esc(o.n)}</b>, seit ${o.s} ${o.s===1?'Spiel':'Spielen'}, vorher ${o.g} verpasst</p>`).join('')}</div>`;
+ e.innerHTML=h}
+// ---------- Hashtag-Tabelle: selbst eingefügt, nur auf diesem Gerät (Abo-Zahlen, nie hochladen) ----------
+const HTK='trade-labor-hashtag';let HT={},HTC={};try{HT=JSON.parse(localStorage.getItem(HTK)||'{}')||{}}catch(e){}
+function htParse(t){const n='(\\d+(?:\\.\\d+)?|\\.\\d+)',pc=n+'\\s*\\(\\s*'+n+'\\s*/\\s*'+n+'\\s*\\)',P='(?:PG|SG|SF|PF|C)',rx=new RegExp('(?<![\\d.])(\\d{1,3})\\s+(\\p{L}[\\p{L}\\p{M}.\'’ \\u00a0-]*?)\\s+(?:(?:GTD|OUT|OFS|INJ|DTD|SUSP|O|Q|P|D)\\s+)?'+P+'(?:\\s*,\\s*'+P+')*\\s+[A-Z]{2,3}\\s+(\\d+)\\s+'+[n,pc,pc,n,n,n,n,n,n,n].join('\\s+')+'\\s+(-?\\d+(?:\\.\\d+)?)','gu'),R={};let k=0,bad=0,m;
+ while(m=rx.exec(t)){const [,rk,nm,gp,min,,fgm,fga,,ftm,fta,tpm,pts,reb,ast,stl,blk,to]=m,x=[+rk,+gp,+min,+fgm,+fga,+ftm,+fta,+tpm,+pts,+reb,+ast,+stl,+blk,+to];if(Math.abs(2*x[3]+x[5]+x[7]-x[8])>.6||x[2]>48)bad++;R[nk(nm)]=x;k++}
+ return {R,k,bad,kind:/Short-term Projections/i.test(t)?'s14':/Rest-of-Season Projections/i.test(t)?'ros':null}}
+function htRanks(kind){const T=HT[kind];if(!T)return null;if(HTC[kind])return HTC[kind];const L=Object.entries(T.R).map(([k,a])=>({p:{n:k},x:Object.fromEntries(SK.map((c,i)=>[c,a[3+i]])),g:1,m:a[2]}));zPool(L);return HTC[kind]={w:rkRank(L,Object.fromEntries(CATS.map(c=>[c,+S.w[c]])),'pg'),L}}
+const htRow=(n,kind)=>{const a=HT[kind]?.R[nk(n)];return a?{r:a[0],w:htRanks(kind).w[nk(n)],a}:null};
+const htTxt=n=>{const x=htRow(n,'ros');return x?`Hashtag ${isPunt()?x.w:x.r}`:''};
+const rkPg=(per,w)=>{const k='pg'+per+CATS.map(c=>w[c]).join();return RKC[k]||(RKC[k]=rkRank(rkRows(per),w,'pg'))};
+function renderHt(){const L=[['ros','Rest of Season'],['s14','STREAM14']].filter(x=>HT[x[0]]);document.getElementById('htstate').innerHTML=L.length?L.map(([k,l])=>`<b>${l}</b>: ${Object.keys(HT[k].R).length} Spieler, eingefügt am ${dd(HT[k].d)}`).join('<br>'):'Noch keine Tabelle eingefügt.';document.getElementById('htdel').hidden=!L.length}
+function bindHt(){const g=id=>document.getElementById(id),say=t=>g('htmsg').textContent=t,put=()=>{try{localStorage.setItem(HTK,JSON.stringify(HT));return true}catch(e){return false}};
+ // Eingefügten Text direkt lesen, nicht ins Feld schreiben: tausende Zeilen in einem Textfeld blockieren den Browser auf dem Handy
+ const read=t=>{const {R,k,bad,kind}=htParse(t);g('httext').value='';
+  if(k<50||bad>k*.1)return say(k?`Nur ${k} Spieler${bad?`, davon ${bad} mit unpassenden Zahlen,`:''} erkannt. Kopiere die ganze Hashtag-Seite mit allen Spalten und versuch es nochmals.`:'Ich erkenne keine Hashtag-Tabelle. Kopiere die ganze Seite mit allen Spalten und versuch es nochmals.');
+  const kd=kind||g('htkind').value,miss=BASE.filter(p=>ros()[p.n]<=150&&!R[nk(p.n)]).length;HT[kd]={d:new Date().toLocaleDateString('sv-SE'),R};HTC={};const ok=put();renderHt();changed();say(`${Object.keys(R).length} Spieler gelesen (${kd==='ros'?'Rest of Season':'STREAM14'}).${miss?` ${miss} unserer Top 150 fehlen darin.`:''}${ok?'':' Speichern auf diesem Gerät ging nicht, nach dem Neuladen ist die Tabelle weg.'}`)};
+ g('httext').onpaste=e=>{const t=e.clipboardData?.getData('text/plain');if(t){e.preventDefault();say('Wird gelesen …');setTimeout(()=>read(t),30)}};
+ g('httext').oninput=e=>{const t=e.target.value;if(t.length>200)read(t)};
+ g('htdel').onclick=()=>{HT={};HTC={};try{localStorage.removeItem(HTK)}catch(e){}renderHt();changed();say('Gelöscht.')};renderHt()}
+// ---------- Wer steigt gerade ----------
+function risers(){const N=nowRanks(),by=new Map(BASE.map(p=>[nk(p.n),p])),L=[];
+ for(const c of window.PCOMP_RAW||[]){const t=minTrend(c.name);if(!t||t.d<4||t.now<20||outOf(c.name))continue;const p=by.get(nk(c.name))||null;if(p&&(isOut(p)||retFuture(p)))continue;L.push({n:p?p.n:c.name,p,t,o:p?owner0(p):null,v:p?N[p.n].v:-99,rk:p?N[p.n].rk:null})}
+ return L.sort((a,b)=>b.v-a.v||b.t.d-a.t.d)}
+function renderRise(){const g=id=>document.getElementById(id);if(g('v-spieler').hidden||g('p-rise').hidden)return;
+ const f=g('risef').value,A=risers().filter(x=>f==='all'||(f==='free'?x.o===-1||x.o===null:x.o===ME)),L=A.slice(0,UI.rilim||12);
+ g('riseout').innerHTML=!window.PCOMP_RAW||!RMIN()?'<p class="muted">Noch keine Live-Daten.</p>':L.map(x=>{const m=matesOf(x.n),W=[];
+  if(x.t.st)W.push('Neu in der Startelf.');if(x.t.back)W.push(`Selbst zurück nach ${x.t.back} verpassten Spielen.`);
+  // Nur wer in den letzten 30 Tagen noch spielte: lange Fehlende erklären keinen neuen Anstieg
+  const O=m.out.filter(o=>o.g30>0&&o.m>=20).sort((a,b)=>b.dm-a.dm||b.m-a.m).slice(0,2);if(O.length)W.push(`Es ${O.length>1?'fehlen':'fehlt'} ${O.map(o=>`${esc(o.n)} (${outWhen(o)})`).join(' und ')}.`);
+  if(!W.length)W.push('Kein neuer Ausfall und kein Startplatz als Grund erkennbar.');
+  const back=O.filter(soonBack),warn=back.length?`${back.map(o=>esc(o.n)).join(' und ')} ${back.length>1?'kommen':'kommt'} wohl in den nächsten 14 Tagen zurück, dann sinken die Minuten eher wieder.`:'';
+  return `<div class="brow"><div><span class="nm">${esc(x.n)}</span><span class="sb">${esc(x.t.c.team)}</span><span class="gn">${sg(Math.round(x.t.now)-Math.round(x.t.before))} Min.: ${Math.round(x.t.now)} statt ${Math.round(x.t.before)}</span><span class="sb">${W.join(' ')}</span>${warn?`<span class="ot sb">${warn}</span>`:''}</div><div class="brt">${x.rk?`<span class="rk">${x.rk}</span><span class="sb">Rang 14 Tage</span>`:''}${ownPill(x)}</div></div>`}).join('')||`<p class="muted">${f==='me'?'Bei deinen Spielern':f==='free'?'Bei freien Spielern':'Im Moment'} steigen die Minuten gerade nirgends klar.</p>`;
+ const b=g('risemore');b.hidden=L.length>=A.length;b.textContent=`Weitere anzeigen (${L.length} von ${A.length})`}
 function psDraw(){const {p,g,all}=PS,pl=g.filter(x=>x.min>0),v=V[p.n];let h=`<table><thead><tr><th></th>${PSH.map(k=>`<th>${k==='min'?'MIN':CL[k]}</th>`).join('')}</tr></thead><tbody>`;
  if(pl.length>5)h+=psAvg('Letzte 5',pl.slice(0,5));if(pl.length>10)h+=psAvg('Letzte 10',pl.slice(0,10));h+=psAvg(`Saison (${pl.length})`,pl);
- if(v?.proj)h+=psRow('Prognose',v.stN,'av pr');
+ if(v?.proj)h+=psRow('Prognose',{...v.stN,min:PMN14[p.n]},'av pr');const ha=HT.s14?.R[nk(p.n)]?['14 T.',HT.s14.R[nk(p.n)]]:HT.ros?.R[nk(p.n)]?['Saison',HT.ros.R[nk(p.n)]]:null;if(ha)h+=psRow(`Hashtag ${ha[0]}`,{min:ha[1][2],...Object.fromEntries(SK.map((k,i)=>[k,ha[1][3+i]]))},'av');
  // verpasste Spiele am Stück zusammenfassen
  let shown=0,i=0;while(i<g.length&&(all||shown<10)){const x=g[i];
   if(x.min>0){h+=`<tr><td><b>${dd(x.game_date)}</b> ${esc(x.opp)}</td><td>${Math.round(x.min)}</td><td>${x.fgm}/${x.fga}</td><td>${x.ftm}/${x.fta}</td>${['tpm','pts','reb','ast','stl','blk','tov'].map(k=>`<td>${x[k]??0}</td>`).join('')}</tr>`;shown++;i++;continue}
@@ -1730,8 +1805,8 @@ function psDraw(){const {p,g,all}=PS,pl=g.filter(x=>x.min>0),v=V[p.n];let h=`<ta
  document.getElementById('pslog').innerHTML=g.length?h+'</tbody></table>':'<p class="muted" style="padding:0 22px">Für ihn gibt es diese Saison noch keine Spiele.</p>';
  document.getElementById('psmore').hidden=i>=g.length}
 async function openStats(n){const p=BY[n];if(!p)return;const d=document.getElementById('pstats'),L=document.getElementById('pslog');PS={p,g:[],all:false};
- document.getElementById('pstitle').textContent=n;document.getElementById('psinfo').textContent=[team(p),posT(p),owner0(p)<0?'Free Agent':TEAMS[owner0(p)],`Dein Rang ${ros()[n]} (${rankOf().replace('Ohne','ohne')})`,isPunt()?`9-Cat ${ros9()[n]}`:'',playTxt(p),outTxt(p)].filter(Boolean).join(' · ');
- document.getElementById('psmore').hidden=true;L.innerHTML='<p class="muted" style="padding:0 22px">Spiele werden geladen …</p>';if(!d.open)d.showModal();d.scrollTop=0;
+ document.getElementById('pstitle').textContent=n;document.getElementById('psinfo').textContent=[team(p),posT(p),owner0(p)<0?'Free Agent':TEAMS[owner0(p)],playTxt(p),outTxt(p)].filter(Boolean).join(' · ');
+ whyDraw(p);document.getElementById('psmore').hidden=true;L.innerHTML='<p class="muted" style="padding:0 22px">Spiele werden geladen …</p>';if(!d.open)d.showModal();d.scrollTop=0;
  try{const g=await psLoad(p);if(PS.p!==p)return;PS.g=g;psDraw()}catch(e){if(PS.p===p)L.innerHTML='<p class="muted" style="padding:0 22px">Die Spiele konnten nicht geladen werden. Prüf die Verbindung und tipp den Namen nochmals an.</p>'}}
 // Jeder ausgeschriebene Spielername auf der Seite wird antippbar, ausser in Knöpfen, Auswahllisten und Links
 function linkNames(){
@@ -1854,8 +1929,8 @@ function tips(){
 }
 
 // ---------- flow ----------
-function recalc(){AVC={};STDC={};MKC={};calcValues();BASEC=compute(null);SEAC=null;SIM=null;NOWC=null;ROSC=null;SQC=null;SIMC=null;TSC={};tsRun++;vtRun++;RKC={};PWC={};pwRun++;FAR=null;faRun++;faOn=false;}
-function renderAll(){renderFinderSet();renderKPIs();renderNow();renderTodo();if(!document.getElementById('v-saison').hidden){renderSeason();renderSim()}renderOverview();renderTradeLists();renderFav();renderMust();renderTrade();renderVt();renderStreaming();renderPlan();renderPlayers();renderRank();renderPower();renderInj();renderBoost();renderParams();tips();document.getElementById('exp').value=JSON.stringify(S);}
+function recalc(){AVC={};STDC={};MKC={};calcValues();BASEC=compute(null);SEAC=null;SIM=null;NOWC=null;ROSC=null;SQC=null;SIMC=null;TSC={};tsRun++;vtRun++;RKC={};HTC={};PWC={};pwRun++;FAR=null;faRun++;faOn=false;}
+function renderAll(){renderFinderSet();renderKPIs();renderNow();renderTodo();if(!document.getElementById('v-saison').hidden){renderSeason();renderSim()}renderOverview();renderTradeLists();renderFav();renderMust();renderTrade();renderVt();renderStreaming();renderPlan();renderPlayers();renderRank();renderRise();renderPower();renderInj();renderBoost();renderParams();tips();document.getElementById('exp').value=JSON.stringify(S);}
 function changed(){save();recalc();renderAll();if(faOpen())runFa();else faSoon();snap()}
 function snap(){window.claude?.hot?.snapshot?.(()=>({UI}))}
 function show(){const h=(location.hash||'#matchups').slice(1),ok=['matchups','saison','trade','streaming','plan','spieler','verletzungen','parameter','daten'];const t=ok.includes(h)?h:'matchups';
@@ -1868,7 +1943,7 @@ function bind(){
  const setTm=v=>{UI.tmode=v;finderRun++;document.getElementById('fcard').hidden=true;document.getElementById('fstatus').textContent='';renderTrade();snap()};
  document.querySelector('.seg.tm').onclick=e=>{const v=e.target.closest('[data-tm]')?.dataset.tm;if(v)setTm(v)};document.getElementById('tside').onclick=e=>{const v=e.target.closest('[data-sd]')?.dataset.sd;if(v){UI.side=v;renderTrade();snap()}};document.getElementById('fmode').onchange=e=>setTm(e.target.value);
  bindMust();
- bindRank();
+ bindRank();bindHt();
  addEventListener('hashchange',()=>{show();scrollTo(0,0)});
  document.getElementById('ednew').onclick=showEditor;
  document.getElementById('seed').onchange=e=>{S.seed=+e.target.value;changed()};
