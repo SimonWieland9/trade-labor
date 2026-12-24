@@ -612,14 +612,14 @@ ul.tips li{break-inside:avoid;padding:0 0 18px;max-width:64ch}ul.tips li b:first
   </div>
   <div class="card f"><h3>Verfügbarkeit und Fairness</h3>
    <label for="pb2b">Rest-Pausen am 2. Abend eines Back-to-backs</label><select id="pb2b"><option value="1">pro Spieler aus den NBA-Boxscores (Backtest 21.12.)</option><option value="0">nicht berücksichtigen</option></select>
-   <label for="ptank">Schonung am Saisonende ab 15. März, Stärke in % des Effekts der Vorsaison (0 = aus; Standard 75, weil die neuen Tank-Regeln ihn wohl abschwächen)</label><input type="number" id="ptank" min="0" max="150" step="5">
+   <label for="ptank">Schonung am Saisonende ab 15. März, Stärke in % des Effekts der letzten sechs Saisons (0 = aus; Standard 75, weil die neuen Tank-Regeln ihn wohl abschwächen)</label><input type="number" id="ptank" min="0" max="150" step="5">
    <label for="poutpo">Verletzte ohne Rückkehrdatum: Chance in den Playoffs, %</label><input type="number" id="poutpo" min="0" max="100">
    <label for="ppool">Spielerpool für z-Werte (12 Teams × 13)</label><input type="number" id="ppool">
    <label for="pavail">Standard-Verfügbarkeit, falls keine Spielzahlen bekannt, %</label><input type="number" id="pavail">
    <label for="ptrend">Minuten-Trend, nur für gespeicherte Daten ohne Einzelteile (0 = aus, 1 = voll nach letzten 30 Tagen)</label><input type="number" id="ptrend" step="0.1">
    <label for="pfair">Trade realistisch, wenn der Partner höchstens so viel Marktwert verliert (Rang 30 = 51, Rang 60 = 26)</label><input type="number" id="pfair" step="1">
   </div>
-  <div class="card"><h3>Unsicherheit</h3><p class="muted">Streuung pro Woche als Variationskoeffizient, bei FG% und FT% als Standardabweichung. Standardwerte gemessen am 21.12. mit allen Wochen der Vorsaison: echte Wochensummen gegen die Erwartung davor, inklusive verpasster Spiele.</p><div id="cvs" class="cv"></div></div>
+  <div class="card"><h3>Unsicherheit</h3><p class="muted">Streuung pro Woche als Variationskoeffizient, bei FG% und FT% als Standardabweichung. Standardwerte geprüft am 24.12. mit Wochen aus 15 Saisons: echte Wochensummen gegen die Erwartung davor, inklusive verpasster Spiele.</p><div id="cvs" class="cv"></div></div>
  </div>
  <p class="muted">Alles wird in diesem Browser gespeichert und bleibt auch nach einer Datenaktualisierung erhalten.</p>
 </section>
@@ -635,9 +635,9 @@ ul.tips li{break-inside:avoid;padding:0 0 18px;max-width:64ch}ul.tips li b:first
  <div class="card"><h3>Wie gut lag das Modell?</h3><p class="muted">Jeden Morgen speichert die Seite ihre Prognose pro Spiel. Nach 7 Tagen wird sie mit den echten Spielen verglichen, zusammen mit dem einfachen Saisonschnitt als Massstab. Fehler 0 wäre perfekt, 1 so gut wie raten.</p><div id="evalout" class="muted">Noch keine abgeschlossene Woche. Die erste Abrechnung kommt am 30.12.</div></div>
  <div class="card"><h3>So rechnet das Modell</h3>
  <ul class="tips">
-  <li>Projektion pro Spiel: Werte pro Minute aus laufender Saison, Vorsaison und letzten 30 Tagen, mal die erwarteten Minuten. Die Gewichte stehen unter Parameter.</li>
+  <li>Projektion pro Spiel: Werte pro Minute aus laufender Saison, Vorsaison und letzten 30 Tagen, mal die erwarteten Minuten. Die jüngste Form zählt bei Punkten, Rebounds und Assists stärker als bei den Quoten. Die Gewichte stehen unter Parameter.</li>
   <li>z-Werte gegen die besten Spieler des Pools, FG% und FT% nach Wurfvolumen gewichtet.</li>
-  <li>Jeder Playoff-Tag wird einzeln aufgestellt: die besten Spieler mit Spiel auf die 10 Positionsplätze (PG, SG, G, SF, PF, F, C, C, Util, Util).</li>
+  <li>Jeder Playoff-Tag wird einzeln aufgestellt: die besten Spieler mit Spiel auf die 10 Positionsplätze (PG, SG, G, SF, PF, F, C, C, Util, Util). Wer an vollen Tagen auf der Bank sitzt, zählt mit der Chance, dass vor ihm jemand ausfällt.</li>
   <li>Siegchance pro Kategorie über eine Normalverteilung der Wochensummen. Matchup gewonnen ab 5 Kategorien, bei Gleichstand gewinnt der höhere Seed.</li>
   <li>Alle Teams werden gleich gerechnet: tägliche beste Aufstellung und Streaming mit denselben Plätzen und Adds. So ergänzen sich die Siegchancen von A gegen B und B gegen A zu 100 %.</li>
  </ul></div>
@@ -697,13 +697,13 @@ const WEEK=d=>d<'2027-03-22'?0:d<'2027-03-29'?1:2;
 const NBA=Object.keys(window.GAMES).sort();
 const SL=['PG','SG','G','SF','PF','F','C','C','UT','UT'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const DEF={w:{fg:1,ft:1,tpm:1,pts:1,reb:1,ast:1,stl:1,blk:1,to:1},pool:156,avail:90,trend:0,pw:{cur:1,prev:.4,l30:.15},mrec:.4,regf:1,projv:3,mkt:3,slots:1,adds:4,
- cv:{tpm:.18,pts:.135,reb:.135,ast:.155,stl:.19,blk:.26,to:.16},sdfg:.023,sdft:.037,opps:STORD.filter(i=>i!==ME).slice(0,4),drop:{},nt:{},ov:{},roster:13,addlag:1,seed:Math.max(1,Math.min(8,STORD.indexOf(ME)+1||8))};
+const DEF={w:{fg:1,ft:1,tpm:1,pts:1,reb:1,ast:1,stl:1,blk:1,to:1},pool:156,avail:90,trend:0,pw:{cur:1,prev:.4,l30:.3},mrec:.4,regf:1,projv:4,mkt:3,slots:1,adds:4,
+ cv:{tpm:.18,pts:.135,reb:.135,ast:.155,stl:.19,blk:.23,to:.16},sdfg:.023,sdft:.037,opps:STORD.filter(i=>i!==ME).slice(0,4),drop:{},nt:{},ov:{},roster:13,addlag:1,seed:Math.max(1,Math.min(8,STORD.indexOf(ME)+1||8))};
 const KEY='trade-labor-v1:'+TEAMS[ME],OLDKEY='trade-labor-v1';
 let S, UI={tab:'matchups',partner:5,give:[],get:[],fa:'',fadrop:'',pweek:0,popp:3};
 const clone=o=>JSON.parse(JSON.stringify(o));
 // Einstellungen pro Team und Browser. Ältere Version speicherte ohne Teamnamen: einmalig übernehmen.
-function load(){try{let raw=localStorage.getItem(KEY);if(!raw&&localStorage.getItem(OLDKEY)){raw=localStorage.getItem(OLDKEY);localStorage.setItem(KEY,raw);localStorage.removeItem(OLDKEY)}const s=JSON.parse(raw||'null');if(s){if((s.projv||0)<2){delete s.pw;delete s.mrec;delete s.regk}if((s.projv||0)<3){delete s.cv;delete s.sdfg;delete s.sdft}s.projv=3;return Object.assign(clone(DEF),s)}}catch(e){}return clone(DEF)}
+function load(){try{let raw=localStorage.getItem(KEY);if(!raw&&localStorage.getItem(OLDKEY)){raw=localStorage.getItem(OLDKEY);localStorage.setItem(KEY,raw);localStorage.removeItem(OLDKEY)}const s=JSON.parse(raw||'null');if(s){if((s.projv||0)<2){delete s.pw;delete s.mrec;delete s.regk}if((s.projv||0)<3){delete s.cv;delete s.sdfg;delete s.sdft}if((s.projv||0)<4){/* neue Skala letzte 30 Tage und Streuung Blocks, eigene Werte bleiben */if(s.pw)s.pw.l30=Math.min(2,+(s.pw.l30*2).toFixed(2));if(s.cv?.blk===.26)s.cv.blk=.23}s.projv=4;return Object.assign(clone(DEF),s)}}catch(e){}return clone(DEF)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
 const BASE=window.PLAYERS.map(r=>({n:r[0],t:r[1],o:r[2],s:r[3],st:{fgm:r[4],fga:r[5],ftm:r[6],fta:r[7],tpm:r[8],pts:r[9],reb:r[10],ast:r[11],stl:r[12],blk:r[13],to:r[14]},ms:r[15],ml:r[16]>0||!(r[15]>0)?r[16]:r[15],// ohne Spiel in den letzten 30 Tagen liefert Yahoo 0: dann Saisonminuten
@@ -744,11 +744,11 @@ let PFM=null;const PF=p=>{if(!PFM){PFM={};for(const x of window.PFORM_RAW||[])PF
 const QLG=.12,playsOn=(t,d)=>((window.DAYS||{})[d]||(window.SEASON?.REGDAYS||{})[d]||[]).includes(t);
 function b2bF(p,d){if(S.b2b===0)return 1;const f=PF(p);if(!f||!f.b2b_n)return 1;if(!playsOn(team(p),addD(d,-1)))return 1;
  const q=(f.b2b_m+8*QLG)/(f.b2b_n+8);return Math.max(0,Math.min(1.05,(1-q)/(1-QLG)))}
-// Saisonende: Vorsaison 15.3.-12.4. fehlten Stammspieler von Teams unter 35 % Siegen in 62 % der Spiele (vorher 22 %),
-// Mitte 29 % (vorher 18 %), Top-Teams 19 % (vorher 14 %). Faktor auf die Verfügbarkeit, Siegquote mit 10 Spielen zu 50 % gezogen.
+// Saisonende: Anteil gespielter Spiele 15.3.-4.4. (nur die Playoff-Wochen, ohne die letzte NBA-Woche) im Vergleich zu vorher, Stammspieler ab 20 Minuten,
+// Saisons 2020-21 bis 2025-26: Teams unter 30 % Siegen x 0,77, um 40 % x 0,85, um 50 % x 0,94, ab 60 % x 0,97. Vorher war die letzte Woche mitgezählt, darum zu streng.
 let TWP=null;const teamWp=t=>{if(!TWP){TWP={};for(const x of window.TEAMWP_RAW||[])TWP[x.team]=(x.w+5)/(x.gp+10)}return TWP[t]};
 const lerp=(x,x0,x1,y0,y1)=>y0+(y1-y0)*Math.max(0,Math.min(1,(x-x0)/(x1-x0)));
-function endF(p,d){const k=(S.tankp??75)/100;if(!k||d<'2027-03-15')return 1;const w=teamWp(team(p));if(w===undefined)return 1;const f=w<.45?lerp(w,.25,.45,.49,.86):lerp(w,.45,.7,.86,.91);return Math.max(0,1-k*(1-f))}
+function endF(p,d){const k=(S.tankp??75)/100;if(!k||d<'2027-03-15')return 1;const w=teamWp(team(p));if(w===undefined)return 1;const f=w<.4?lerp(w,.3,.4,.77,.85):w<.5?lerp(w,.4,.5,.85,.94):lerp(w,.5,.6,.94,.97);return Math.max(0,1-k*(1-f))}
 // Verfügbarkeit an einem Tag (0..1)
 // Status: CBS (aktueller) vor Yahoo
 const stOf=p=>INJS[nk(p.n)]||p.s;
@@ -789,10 +789,10 @@ function boostAt(p,d){if(S.ibst===0)return null;const L=IB()[nk(p.n)];if(!L||S.o
  return o}
 // Lange fehlender Mitspieler ist wieder da: sein Fehlen steckt im Saisonschnitt des Profiteurs und muss wieder raus.
 // e = (Fehl-Chance nach der Rückkehr) - (Anteil der Spiele ohne ihn im Schnitt), Abzug = e x Zuwachs. Nur ab 10 verpassten Spielen dieser Saison
-// (s_out/s_with), nur der grösste Rückkehrer (sonst doppelt gezählt), höchstens 8 Minuten. RETF = halber Abzug: Backtest 21.12. (14 Tage nach der Rückkehr) 2024-25 Minuten -1 %, Punkte -2 % (244 Fälle), 2025-26 unverändert (384 Fälle); voller Abzug schadet 2025-26.
+// (s_out/s_with), nur der grösste Rückkehrer (sonst doppelt gezählt), höchstens 8 Minuten. RETF = 30 % des Abzugs: Backtest 24.12. über 15 Saisons, die Mitspieler geben nach der Rückkehr weniger ab als früher angenommen (50 %).
 // Nach einer Pause von 10+ Spielen verpassen Stammspieler in den nächsten 25 Spielen rund 25 % (2024-25 und 2025-26, je rund 50 Fälle).
-const RETMISS=.25,RETF=.5;
-const curShare=p=>{const C=COMP?.[p.n],c=C?.[0],v=C?.[1];if(!c||!c[0]||!v||!v[0])return 1;const w=S.pw||DEF.pw,a=(w.cur+w.l30)*c[0]*c[1],b=w.prev*(PREVC.pts/.4)*v[0]*v[1];return a+b>0?a/(a+b):1};
+const RETMISS=.25,RETF=.3;
+const curShare=p=>{const C=COMP?.[p.n],c=C?.[0],v=C?.[1];if(!c||!c[0]||!v||!v[0])return 1;const w=S.pw||DEF.pw,a=(w.cur+w.l30*L30C.pts/.3)*c[0]*c[1],b=w.prev*(PREVC.pts/.4)*v[0]*v[1];return a+b>0?a/(a+b):1};
 function returnCut(p,d,L=IB()[nk(p.n)]){if(!L||S.ibst===0)return null;let best=null;
  for(const r of L){if(!(r.s_out>=10))continue;const x=xP(r.xname);if(!x||team(x)!==team(p))continue;
   const ret=retOf(x),out=OUTS.includes(stOf(x))||ret>TODAY;if(stOf(x)==='OFS'||(out&&(!ret||d<ret)))continue;
@@ -817,9 +817,9 @@ const restNote=p=>{if(S.b2b===0)return '';const f=PF(p);if(!f||!f.b2b_n)return '
 const owner0=p=>{const o=S.ov[p.n]?.o;return o===undefined||o===null||o===''?p.o:+o};
 // ---------- Projektion ----------
 // Pro Minute: gewichtete Summe aus Saison, letzten 30 Tagen und Vorsaison, plus S.regk Minuten Liga-Schnitt (zieht kleine Stichproben zur Mitte).
-// Minuten pro Spiel: Mischung aus Saison und letzten 7 Tagen (aus den NBA-Boxscores; fehlen die, letzte 30 Tage). Ergebnis = Rate × Minuten.
-// Schutz vor kleinen Stichproben pro Kategorie: Werte aus dem Backtest 21.12. (14-Tage-Prognosen, 968 Fälle). S.regf skaliert alle.
-// Ohne Vorsaison (Rookies) zählen die letzten 30 Tage 1,5-mal, weil junge Spieler sich in der Saison meist steigern.
+// Minuten pro Spiel: Mischung aus Saison, letzten 7 und letzten 30 Tagen (aus den NBA-Boxscores). Ergebnis = Rate × Minuten.
+// Schutz vor kleinen Stichproben pro Kategorie: Backtest 24.12. (Werte gelernt auf 2011-12 bis 2018-19, geprüft auf 2019-20 bis 2026-27). S.regf skaliert alle.
+// Prognosefehler auf den Prüfsaisons gegen die alten Gewichte: nächste 14 Tage, später und Playoff-Wochen je etwas tiefer, siehe PR.
 const SK=['fgm','fga','ftm','fta','tpm','pts','reb','ast','stl','blk','to'];
 // Ohne Yahoo-Splits: Saison, Vorsaison und letzte 30 Tage aus den eigenen NBA-Boxscores (Supabase player_comp, alle 3 Stunden neu).
 // Dazu gespielte Spiele, Teamspiele und Spiele der Vorsaison für die Gesundheit, im Notbetrieb auch das aktuelle Team.
@@ -832,9 +832,11 @@ const COMP=(()=>{const R=window.PCOMP_RAW;if(!R||!R.length)return window.COMP||n
   if(own){if(x.team)p.t=x.team;out[p.n]=[seg(x,'','',x.gp,x.min),seg(x,'p','',x.pgp,x.pmin),seg(x,'','30',x.gp30,x.min30)]}}
  return out})();
 let LGR=null;
-// Vorsaison-Gewicht pro Kategorie relativ zum Regler (Regler 0,4 = diese Werte). Backtest 21.12. in beiden Saisons: Punkte/Rebounds/Assists ändern sich von Saison zu Saison stärker als Quoten, Steals und Blocks.
-const PREVC={fgm:.45,fga:.45,ftm:.3,fta:.3,tpm:.4,pts:.1,reb:.15,ast:.1,stl:.4,blk:.4,to:.25};
-const KCAT={fgm:150,fga:150,ftm:150,fta:150,tpm:150,pts:0,reb:0,ast:50,stl:400,blk:150,to:150};
+// Vorsaison-Gewicht pro Kategorie relativ zum Regler (Regler 0,4 = diese Werte). Punkte/Rebounds/Assists ändern sich von Saison zu Saison stärker als Quoten, Steals und Blocks.
+const PREVC={fgm:.45,fga:.45,ftm:.4,fta:.4,tpm:.3,pts:.2,reb:.25,ast:.2,stl:.6,blk:.4,to:.3};
+// Letzte 30 Tage pro Kategorie relativ zum Regler (Regler 0,3 = diese Werte): Rolle (Punkte, Rebounds, Assists) zählt stärker, FG% kaum.
+const L30C={fgm:.15,fga:.15,ftm:.3,fta:.3,tpm:.3,pts:.5,reb:.5,ast:.5,stl:.2,blk:.2,to:.2};
+const KCAT={fgm:150,fga:150,ftm:200,fta:200,tpm:50,pts:50,reb:0,ast:50,stl:400,blk:150,to:150};
 let RMINM=null;const RMIN=()=>{if(!RMINM&&window.RMIN_RAW){RMINM={};for(const x of window.RMIN_RAW)RMINM[nk(x.name)]=[x.gp,x.min]}return RMINM};
 function lgRates(){const T=Object.fromEntries(SK.map(k=>[k,0]));let M=0;
  for(const n in COMP){const c=COMP[n][0];if(!c||c[0]<10)continue;const m=c[0]*c[1];M+=m;SK.forEach((k,i)=>T[k]+=c[0]*c[2+i])}
@@ -848,19 +850,22 @@ const MRF=.375,mrecAt=d=>(S.mrec??.4)*(d&&d>=addD(TODAY,14)?MRF:1);
 let PRETM=null;const PRET=p=>{if(!PRETM){PRETM={};for(const x of window.PRET_RAW||[])PRETM[nk(x.name)]=x}return PRETM[nk(p.n)]||null};
 function retMins(p,m,pv,far){const r=PRET(p);if(!r||!(r.since<=10)||!(r.gap>=10))return m;const wpre=Math.min(1,(r.pre_n||0)/20),wp=pv&&pv[0]>0?.5*Math.min(1,pv[0]/40):0;
  if(wpre+wp<=0)return m;const mt=(wpre*(r.pre_m||0)+wp*(wp?pv[1]:0))/(wpre+wp),a=far?.5:.25;return Math.max(m,(1-a)*m+a*mt)}
-const KMIN=3;
+const KMIN=5;
+// Danach zählen die Minuten der letzten 30 Tage zu 30 % (nächste 14 Tage) bzw. 10 % (später), gekoppelt an den Regler der letzten 7 Tage (0,4 x 0,75 und 0,15 x 2/3).
+const M30N=.75,M30F=2/3;
 // Erwartete Minuten pro Spiel für den Rest der Saison (zum Anzeigen)
 let PMN={},PMN14={};const pMin=p=>PMN[p.n]||p.ms||0;
 function project(p,mrec=S.mrec,far=false){const C=COMP?.[p.n];if(!C)return null;if(!LGR)LGR=lgRates();
- const [c,pv,l]=C,w=S.pw||DEF.pw,wc=Math.max(.05,w.cur),parts=[[c,w.cur],[pv,w.prev],[l,(w.l30)*(pv?1:1.5)]];
+ const [c,pv,l]=C,w=S.pw||DEF.pw,wc=Math.max(.05,w.cur),parts=[[c,w.cur],[pv,w.prev],[l,w.l30]];
  let WM=0;const WT=Object.fromEntries(SK.map(k=>[k,0])),WK=Object.fromEntries(SK.map(k=>[k,0]));
- for(const [x,wi] of parts){if(!x||!x[0]||!wi)continue;const m=x[0]*x[1],isP=x===pv;WM+=wi/wc*m;SK.forEach((k,i)=>{const wk=isP?wi*PREVC[k]/.4:wi;WK[k]+=wk/wc*m;WT[k]+=wk/wc*x[0]*x[2+i]})}
+ for(const [x,wi] of parts){if(!x||!x[0]||!wi)continue;const m=x[0]*x[1],isP=x===pv,isL=x===l;WM+=wi/wc*m;SK.forEach((k,i)=>{const wk=isP?wi*PREVC[k]/.4:isL?wi*L30C[k]/.3:wi;WK[k]+=wk/wc*m;WT[k]+=wk/wc*x[0]*x[2+i]})}
  const rf=S.regf??1;if(WM<=0)return null;
  const r7=RMIN()?.[nk(p.n)],lm=r7&&r7[0]>=2?r7[1]:l&&l[0]>=3?l[1]:null,pm=pv&&pv[0]>0?pv[1]:0,
-  // Wenige Spiele diese Saison (Knueppel 1 Spiel, 6 Minuten): Saisonminuten mit 3 Spielen der Vorsaison mischen, falls dort 20+ Spiele.
+  // Wenige Spiele diese Saison (Knueppel 1 Spiel, 6 Minuten): Saisonminuten mit KMIN Spielen der Vorsaison mischen, falls dort 20+ Spiele.
   // Backtest 22.12. im ganzen Minutenmodell, Fehler bei 1-8 Spielen: 14 Tage -15 % (2025-26) / -12 % (2026-27), später -17 / -15 %; ab 16 Spielen fast 0.
   cm=c&&c[0]>0?(pv&&pv[0]>=20?(c[0]*c[1]+KMIN*pm)/(c[0]+KMIN):c[1]):null;
  let mins=lm!==null&&cm!==null?mrec*lm+(1-mrec)*cm:cm??lm??pm;
+ if(l&&l[0]>=3&&cm!==null){const b=Math.min(1,mrec*(far?M30F:M30N));mins=(1-b)*mins+b*l[1]}
  // Rollenwechsel (Start-Anteil letzte 3 Spiele weicht 50 %+ von der Saison ab): letzte 3 Spiele zählen 25 % (Backtest: Minutenfehler -5 bis -7 %)
  const f=PF(p);if(f&&f.m3!=null&&f.st3!=null&&f.ss!=null&&Math.abs(f.st3-f.ss)>=.5)mins=.75*mins+.25*f.m3;
  mins=retMins(p,mins,pv,far);(far?PMN:PMN14)[p.n]=mins;
@@ -921,6 +926,13 @@ function addTo(T,st,a){for(const k in st)T[k]+=st[k]*a;T.g+=a}
 // daily lineups -> weekly totals; returns {W:[3 totals], days:[{pl,match,active}]}
 // X = Zeitraum: Tage, Wochenzuordnung, wer an welchem Tag spielt (Standard: die drei Playoff-Wochen)
 const PCTX={dk:DK,wk:WEEK,nW:3,free0:true,plays:(p,di)=>V[p.n].days.includes(di),av:(p,di)=>avDay(p,DK[di]),avg:p=>avail(p)};
+// Bankspieler an vollen Tagen: fällt vor ihm jemand aus, rückt er nach. Gewicht = seine Verfügbarkeit x Chance, dass genug der Spieler fehlen,
+// deren Platz er übernehmen könnte (auch über Umstellen). Der zweite Bankspieler braucht zwei Ausfälle, der dritte drei.
+function benchIn(pl,match,av){const on=new Set(match.filter(i=>i>=0)),out=[];if(on.size===pl.length)return out;let r=0;
+ pl.forEach((p,j)=>{if(on.has(j))return;let D=[1];r++;
+  match.forEach((i,s)=>{if(i<0)return;const m=match.slice();m[s]=-1;if(!tryP(pl,j,m,{}))return;const q=1-Math.min(1,av(pl[i])),n=Array(D.length+1).fill(0);D.forEach((v,k)=>{n[k]+=v*(1-q);n[k+1]+=v*q});D=n});
+  const w=av(p)*D.slice(r).reduce((a,b)=>a+b,0);if(w>0)out.push([p,w])});
+ return out}
 function lineup(t,scn,X=PCTX){
  const ros=rosterOf(t,scn,X),key=keyOf(t);
  const W=Array.from({length:X.nW},ZERO),days=[];
@@ -929,6 +941,7 @@ function lineup(t,scn,X=PCTX){
   const match=SL.map(()=>-1),on=[];
   pl.forEach((p,i)=>{if(tryP(pl,i,match,{}))on.push(p)});
   for(const p of on)addTo(W[X.wk(d)],stD(p,d),X.av(p,di));
+  for(const [p,w] of benchIn(pl,match,p=>X.av(p,di)))addTo(W[X.wk(d)],stD(p,d),w);
   days.push({pl,match,on});
  });
  return {W,days};
@@ -1016,20 +1029,23 @@ const SWEEKS=(SEA?.WEEKS||[]).filter(w=>w.end>=TODAY).map(w=>w.pairs?w:{...w,pai
 // Liveresultat (Yahoo-Stat-IDs) in Summen umrechnen
 function liveT(st){if(!st)return null;const T=ZERO(),sp=(x)=>String(x||'0/0').split('/').map(Number);
  const [fgm,fga]=sp(st['9004003']),[ftm,fta]=sp(st['9007006']);Object.assign(T,{fgm,fga,ftm,fta,tpm:+st['10']||0,pts:+st['12']||0,reb:+st['15']||0,ast:+st['16']||0,stl:+st['17']||0,blk:+st['18']||0,to:+st['19']||0});return T}
-function weekCtx(i){const w=SWEEKS[i],t0=w.live?LIVEDAY:TODAY,from=w.start<t0?t0:w.start;
+// Stand von Team t in der laufenden Woche: Yahoo, eigene Eingabe (nur dein Matchup), sonst Schätzung aus den Boxscores. from = erster noch offener Tag
+function nowOf(i,t){const w=SWEEKS[i];if(!w||w.start>TODAY)return null;if(w.live){const T=liveT(w.live[TEAMS[t]]);return T&&{src:'yahoo',T,from:LIVEDAY}}
+ const o=oppOf(i,ME),m=o>=0&&(t===ME||t===o)?sdLive(i,o):sdBox(w);return m&&{src:m.src,T:m.now(t),to:m.to,from:addD(m.to,1)}}
+function weekCtx(i,t=ME){const w=SWEEKS[i],t0=nowOf(i,t)?.from||(w.live?LIVEDAY:TODAY),from=w.start<t0?t0:w.start;
  const dk=Object.keys(RD).filter(d=>d>=from&&d<=w.end).sort();
  return {dk,wk:()=>0,nW:1,plays:(p,di)=>(RD[dk[di]]||[]).includes(team(p)),
   av:(p,di)=>avDay(p,dk[di]),avg:p=>{if(!dk.length)return 0;let s=0;for(const d of dk)s+=avDay(p,d);return s/dk.length}}}
 let SEAC=null;
 function weekTeam(w,X,t,scn){const L=lineup(t,scn,X),st=(t===ME||S.oppstream!==false)?streamPlan(L,scn,keyOf(t),X):null;
-   let T=st?sumT(L.W[0],st.W[0]):L.W[0];const lv=liveT(w.live?.[TEAMS[t]]);if(lv){const pr=T;T=sumT(pr,lv);T.g=pr.g;T.vg=pr.g;T.p=pr}
+   let T=st?sumT(L.W[0],st.W[0]):L.W[0];const lv=nowOf(SWEEKS.indexOf(w),t);if(lv){const pr=T;T=sumT(pr,lv.T);T.g=pr.g;T.vg=pr.g;T.p=pr}
    return {T,L,st}}
 function seasonCalc(){
  if(SEAC)return SEAC;
  // Jede Woche wird erst gerechnet, wenn sie gebraucht wird: die Startseite braucht nur die laufende
- const R=[],one=(w,i)=>{const X=weekCtx(i),T={},D={};
-  for(let t=0;t<TEAMS.length;t++){const x=weekTeam(w,X,t,null);T[t]=x.T;D[t]={L:x.L,st:x.st,X}}
-  return {w,T,D,live:!!w.live}};
+ const R=[],one=(w,i)=>{const T={},D={};
+  for(let t=0;t<TEAMS.length;t++){const X=weekCtx(i,t),x=weekTeam(w,X,t,null);T[t]=x.T;D[t]={L:x.L,st:x.st,X}}
+  return {w,T,D,live:!!w.live,now:nowOf(i,ME)}};
  SWEEKS.forEach((w,i)=>{let x;Object.defineProperty(R,i,{enumerable:true,get:()=>x??=one(w,i)})});
  SEAC=R;return R}
 // Gegner dieser Woche: aus Yahoo, sonst deine Eingabe
@@ -1063,7 +1079,7 @@ function simPrep(R,PT){
  if(R.length)for(let i=missW();i>0;i--){const pr=window.YPAIRS?.[SWEEKS[0].week-i];W.push({rows:TEAMS.map((_,t)=>simRow(B[full].T[t])),v:0,pairs:pr||[],rest:pr?[]:[...Array(n).keys()]})}
  R.forEach((r,i)=>{let T=TEAMS.map((_,t)=>r.T[t]);
   // Laufende Woche ohne Zwischenstand: was schon gespielt ist, kennt die Seite nicht. Die ganze Woche zählt, der gespielte Teil aus dem Kader ohne Trade.
-  if(i===0&&!r.w.live&&r.w.start<TODAY){const rest=nGames(TODAY,r.w.end),all=nGames(r.w.start,r.w.end);
+  if(i===0&&!r.w.live&&r.w.start<TODAY&&!nowOf(0,0)){const rest=nGames(TODAY,r.w.end),all=nGames(r.w.start,r.w.end);
    if(rest>0)T=T.map((x,t)=>{const b=B[0].T[t],k=all/rest-1,o={};for(const q in ZERO())o[q]=x[q]+k*b[q];return o});else T=TEAMS.map((_,t)=>B[full].T[t])}
   W.push({rows:T.map(simRow),v:wkVar(r.w.start),...pairsOf(i)})});
  return {n,W,PO:PT?PT.map((L,w)=>({rows:L.map(simRow),v:wkVar(pwStart(w))})):null,base:TEAMS.map(nm=>parseRec(window.STANDINGS[nm]))}}
@@ -1131,7 +1147,7 @@ const verdict=x=>x>=.75?'<span class="pill good">sicher</span>':x>=.35?'<span cl
 // Anzeigetafel. on ist bereits escaped (oder eine Auswahl). now = [Kategorien du, Gegner] beim laufenden Stand
 function scoreBox(A,B,p,on,extra='',now=null){
  const E=CATS.reduce((a,c)=>a+p[c],0),P=pwin(p);
- return `<div class="score"><div class="t"><div><div class="tn">${esc(TEAMS[ME])}</div><div class="ts">${Math.round(A.g)} Einsätze${extra}</div></div><div class="sc">${now?`${now[0]}<s>:</s>${now[1]}<small>Stand jetzt, Prognose ${f1(E)} : ${f1(9-E)}</small>`:`${f1(E)}<s>:</s>${f1(9-E)}<small>Kategorien erwartet</small>`}</div><div><div class="tn">${on}</div><div class="ts">${Math.round(B.g)} Einsätze${extra}</div></div></div><div class="wp"><i style="width:${P*100}%"></i><i></i></div><div class="wl"><span>${pc(P)} Siegchance</span><span>${pc(1-P)}</span></div></div>`}
+ return `<div class="score"><div class="t"><div><div class="tn">${esc(TEAMS[ME])}</div><div class="ts">${Math.round(A.g)} Einsätze${extra}</div></div><div class="sc">${now?`${now[0]}<s>:</s>${now[1]}<small>${seasonCalc()[0]?.now?.src==='box'?'Stand geschätzt':'Stand jetzt'}, Prognose ${f1(E)} : ${f1(9-E)}</small>`:`${f1(E)}<s>:</s>${f1(9-E)}<small>Kategorien erwartet</small>`}</div><div><div class="tn">${on}</div><div class="ts">${Math.round(B.g)} Einsätze${extra}</div></div></div><div class="wp"><i style="width:${P*100}%"></i><i></i></div><div class="wl"><span>${pc(P)} Siegchance</span><span>${pc(1-P)}</span></div></div>`}
 // Eine Zeile pro Kategorie: dein Wert links, Gegner rechts. a0/b0 = Zwischenstand (klein darunter)
 const catRows=(A,B,p,a0,b0)=>CATS.map(c=>{const a=valS(A,c),b=valS(B,c),nw=T=>T?`<small>jetzt ${valN(T,c)}</small>`:'';return `<div class="duel"><b class="${p[c]<.5?'z':''}">${a}${nw(a0)}</b><div><div class="m"><strong>${CL[c]}</strong>${verdict(p[c])}<em>${pc(p[c])}</em></div>${bar(p[c])}</div><b class="${p[c]>=.5?'z':''}">${b}${nw(b0)}</b></div>`}).join('');
 const valN=(T,c)=>c==='fg'||c==='ft'?valS(T,c):Math.round(T[c]);
@@ -1280,7 +1296,7 @@ function simRuns(R,PT,live,then){const log=[],X=simPrep(R,PT);let b=0;const step
 const weekWin=(T,i,me=ME)=>{const o=oppOf(i,me),U=o>=0?[o]:TEAMS.map((_,t)=>t).filter(t=>t!==me),p={};CATS.forEach(c=>p[c]=0);let P=0;for(const u of U){const q=probs(T[me],T[u],zF(SWEEKS[i].start<TODAY?TODAY:SWEEKS[i].start));P+=pwin(q)/U.length;CATS.forEach(c=>p[c]+=q[c]/U.length)}return {P,p}};
 function seaTrade(scn,C,then,say,alive){const key=JSON.stringify(scn);if(TSC[key])return then(TSC[key]);const run=alive?0:++tsRun,live=alive||(()=>run===tsRun),ch=[ME,...(UI.give.length||UI.get.length?[UI.partner]:[])];
  prepSea(i=>say(`Woche ${i} von ${SWEEKS.length}`),live,()=>{const R=seasonCalc(),A=[];let i=0;
-  const step=()=>{if(!live())return;if(i<SWEEKS.length){const X=weekCtx(i),T={...R[i].T};for(const t of ch)T[t]=weekTeam(SWEEKS[i],X,t,scn).T;A.push({w:SWEEKS[i],T});i++;return setTimeout(step,0)}
+  const step=()=>{if(!live())return;if(i<SWEEKS.length){const T={...R[i].T};for(const t of ch)T[t]=weekTeam(SWEEKS[i],weekCtx(i,t),t,scn).T;A.push({w:SWEEKS[i],T});i++;return setTimeout(step,0)}
    const x=ch.map(t=>({b:R.map((y,k)=>weekWin(y.T,k,t)),a:A.map((y,k)=>weekWin(y.T,k,t)),sim:null}));then(x);
    const fin=()=>simRuns(A,poT(C),live,l1=>{const l0=SIMC,n=l0.length;ch.forEach((t,h)=>{const q=g=>{const m0=l0.reduce((s,y)=>s+g(y),0)/n,D=l0.map((y,j)=>g(l1[j])-g(y)),d=D.reduce((s,y)=>s+y,0)/n,se=Math.sqrt(D.reduce((s,y)=>s+(y-d)**2,0)/n/n);return {v0:m0,v:m0+d,d,se,sure:Math.abs(d)>2*se}};
     x[h].sim={po:q(y=>+(y.r[t]<=8)),top4:q(y=>+(y.r[t]<=4)),title:q(y=>y.tp[t]),seed:q(y=>y.r[t])}});TSC[key]=x;then(x)});
@@ -1621,22 +1637,25 @@ function sdLive(i,o){const w=SWEEKS[i];if(w.start>TODAY)return null;
   const m=S.wlive?.[w.week];if(m&&m.o===o)return {src:'own',now:t=>({...ZERO(),...(t===ME?m.a:m.b)}),to:m.to}}
  return sdBox(w)}
 // Schätzung: echte Spielwerte der laufenden Woche für die beste Aufstellung aus dem heutigen Kader. Ein Tag zählt erst, wenn alle Boxscores da sind.
-let SDB=null,SDBt=0;
+let SDB=null,SDBt=0,SDBn=0;
+// Neuer Zwischenstand: Woche, Saison-Simulation und alles, was darauf aufbaut, neu rechnen
+function weekNew(){SEAC=null;SIM=null;SIMC=null;SQC=null;TSC={};tsRun++;FAR=null;faRun++;faOn=false;renderNow();renderTodo();renderSeason();runRace();if(!document.getElementById('v-trade').hidden)renderTrade();faSoon()}
 function sdLoad(){const w=SWEEKS[0];if(!w||w.start>=TODAY||!window.SBR||Date.now()-SDBt<9e5)return;SDBt=Date.now();
  const q=o=>fetch(`${SBR.url}gamelogs?select=game_date,name,team,min,fgm,fga,ftm,fta,tpm,pts,reb,ast,stl,blk,tov&game_date=gte.${w.start}&order=game_date,game_id,player_id&limit=1000&offset=${o}`,{headers:SBR.h}).then(r=>{if(!r.ok)throw 0;return r.json()});
  (async()=>{const L=[];for(let o=0;;o+=1000){const x=await q(o);L.push(...x);if(x.length<1000)break}
-  const D={};for(const g of L){const d=D[g.game_date]||={t:new Set(),p:{}};d.t.add(g.team);if(g.min>0)d.p[nk(g.name)]=g}SDB=D;renderDay()})().catch(()=>{SDBt=Date.now()-84e4})}
+  const D={};for(const g of L){const d=D[g.game_date]||={t:new Set(),p:{}};d.t.add(g.team);if(g.min>0)d.p[nk(g.name)]=g}const neu=!SDB||L.length!==SDBn;SDB=D;SDBn=L.length;if(neu)weekNew();renderDay()})().catch(()=>{SDBt=Date.now()-84e4})}
 function sdBox(w){if(!SDB)return null;const dk=[];for(const d of Object.keys(RD).filter(d=>d>=w.start&&d<=w.end).sort()){if(!SDB[d]||SDB[d].t.size<RD[d].length)break;dk.push(d)}if(!dk.length)return null;
  const C={};return {src:'box',to:dk[dk.length-1],now:t=>C[t]||=dk.reduce((T,d)=>{const G=SDB[d].p,key=keyOf(t),pl=rosterAll(t).filter(p=>G[nk(p.n)]).sort((a,b)=>gD(b,d,key)-gD(a,d,key)),m=SL.map(()=>-1);
   pl.map((p,i)=>tryP(pl,i,m,{})).forEach((on,i)=>{if(!on)return;const g=G[nk(pl[i].n)];addTo(T,{fgm:+g.fgm,fga:+g.fga,ftm:+g.ftm,fta:+g.fta,tpm:+g.tpm,pts:+g.pts,reb:+g.reb,ast:+g.ast,stl:+g.stl,blk:+g.blk,to:+g.tov},1)});return T},ZERO())}}
 // Beste Aufstellung an einem Tag (gleiche Regel wie lineup)
 function dayLine(ros,d,key){const pl=ros.filter(p=>(RD[d]||[]).includes(team(p))&&avDay(p,d)>0).sort((a,b)=>gD(b,d,key)-gD(a,d,key)),match=SL.map(()=>-1),on=[];pl.forEach((p,i)=>{if(tryP(pl,i,match,{}))on.push(p)});
- const T=ZERO();for(const p of on)addTo(T,stD(p,d),avDay(p,d));return {T,on,match}}
+ const T=ZERO();for(const p of on)addTo(T,stD(p,d),avDay(p,d));for(const [p,w] of benchIn(pl,match,p=>avDay(p,d)))addTo(T,stD(p,d),w);return {T,on,match}}
 function sdCalc(day,i,o,keep,drop){
- const w=SWEEKS[i],lv=sdLive(i,o),dk=Object.keys(RD).filter(d=>d>=w.start&&d<=w.end&&(!lv||d>lv.to)).sort(),sl=S.slots;let ros;S.slots=0;try{ros=TEAMS.map((_,t)=>rosterOf(t))}finally{S.slots=sl}
+ const w=SWEEKS[i],lv=sdLive(i,o),dk=Object.keys(RD).filter(d=>d>=w.start&&d<=w.end&&(!lv||d>lv.to)).sort(),sl=S.slots;let mine;S.slots=0;try{mine=rosterOf(ME)}finally{S.slots=sl}
  const add=L=>L.reduce((s,x)=>sumT(s,x),ZERO()),full=(T,now)=>{if(!now)return T;const r=sumT(T,now);r.g=r.vg=T.g;r.p=T;return r};
- const opp=(o>=0?[o]:TEAMS.map((_,t)=>t).filter(t=>t!==ME)).map(t=>full(add(dk.map(d=>dayLine(ros[t],d,keyOf(t)).T)),lv?.now(t)));
- const mine=ros[ME],less=drop?mine.filter(p=>p.n!==drop):mine,at=d=>d>=day?less:mine,D0=dk.map(d=>dayLine(mine,d,'gB')),D1=dk.map(d=>dayLine(at(d),d,'gB'));
+ // Gegner genau wie auf der Startseite und unter Saison: mit seinem Zwischenstand und seinem Streamer
+ const opp=(o>=0?[o]:TEAMS.map((_,t)=>t).filter(t=>t!==ME)).map(t=>seasonCalc()[i].T[t]);
+ const less=drop?mine.filter(p=>p.n!==drop):mine,at=d=>d>=day?less:mine,D0=dk.map(d=>dayLine(mine,d,'gB')),D1=dk.map(d=>dayLine(at(d),d,'gB'));
  const f=zF(w.start),rate=T=>{const r={P:0,E:0,p:{},by:[]};CATS.forEach(c=>r.p[c]=0);for(const B of opp){const p=probs(T,B,f),P=pwin(p);r.raw=p;r.by.push(P);r.P+=P/opp.length;for(const c of CATS){r.p[c]+=p[c]/opp.length;r.E+=p[c]/opp.length}}return r};
  const A=full(add(D0.map(x=>x.T)),lv?.now(ME)),base=rate(A),end=keep>1?w.end:day,res=[];
  for(const q of BASE){if(owner0(q)!==-1||!(RD[day]||[]).includes(team(q))||!(avDay(q,day)>0))continue;
@@ -1662,8 +1681,8 @@ function renderDay(){
    g('slivef').innerHTML=`<div class="narrow" style="max-width:300px"><label for="slto">Gespielt bis und mit</label><select id="slto">${td.map(x=>`<option value="${x}"${x===def?' selected':''}>${wd(x)} ${dd(x)}</option>`).join('')}</select></div><div class="slt"><span></span><b>${esc(TEAMS[ME])}</b><b>${esc(TEAMS[o])}</b>${LKEY.map(([k,l])=>`<span>${l}</span>${['a','b'].map(s=>`<input type="number" inputmode="numeric" min="0" data-sl="${s}.${k}" aria-label="${l}, ${esc(TEAMS[s==='a'?ME:o])}" value="${ok?ok[s][k]??'':''}">`).join('')}`).join('')}</div><div class="row"><button type="button" id="slsave">Übernehmen</button><button type="button" class="ghost" id="slclear"${ok?'':' hidden'}>Löschen</button></div><p class="muted" id="slmsg" role="status"></p>`;
    g('slsave').onclick=()=>{const m={o,to:g('slto').value,a:{},b:{}};let bad=!m.to;g('slivef').querySelectorAll('[data-sl]').forEach(e=>{const [s,k]=e.dataset.sl.split('.');if(e.value===''||!(+e.value>=0))bad=true;m[s][k]=+e.value});
     if(bad){g('slmsg').textContent='Bitte alle Felder ausfüllen, bei null eine 0.';return}if(['a','b'].some(s=>m[s].fgm>m[s].fga||m[s].ftm>m[s].fta)){g('slmsg').textContent='Es können nicht mehr Treffer als Versuche sein.';return}
-    (S.wlive||={})[w.week]=m;save();renderDay();snap()};
-   g('slclear').onclick=()=>{delete S.wlive[w.week];save();renderDay();snap()}}}
+    (S.wlive||={})[w.week]=m;save();weekNew();renderDay();snap()};
+   g('slclear').onclick=()=>{delete S.wlive[w.week];save();weekNew();renderDay();snap()}}}
  const pt=x=>{const r=Math.round(x*1000)/10||0;return `<span class="delta ${r>0?'pos':r<0?'neg':''}">${r>0?'+':r<0?'−':'±'}${Math.abs(r).toFixed(1).replace('.',',')} Pkt.</span>`};
  const cats=(x,s)=>CATS.filter(c=>s*Math.round(x.dc[c]*100)>0).sort((a,b)=>s*(x.dc[b]-x.dc[a])).map(c=>`${CL[c]} ${s>0?'+':'−'}${Math.abs(Math.round(x.dc[c]*100))}`).join(', ');
  const b=R.res[0],free=SL.filter((_,k)=>R.day.match[k]<0).map(x=>x==='UT'?'Util':x),n=R.opp.length;
@@ -1700,7 +1719,7 @@ function renderSeason(){
  const box=document.getElementById('t-season');if(!box)return;
  if(!SWEEKS.length){document.getElementById('sinfo').textContent='Noch keine Saisondaten (Spielplan) geladen.';box.innerHTML='<tbody><tr><td class="p">Noch keine Saisondaten geladen.</td></tr></tbody>';document.getElementById('sweek').innerHTML='';return}
  const R=seasonCalc(),src=SEA.source==='yahoo';
- document.getElementById('sinfo').innerHTML=src?'Wochen und Gegner kommen direkt aus Yahoo. Die laufende Woche rechnet mit dem echten Zwischenstand plus Projektion für die restlichen Tage.':'Die Wochen sind aus dem NBA-Spielplan abgeleitet (Montag bis Sonntag, All-Star-Pause mit der Folgewoche zusammen). '+(R.every(r=>r.w.pairs)?'Die Paarungen sind am 24.12. in Yahoo abgelesen. Der Zwischenstand der laufenden Woche fehlt, bis Yahoo die Schnittstelle freischaltet.':'Die Gegner kennt die Seite erst, wenn Yahoo freigeschaltet ist. Bis dahin wählst du deinen Gegner pro Woche selbst aus.');
+ document.getElementById('sinfo').innerHTML=src?'Wochen und Gegner kommen direkt aus Yahoo. Die laufende Woche rechnet mit dem echten Zwischenstand plus Projektion für die restlichen Tage.':'Die Wochen sind aus dem NBA-Spielplan abgeleitet (Montag bis Sonntag, All-Star-Pause mit der Folgewoche zusammen). '+(R.every(r=>r.w.pairs)?'Die Paarungen sind am 24.12. in Yahoo abgelesen. Der Zwischenstand der laufenden Woche ist aus den Boxscores geschätzt oder von dir eingetragen.':'Die Gegner kennt die Seite erst, wenn Yahoo freigeschaltet ist. Bis dahin wählst du deinen Gegner pro Woche selbst aus.');
  if(UI.swk===undefined||UI.swk>=R.length)UI.swk=0;
  let h=`<thead><tr><th>Woche</th><th>Gegner</th><th class="c">Siegchance</th><th></th></tr></thead><tbody>`;
  R.forEach((r,i)=>{const o=oppOf(i,ME),B=o>=0?r.T[o]:avgOpp(R,i),p=probs(r.T[ME],B,zF(r.w.start)),E=CATS.reduce((a,c)=>a+p[c],0),P=pwin(p),wk=r.w.week,note=(S.wnotes||{})[wk];
@@ -1712,7 +1731,7 @@ function renderSeason(){
 function renderWeek(){
  const R=seasonCalc(),i=UI.swk,r=R[i];if(!r)return;const wk=r.w.week,o=oppOf(i,ME),B=o>=0?r.T[o]:avgOpp(R,i),A=r.T[ME],p=probs(A,B,zF(r.w.start));
  const on=o>=0?esc(TEAMS[o]):'Liga-Schnitt';
- let h=`<h2 style="margin:32px 0 14px">Woche ${wk} <span class="muted" style="font-weight:500">${dd(r.w.start)}–${dd(r.w.end)}</span></h2>${duel(A,B,p,on,r.live?' offen':'')}${r.live?'<p class="muted" style="margin-top:8px">Werte sind Zwischenstand plus Projektion der restlichen Tage.</p>':''}`;
+ let h=`<h2 style="margin:32px 0 14px">Woche ${wk} <span class="muted" style="font-weight:500">${dd(r.w.start)}–${dd(r.w.end)}</span></h2>${duel(A,B,p,on,r.live||r.now?' offen':'')}${r.live||r.now?'<p class="muted" style="margin-top:8px">Werte sind '+(r.now?.src==='box'?'geschätzter ':'')+'Zwischenstand plus Projektion der restlichen Tage.</p>':''}`;
  const D=r.D[ME],X=D.X,od=o>=0?r.D[o]:null;
  if(X.dk.length){
   h+=`<h2 style="margin-top:32px">Tage und Streams</h2><p class="muted" style="margin-top:6px">Vorschlag mit ${S.slots} Streaming-Platz und ${S.adds} Adds pro Woche.</p><div class="card flush" style="margin-top:14px"><table class="stack"><thead><tr><th>Tag</th><th class="n">${od?'Du / Gegner aktiv':'Deine Aktiven'}</th><th class="n">NBA-Spiele</th><th>Dein Streamer</th><th>Auf der Bank trotz Spiel</th></tr></thead><tbody>`;
@@ -1776,13 +1795,13 @@ function oppSelect(i,o){const wk=SWEEKS[i].week;return `<select data-wopp="${wk}
 function renderNow(){
  const g=id=>document.getElementById(id);
  if(!SWEEKS.length){document.querySelector('.hseg').hidden=true;TL_PANE('p-po');return}
- const R=seasonCalc(),r=R[0],w=r.w,started=w.start<=TODAY,o=oppOf(0,ME),A=r.T[ME],B=o>=0?r.T[o]:avgOpp(R,0),p=probs(A,B);
- const a0=nowT(A),b0=o>=0?nowT(B):null,live=!!(a0&&b0),part=!r.live&&w.start<TODAY,on=w.pairs?esc(o>=0?TEAMS[o]:'spielfrei'):oppSelect(0,o);
- g('hnow').innerHTML=`<div class="wkh"><h1>${started?'':'Nächstes Matchup, '}Woche ${w.week}</h1><span>${dd(w.start)}–${dd(w.end)}${r.live?' <span class="pill mid">läuft</span>':''}</span></div>${scoreBox(A,B,p,on,r.live||part?' offen':'',live?nowScore(a0,b0):null)}`;
- g('nownote').textContent=(live?'Prognose bis Ende Woche, darunter der Zwischenstand.':part?'Prognose nur für die restlichen Tage. Der Zwischenstand kommt, sobald Yahoo freigeschaltet ist.':'Prognose für die ganze Woche.')+(o>=0?'':' Ohne Gegner rechnet die Seite mit dem Liga-Schnitt.');
+ const R=seasonCalc(),r=R[0],w=r.w,started=w.start<=TODAY,o=oppOf(0,ME),A=r.T[ME],B=o>=0?r.T[o]:avgOpp(R,0),p=probs(A,B,zF(w.start));
+ const a0=nowT(A),b0=o>=0?nowT(B):null,live=!!(a0&&b0),part=!r.live&&!r.now&&w.start<TODAY,on=w.pairs?esc(o>=0?TEAMS[o]:'spielfrei'):oppSelect(0,o),bis=r.now?.to?`${wd(r.now.to)} ${dd(r.now.to)}`:'',nt=r.now?.src==='box'?`Prognose bis Ende Woche, darunter der Zwischenstand bis ${bis}, geschätzt aus den Boxscores. Den echten Stand kannst du unter Streaming, „Finden“ eintragen.`:r.now?.src==='own'?`Prognose bis Ende Woche, darunter dein eingetragener Zwischenstand bis ${bis}.`:'Prognose bis Ende Woche, darunter der Zwischenstand.';
+ g('hnow').innerHTML=`<div class="wkh"><h1>${started?'':'Nächstes Matchup, '}Woche ${w.week}</h1><span>${dd(w.start)}–${dd(w.end)}${r.live?' <span class="pill mid">läuft</span>':''}</span></div>${scoreBox(A,B,p,on,r.live||r.now||part?' offen':'',live?nowScore(a0,b0):null)}`;
+ g('nownote').textContent=(live?nt:part?'Prognose nur für die restlichen Tage. Der Zwischenstand kommt, sobald Yahoo freigeschaltet ist.':'Prognose für die ganze Woche.')+(o>=0?'':' Ohne Gegner rechnet die Seite mit dem Liga-Schnitt.');
  g('nowcats').innerHTML=catRows(A,B,p,live?a0:null,live?b0:null);
  const D=r.D[ME],X=D.X,od=o>=0?r.D[o]:null,cnt=(Z,di)=>Z.L.days[di].on.length+(Z.st?.plans||[]).filter(pl=>pl[di]?.plays).length;
- g('nowdays').innerHTML=X.dk.map((d,di)=>{const own=D.L.days[di].on.length,act=Math.min(10,cnt(D,di)),n=(RD[d]||[]).length/2,st=(D.st?.plans||[]).map(pl=>pl[di]).filter(x=>x&&(x.plays||x.add)).map(x=>esc(x.p.n)+(x.add?(x.plays?' holen':' holen, spielt ab morgen'):''));
+ g('nowdays').innerHTML=X.dk.map((d,di)=>{if(d<TODAY)return '';const own=D.L.days[di].on.length,act=Math.min(10,cnt(D,di)),n=(RD[d]||[]).length/2,st=(D.st?.plans||[]).map(pl=>pl[di]).filter(x=>x&&(x.plays||x.add)).map(x=>esc(x.p.n)+(x.add?(x.plays?' holen':' holen, spielt ab morgen'):''));
   return `<div class="day${d===TODAY?' light':''}"><span class="dt"><b>${d===TODAY?'Heute':wd(d)}</b> ${d===TODAY?'':dd(d)}</span><span class="pips" role="img" aria-label="${act} von 10 Plätzen aktiv">${SL.map((_,i)=>`<i class="${i<own?'o':i<act?'s':''}"></i>`).join('')}</span><span class="fr">${act}${od?` : ${Math.min(10,cnt(od,di))}`:' / 10'}</span><span class="g">${n} ${n===1?'Spiel':'Spiele'}</span><span class="st">${st.length?'+ '+st.join(', '):''}</span></div>`}).join('')||'<p class="muted">Diese Woche ist gespielt.</p>';
  renderStreamNote(r,o,A,B,p);
  const lg=g('nowleague');lg.hidden=!w.pairs;
@@ -2173,7 +2192,7 @@ function start(d){
  document.getElementById('names').innerHTML=BASE.map(p=>`<option value="${esc(p.n)}">`).join('');
  document.getElementById('eteam').innerHTML=NBA.map(t=>`<option>${t}</option>`).join('');
  document.getElementById('eowner').innerHTML='<option value="-1">Free Agent</option>'+TEAMS.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('');
- recalc();bind();renderAll();show();linkNames();faSoon();
+ recalc();bind();renderAll();show();linkNames();faSoon();sdLoad();
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 window.TL_API={injDe,avDay,get V(){return V},boostAt,returnCut,gamesLeft,stD,get IBOOST(){return IB()},BASE,BY,owner0,availWhy,avail,nk,get ME(){return ME},TEAMS,esc,openEditor:typeof openEditor==='function'?openEditor:null};
