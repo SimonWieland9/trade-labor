@@ -753,11 +753,16 @@ function endF(p,d){const k=(S.tankp??75)/100;if(!k||d<'2027-03-15')return 1;cons
 // Status: CBS (aktueller) vor Yahoo
 const stOf=p=>INJS[nk(p.n)]||p.s;
 // Offizieller NBA-Verletzungsbericht pro Spiel (Supabase nba_injury_game, alle 30 Min.): gilt nur für den gemeldeten Spieltag.
-// Spielchance nach Status: Out 0, Doubtful 15 %, Questionable 55 %, Probable höchstens 93 % (übliche Erfahrungswerte, noch nicht mit eigenen Daten geprüft).
-let NIGM=null;const NIG=(p,d)=>{if(!NIGM){NIGM={};for(const x of window.NIG_RAW||[])NIGM[x.game_date+'|'+nk(x.name)]=x}return NIGM[d+'|'+nk(p.n)]||null};
-const NIGP={Out:0,Doubtful:.15,Questionable:.55};
+// Spielchance nach Status, gemessen an 1161 alten Berichten gegen Boxscores (Okt. 2024 bis 23.12.2026, ab 20 Minuten, Bericht 11 Uhr New York):
+// Doubtful 5 % (n 332), Questionable 58 % (n 2551), Probable 95 % (n 906), Available 98 % (n 447), Out 0,1 % (n 5624).
+// Wer fehlt, obwohl sein Team schon gemeldet hat, spielte zu 97 % (n 26873). Unter 20 Minuten gilt das nicht (oft gesund auf der Bank).
+let NIGM=null,NIGT=null;const NIG=(p,d)=>{if(!NIGM){NIGM={};NIGT=new Set();for(const x of window.NIG_RAW||[]){NIGM[x.game_date+'|'+nk(x.name)]=x;NIGT.add(x.game_date+'|'+x.team)}}return NIGM[d+'|'+nk(p.n)]||null};
+const NIGP={Out:0,Doubtful:.06,Questionable:.58},NIGF={Probable:.95,Available:.98};
 function avDay(p,d){const a=ovA(p);if(a!==null)return a;
- const g=NIG(p,d);if(g&&g.status in NIGP)return NIGP[g.status];if(g&&g.status==='Probable')return Math.min(.93,avDay0(p,d));if(g&&g.status==='Available'&&!/nicht mehr/.test(g.reason||''))return Math.max(.9,avDay0(p,d));return avDay0(p,d)}
+ const g0=NIG(p,d),g=g0&&/nicht mehr/.test(g0.reason||'')?null:g0,reg=(p.ms||0)>=20;if(g&&g.status in NIGP)return NIGP[g.status];const v=avDay0(p,d);
+ if(g&&g.status in NIGF)return reg?NIGF[g.status]:g.status==='Probable'?Math.min(.93,v):Math.max(.9,v);
+ // Team hat gemeldet, Spieler nicht dabei: spielt. Nicht bei Out, Rückkehrdatum (auch 14 Tage danach) oder zu wenig Minuten
+ if(!g&&reg&&NIGT.has(d+'|'+team(p))&&!OUTS.includes(stOf(p))&&!(retOf(p)&&d<addD(retOf(p),14)))return .97;return v}
 function avDay0(p,d){const s0=stOf(p);if(s0==='OFS')return 0;const r=retOf(p);if(r&&d<r)return 0;const h=health(p);
  // Erste 14 Tage nach gemeldeter Rückkehr: Stammspieler spielten nach 5+ verpassten Spielen 74 % (2025-26) / 75 % (2024-25)
  if(r&&d<addD(r,14)&&!ovA(p))return Math.min(.78,hFit(h,d))*b2bF(p,d)*endF(p,d);
