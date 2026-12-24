@@ -1010,7 +1010,9 @@ function vsTeam(C,t,w,meT){return probs(meT||C.me[w],C.L[t].W[w],zF(pwStart(w)))
 // ---------- Saison (Regular Season) ----------
 const SEA=window.SEASON||null, RD=SEA?.REGDAYS||{};
 const LIVEDAY=window.LIVE_AT?etDate(Date.parse(window.LIVE_AT)):TODAY;
-const SWEEKS=(SEA?.WEEKS||[]).filter(w=>w.end>=TODAY);
+// Paarungen: aus der Schnittstelle, sonst aus data.js (YPAIRS, von Hand in Yahoo gelesen)
+const pairsW=k=>window.YPAIRS?.[k]?.map(x=>x.map(i=>TEAMS[i]))||null;
+const SWEEKS=(SEA?.WEEKS||[]).filter(w=>w.end>=TODAY).map(w=>w.pairs?w:{...w,pairs:pairsW(w.week)});
 // Liveresultat (Yahoo-Stat-IDs) in Summen umrechnen
 function liveT(st){if(!st)return null;const T=ZERO(),sp=(x)=>String(x||'0/0').split('/').map(Number);
  const [fgm,fga]=sp(st['9004003']),[ftm,fta]=sp(st['9007006']);Object.assign(T,{fgm,fga,ftm,fta,tpm:+st['10']||0,pts:+st['12']||0,reb:+st['15']||0,ast:+st['16']||0,stl:+st['17']||0,blk:+st['18']||0,to:+st['19']||0});return T}
@@ -1058,7 +1060,7 @@ const nGames=(a,b)=>Object.keys(RD).reduce((s,d)=>s+(d>=a&&d<=b?RD[d].length:0),
 function simPrep(R,PT){
  const n=TEAMS.length,W=[],B=seasonCalc(),full=R.length>1&&SWEEKS[0].start<=TODAY?1:0;
  const pairsOf=i=>{const done=new Set(),pairs=[];for(let t=0;t<n;t++){if(done.has(t))continue;const o=oppOf(i,t);if(o>=0&&!done.has(o)){pairs.push([t,o]);done.add(t);done.add(o)}}return {pairs,rest:[...Array(n).keys()].filter(t=>!done.has(t))}};
- if(R.length)for(let i=missW();i>0;i--)W.push({rows:TEAMS.map((_,t)=>simRow(B[full].T[t])),v:0,pairs:[],rest:[...Array(n).keys()]});
+ if(R.length)for(let i=missW();i>0;i--){const pr=window.YPAIRS?.[SWEEKS[0].week-i];W.push({rows:TEAMS.map((_,t)=>simRow(B[full].T[t])),v:0,pairs:pr||[],rest:pr?[]:[...Array(n).keys()]})}
  R.forEach((r,i)=>{let T=TEAMS.map((_,t)=>r.T[t]);
   // Laufende Woche ohne Zwischenstand: was schon gespielt ist, kennt die Seite nicht. Die ganze Woche zählt, der gespielte Teil aus dem Kader ohne Trade.
   if(i===0&&!r.w.live&&r.w.start<TODAY){const rest=nGames(TODAY,r.w.end),all=nGames(r.w.start,r.w.end);
@@ -1698,7 +1700,7 @@ function renderSeason(){
  const box=document.getElementById('t-season');if(!box)return;
  if(!SWEEKS.length){document.getElementById('sinfo').textContent='Noch keine Saisondaten (Spielplan) geladen.';box.innerHTML='<tbody><tr><td class="p">Noch keine Saisondaten geladen.</td></tr></tbody>';document.getElementById('sweek').innerHTML='';return}
  const R=seasonCalc(),src=SEA.source==='yahoo';
- document.getElementById('sinfo').innerHTML=src?'Wochen und Gegner kommen direkt aus Yahoo. Die laufende Woche rechnet mit dem echten Zwischenstand plus Projektion für die restlichen Tage.':'Die Wochen sind aus dem NBA-Spielplan abgeleitet (Montag bis Sonntag, All-Star-Pause mit der Folgewoche zusammen). Die Gegner kennt die Seite erst, wenn Yahoo freigeschaltet ist. Bis dahin wählst du deinen Gegner pro Woche selbst aus.';
+ document.getElementById('sinfo').innerHTML=src?'Wochen und Gegner kommen direkt aus Yahoo. Die laufende Woche rechnet mit dem echten Zwischenstand plus Projektion für die restlichen Tage.':'Die Wochen sind aus dem NBA-Spielplan abgeleitet (Montag bis Sonntag, All-Star-Pause mit der Folgewoche zusammen). '+(R.every(r=>r.w.pairs)?'Die Paarungen sind am 24.12. in Yahoo abgelesen. Der Zwischenstand der laufenden Woche fehlt, bis Yahoo die Schnittstelle freischaltet.':'Die Gegner kennt die Seite erst, wenn Yahoo freigeschaltet ist. Bis dahin wählst du deinen Gegner pro Woche selbst aus.');
  if(UI.swk===undefined||UI.swk>=R.length)UI.swk=0;
  let h=`<thead><tr><th>Woche</th><th>Gegner</th><th class="c">Siegchance</th><th></th></tr></thead><tbody>`;
  R.forEach((r,i)=>{const o=oppOf(i,ME),B=o>=0?r.T[o]:avgOpp(R,i),p=probs(r.T[ME],B,zF(r.w.start)),E=CATS.reduce((a,c)=>a+p[c],0),P=pwin(p),wk=r.w.week,note=(S.wnotes||{})[wk];
