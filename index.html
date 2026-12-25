@@ -688,6 +688,7 @@ const ed=document.getElementById('editor');document.getElementById('edclose').on
 <script src="data2.js"></script>
 <script src="data3.js"></script>
 <script src="market.js"></script>
+<script src="ages.js"></script>
 <script>
 function TL_MAIN(){
 const ME=window.ME_IDX, CATS=['fg','ft','tpm','pts','reb','ast','stl','blk','to'];
@@ -749,7 +750,11 @@ function b2bF(p,d){if(S.b2b===0)return 1;const f=PF(p);if(!f||!f.b2b_n)return 1;
 // Saisons 2020-21 bis 2025-26: Teams unter 30 % Siegen x 0,77, um 40 % x 0,85, um 50 % x 0,94, ab 60 % x 0,97. Vorher war die letzte Woche mitgezählt, darum zu streng.
 let TWP=null;const teamWp=t=>{if(!TWP){TWP={};for(const x of window.TEAMWP_RAW||[])TWP[x.team]=(x.w+5)/(x.gp+10)}return TWP[t]};
 const lerp=(x,x0,x1,y0,y1)=>y0+(y1-y0)*Math.max(0,Math.min(1,(x-x0)/(x1-x0)));
-function endF(p,d){const k=(S.tankp??75)/100;if(!k||d<'2027-03-15')return 1;const w=teamWp(team(p));if(w===undefined)return 1;const f=w<.4?lerp(w,.3,.4,.77,.85):w<.5?lerp(w,.4,.5,.85,.94):lerp(w,.5,.6,.94,.97);return Math.max(0,1-k*(1-f))}
+// Ältere Stammspieler schwacher Teams fehlen dann noch viel öfter (Test 25.12.): ab 28 Jahren und unter 38 % Siegen spielten sie 43 % der Spiele, die Formel sagte 67 % (62 Spieler, 2020-21 bis 2025-26).
+// Zusätzlicher Abzug bis 35 %: voll ab 30 Jahren (ab 27 ansteigend) und unter 35 % Siegen (bis 45 % auslaufend). Gelernt 2020-23, Fehler 2023-26 bei den Betroffenen -13 %.
+let AGEM=null;const ageOf=p=>{if(!AGEM){AGEM={};for(const n in window.AGES||{})AGEM[nk(n)]=window.AGES[n]}return AGEM[nk(p.n)]||0};
+const oldF=(p,w)=>.47*lerp(ageOf(p),27,30,0,1)*lerp(w,.35,.45,1,0);
+function endF(p,d){const k=(S.tankp??75)/100;if(!k||d<'2027-03-15')return 1;const w=teamWp(team(p));if(w===undefined)return 1;const f=w<.4?lerp(w,.3,.4,.77,.85):w<.5?lerp(w,.4,.5,.85,.94):lerp(w,.5,.6,.94,.97);return Math.max(0,(1-k*(1-f))*(1-k*oldF(p,w)))}
 // Verfügbarkeit an einem Tag (0..1)
 // Status: CBS (aktueller) vor Yahoo
 const stOf=p=>INJS[nk(p.n)]??p.s;
@@ -824,7 +829,7 @@ function gamesLeft(p,to='2027-04-04'){const t=team(p),D={...(window.SEASON?.REGD
 let AVC={};const avail=p=>{if(p.n in AVC)return AVC[p.n];let s=0;for(const d of DK)s+=avDay(p,d);return AVC[p.n]=DK.length?s/DK.length:0};
 const availWhy=p=>{if(ovA(p)!==null)return 'eigene Eingabe';if(stOf(p)==='OFS')return 'Saison vorbei';const r=retOf(p);const h=Math.round(health(p)*100);
  if(r)return `fehlt mindestens bis ${dd(r)}${S.ov[p.n]?.ret?' (eigene Eingabe)':' (CBS)'}, danach ${h} %`;if(OUTS.includes(stOf(p)))return `out ohne Datum: ${S.outpo??60} % von ${h} %`;return `spielt ${Math.round(hFit(health(p),'9999')*100)} % der Spiele (bisher ${h} %)`+restNote(p)+endNote(p)};
-const endNote=p=>{if(!(S.tankp??75))return '';const w=teamWp(team(p));if(w===undefined)return '';const f=endF(p,'2027-03-20');return f<.9?`, ab 15. März nur ${Math.round(f*100)} % davon (Team ${Math.round(w*100)} % Siege, Schonung am Saisonende)`:''};
+const endNote=p=>{if(!(S.tankp??75))return '';const w=teamWp(team(p));if(w===undefined)return '';const f=endF(p,'2027-03-20');return f<.9?`, ab 15. März nur ${Math.round(f*100)} % davon (Team ${Math.round(w*100)} % Siege${oldF(p,w)>.05?`, ${Math.floor(ageOf(p))} Jahre alt`:''}, Schonung am Saisonende)`:''};
 const restNote=p=>{if(S.b2b===0)return '';const f=PF(p);if(!f||!f.b2b_n)return '';const q=(f.b2b_m+8*QLG)/(f.b2b_n+8);return q>=.2?`, am 2. Abend eines Back-to-backs nur ${Math.round(100*(1-q))} % (fehlte ${f.b2b_m} von ${f.b2b_n})`:''};
 const owner0=p=>{const o=S.ov[p.n]?.o;return o===undefined||o===null||o===''?p.o:+o};
 // ---------- Projektion ----------
