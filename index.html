@@ -545,7 +545,7 @@ ul.tips li{break-inside:avoid;padding:0 0 18px;max-width:64ch}ul.tips li b:first
   <p class="muted" id="valinfo" aria-live="polite"></p>
   <div class="card" id="valout"></div>
   <button type="button" class="ghost" id="valmore" hidden></button>
-  <details class="how"><summary>So entsteht die Liste</summary><p><b>Buy Low:</b> läuft gerade unter seinem Wert, wir erwarten ab jetzt mehr. <b>Sell High:</b> läuft gerade darüber, wir erwarten weniger.</p><p>„Bisher“ ist der Yahoo-Rang dieser Saison, so sehen andere Manager den Spieler gerade. Der Rang vor der Saison zählt nicht. „Ab jetzt“ ist unsere Prognose bis zum 4. April mit den erwarteten Ausfällen, bei Buy Lows mit deinem Punt, bei Sell Highs mit allen 9 Kategorien, weil der Käufer deinen Punt nicht hat. Beide Ränge zählen nur Spieler mit Yahoo-Rang, darum weichen sie von der Rangliste ab.</p><p>Gezeigt wird, wer mindestens 15 Plätze Unterschied hat und dessen Prognose pro Spiel auch mindestens 15 Plätze neben seinen bisherigen Werten liegt. Zuoberst steht, wo der Unterschied am meisten wert ist.</p><p><b>Glück oder nicht?</b> Wir vergleichen mit der letzten Saison. Weicht jemand davon ab, bleibt später im Schnitt so viel vom Unterschied: Minuten fast alles, PTS rund 80 %, REB, AST und 3PM rund zwei Drittel, STL, BLK und FG% rund die Hälfte, FT% gut ein Drittel (307 Spieler, letzte und diese Saison). War ein Wert schon letzte Saison so hoch, steht er darum nicht als Glück da. Für einen einzelnen Spieler ist das kein Beweis, nur die übliche Richtung.</p><p>Geprüft an den letzten drei Saisons, ohne Ausfälle: Von solchen Sell Highs fielen danach 72 bis 74 % wirklich zurück (sonst 54 bis 59 %). Von den Buy Lows stiegen 56 bis 66 % (sonst 41 bis 46 %). Verkaufen ist also sicherer als Kaufen. Alte Yahoo-Ränge haben wir nicht, verglichen wurde mit den bisherigen Werten.</p><p>Die Liste ändert nichts an den Prognosen.</p></details>
+  <details class="how"><summary>So entsteht die Liste</summary><p><b>Buy Low:</b> läuft gerade unter seinem Wert, wir erwarten ab jetzt mehr. <b>Sell High:</b> läuft gerade darüber, wir erwarten weniger.</p><p>„Bisher“ ist der Yahoo-Rang dieser Saison, so sehen andere Manager den Spieler gerade. Der Rang vor der Saison zählt nicht. „Ab jetzt“ ist unsere Prognose bis zum 4. April mit den erwarteten Ausfällen, bei Buy Lows mit deinem Punt, bei Sell Highs mit allen 9 Kategorien, weil der Käufer deinen Punt nicht hat. Beide Ränge zählen nur Spieler mit Yahoo-Rang, darum weichen sie von der Rangliste ab.</p><p>Gezeigt wird, wer mindestens 15 Plätze Unterschied hat und dessen Prognose pro Spiel auch mindestens 15 Plätze neben seinen bisherigen Werten liegt. Zuoberst steht, wo der Unterschied am meisten wert ist.</p><p><b>Glück oder nicht?</b> Wir vergleichen mit der letzten Saison. Weicht jemand davon ab, bleibt später im Schnitt so viel vom Unterschied: Minuten fast alles, PTS rund 80 %, REB, AST und 3PM rund zwei Drittel, STL, BLK und FG% rund die Hälfte, FT% gut ein Drittel (307 Spieler, letzte und diese Saison). War ein Wert schon letzte Saison so hoch, steht er darum nicht als Glück da. Für einen einzelnen Spieler ist das kein Beweis, nur die übliche Richtung.</p><p><b>Deflections</b> zählen, wie oft jemand einen Ball ablenkt. Sie schwanken weniger als Steals und zeigen darum, ob viele Steals verdient sind. In fünf Saisons sagten sie spätere Steals etwas besser voraus, in der letzten Saison kaum. Sie sind nur ein Hinweis und ändern die Prognose nicht. Wir holen sie etwa einmal pro Woche von nba.com. Sind sie älter als drei Wochen, verschwindet der Hinweis.</p><p>Geprüft an den letzten drei Saisons, ohne Ausfälle: Von solchen Sell Highs fielen danach 72 bis 74 % wirklich zurück (sonst 54 bis 59 %). Von den Buy Lows stiegen 56 bis 66 % (sonst 41 bis 46 %). Verkaufen ist also sicherer als Kaufen. Alte Yahoo-Ränge haben wir nicht, verglichen wurde mit den bisherigen Werten.</p><p>Die Liste ändert nichts an den Prognosen.</p></details>
  </div>
  <div class="pane" id="p-rise" hidden>
   <div class="head" style="align-items:end"><h3>Wer steigt gerade?</h3><div><label for="risef">Anzeigen</label><select id="risef"><option value="free">freie Spieler</option><option value="me">mein Team</option><option value="all">alle</option></select></div></div>
@@ -698,6 +698,7 @@ const ed=document.getElementById('editor');document.getElementById('edclose').on
 <script src="data2.js"></script>
 <script src="data3.js"></script>
 <script src="market.js"></script>
+<script src="defl.js"></script>
 <script src="ages.js"></script>
 <script>
 function TL_MAIN(){
@@ -2087,6 +2088,9 @@ const valList=dir=>valRows().filter(x=>dir*(x.m-valTo(x,dir))>=VALMIN&&dir*x.s>=
 // Wie viel einer Abweichung zur Vorsaison später bleibt, pro Minute (Test 26.12., 2025-26 und 2026-27, 307 Spieler, die nächsten 50 Tage):
 // FG% .48, FT% .37, STL .49, BLK .55 -> rund die Hälfte. 3PM .66, REB .69, AST .73, PTS .83, TO .61 -> rund zwei Drittel oder mehr. Minuten .95.
 const VALHALF=['fg','ft','stl','blk'];
+// Deflections (defl.js): Steals pro 36 Min. = .095 + .605 x Prognose + .153 x Deflections, Rückgabe Steals pro Spiel. Nur Hinweis, älter als 3 Wochen zählt nicht mehr.
+// Test 26.12. (5 Saisons, 938 Fälle): Fehler² der Steals -6,1 % [-9,6; -2,5], letzte Saison fast 0. Stand 26.12. im Schnitt gleich hoch wie unsere Prognose (219 Spieler, +.003).
+function deflStl(p,stl,m){const D=window.DEFL,d=D?.R?.[p.n];if(!d||!(m>0)||(new Date(TODAY)-new Date(D.date.split('.').reverse().join('-')))/864e5>21)return null;return {now:d[0],prev:d[1],stl:(.095+.605*stl/m*36+.153*d[0])*m/36}}
 function valWhy(x,dir){const W=[],C0=COMP?.[x.p.n]||[],obj=a=>a?Object.fromEntries(SK.map((k,j)=>[k,a[2+j]])):null,pv=C0[1]&&C0[1][0]>=20?C0[1]:null,pr=obj(pv),l3=C0[2]&&C0[2][0]>=5?obj(C0[2]):null,so=x.so.x,ro=x.o.x,pct=c=>c==='fg'||c==='ft',
   num=(y,c)=>pct(c)?y[c+'a']>0?100*y[c+'m']/y[c+'a']:0:y[c],val=(y,c)=>pct(c)?pctS(y[c+'m'],y[c+'a'])+'\u00a0%':f1(y[c]);
  // Liegt der Vergleichswert klar auf der Seite, auf die unsere Prognose zieht?
@@ -2102,6 +2106,8 @@ function valWhy(x,dir){const W=[],C0=COMP?.[x.p.n]||[],obj=a=>a?Object.fromEntri
  const add=(l,L,t)=>{if(L.length)W.push([l,L.join('; ')+'.'+(t?' '+t:'')])},luck=dir>0?'Pech':'Glück';
  add('Eher '+luck,G.half,'Solche Unterschiede halbieren sich meist.');
  add('Teils '+luck,G.third,'Solche Unterschiede schrumpfen meist, bleiben aber zum grösseren Teil.');
+ const df=cnt('stl')?deflStl(x.p,ro.stl,x.o.m):null,dd=df?df.stl-ro.stl:0;
+ if(df&&(C.includes('stl')||Math.abs(dd)>=.1))W.push(['Deflections',`${f1(df.now)} pro 36 Minuten${df.prev?` (letzte Saison ${f1(df.prev)})`:''}, ${Math.abs(dd)<.1?`das passt zu unseren ${f1(ro.stl)} STL`:`das spricht eher für ${dd>0?'mehr':'weniger'} STL als unsere ${f1(ro.stl)}`}.`]);
  if(role)W.push([dir>0?'Mehr Minuten':'Weniger Minuten',`bisher ${f1(x.so.m)}, Prognose ${f1(x.o.m)}.`]);
  add(dir>0?'Zuletzt besser':'Zuletzt schwächer',G.form);
  add('Unsicher',G.nopv,'Kaum Spiele letzte Saison, darum ziehen wir den Wert etwas zum Ligaschnitt.');
