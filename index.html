@@ -163,7 +163,7 @@ tr.me td{background:color-mix(in srgb,var(--green) 8%,transparent)}
 .upx{display:block;font-size:12.5px;font-weight:600;color:var(--good)}
 .upx.dn{color:var(--bad)}
 @container card (max-width:640px){.rl{display:block;font-size:12px;color:var(--mute);font-weight:500}.upx{display:inline;margin-left:6px}}
-.gn{display:block;font-size:14px;font-weight:600;color:var(--good)}
+.gn{display:block;font-size:14px;font-weight:600;color:var(--good)}.gn.neg{color:var(--bad)}
 /* Formulare */
 label{display:block;font-size:13.5px;font-weight:550;color:var(--mute);margin:0 0 5px}
 .f>*+label,.f>label+label{margin-top:14px}
@@ -523,7 +523,7 @@ ul.tips li{break-inside:avoid;padding:0 0 18px;max-width:64ch}ul.tips li b:first
 
 <section id="v-spieler" hidden>
  <div class="head"><h2>Ranglisten</h2><button id="ednew" class="ghost sm" type="button">Spieler bearbeiten</button></div>
- <div class="seg"><button type="button" data-pane="p-rank" aria-pressed="true">Spieler</button><button type="button" data-pane="p-rise" aria-pressed="false">Wer steigt</button><button type="button" data-pane="p-power" aria-pressed="false">Power<span class="tw"> Rankings</span></button><button type="button" data-pane="p-build2" aria-pressed="false">Spielplan<span class="tw"> &amp; Minuten</span></button></div>
+ <div class="seg"><button type="button" data-pane="p-rank" aria-pressed="true">Spieler</button><button type="button" data-pane="p-val" aria-pressed="false">Unterschätzt</button><button type="button" data-pane="p-rise" aria-pressed="false">Wer steigt</button><button type="button" data-pane="p-power" aria-pressed="false">Power<span class="tw"> Rankings</span></button><button type="button" data-pane="p-build2" aria-pressed="false">Spielplan<span class="tw"> &amp; Minuten</span></button></div>
  <div class="pane" id="p-rank">
   <div class="rkset"><div class="seg" id="rkper" role="group" aria-label="Zeitraum"><button type="button" data-per="ros">Restsaison</button><button type="button" data-per="n14">14 Tage</button><button type="button" data-per="sea">Bisher</button><button type="button" data-per="l30">30 Tage</button></div><p class="muted" id="rkinfo" aria-live="polite"></p></div>
   <div><div class="build rkb"><div><b>Punt ausprobieren</b><span>Antippen wechselt zwischen voll, Punt und halb. Gilt nur für diese Liste.</span></div><div class="rkbt"><button type="button" class="ghost sm" id="rkall">Alle 9</button><button type="button" class="ghost sm" id="rkmine">Mein Punt</button><button type="button" class="ghost sm" id="rksave">Als meinen Punt speichern</button></div></div><div class="chips" id="rkw" role="group" aria-label="Punt für diese Liste"></div></div>
@@ -538,6 +538,14 @@ ul.tips li{break-inside:avoid;padding:0 0 18px;max-width:64ch}ul.tips li b:first
   <div class="card flush"><table id="t-rank" class="rkt"></table></div>
   <button type="button" class="ghost" id="rkmore"></button>
   <details class="how"><summary>So liest du die Rangliste</summary><p>Die Zahlen sind immer Werte pro Spiel. Grün ist besser als der Schnitt der besten Fantasy-Spieler, Rot schlechter, je kräftiger, desto deutlicher. Bei FG% und FT% zählt auch, wie viel jemand wirft. Gepuntete Kategorien sind grau.</p><p>Mit einem Punt steht unter dem Rang der 9-Cat-Rang und der Unterschied in Plätzen: +20 heisst, für deinen Punt 20 Plätze besser. „Vorteil Punt“ sortiert danach, „Mehr wert für andere“ umgekehrt. Plätze weit vorne zählen dabei mehr: Von 60 auf 30 bringt viel, von 300 auf 220 fast nichts. Ob ein Trade fair ist, zeigt erst „Trade bauen“.</p><p>„Gesamt“ rechnet den Wert pro Spiel über einem freien Spieler mal die Spiele. Wer oft fehlt, rutscht nach hinten. „Pro Spiel“ lässt die Zahl der Spiele weg.</p><p>„Restsaison“ (bis 4. April) und „14 Tage“ sind unsere Prognosen. „Bisher“ und „30 Tage“ sind die echten Werte, ab 5 beziehungsweise 3 Spielen. In der Liste stehen die Spieler, die das Trade-Labor kennt, also nicht jeder NBA-Spieler.</p></details>
+ </div>
+ <div class="pane" id="p-val" hidden>
+  <div class="head" style="align-items:end"><h3>Unter- und überschätzte Spieler</h3><div><label for="valf">Anzeigen</label><select id="valf"><option value="all">alle</option><option value="oth">andere Teams</option><option value="me">mein Team</option><option value="free">freie Spieler</option></select></div></div>
+  <div class="seg" id="valk" role="group" aria-label="Richtung"><button type="button" data-k="up" aria-pressed="true">Unterschätzt</button><button type="button" data-k="dn" aria-pressed="false">Überschätzt</button></div>
+  <p class="muted" id="valinfo" aria-live="polite"></p>
+  <div class="card" id="valout"></div>
+  <button type="button" class="ghost" id="valmore" hidden></button>
+  <details class="how"><summary>So entsteht die Liste</summary><p>„Markt“ ist, wie andere Manager den Spieler wohl sehen: Yahoo-Rang der Saison, Rang vor der Saison und Draft in dieser Liga. „Wir“ ist unsere Prognose für die Restsaison mit deinem Punt und den erwarteten Ausfällen. Verletzte sind auf beiden Seiten weniger wert. Beide Ränge zählen nur Spieler, für die wir Yahoo-Ränge haben, darum weichen sie von der Rangliste ab.</p><p>Gezeigt wird, wer mindestens 15 Plätze Unterschied hat und wessen Prognose auch pro Spiel in dieselbe Richtung zeigt. Zuoberst steht, wo der Unterschied am meisten wert ist. Wer nur wegen deines Punts besser ist, steht unter „Spieler“ bei „Ziele für meinen Punt“.</p><p>„Klares Signal“ heisst: Die Prognose liegt pro Spiel mindestens 15 Plätze neben den bisherigen Werten. Geprüft an den letzten drei Saisons, ohne Punt und ohne Ausfälle: Von solchen überschätzten Spielern fielen danach 72 bis 74 % wirklich zurück (sonst 54 bis 59 %). Von den unterschätzten stiegen 56 bis 66 % (sonst 41 bis 46 %). Verkaufen ist also sicherer als Kaufen. Alte Yahoo-Ränge haben wir nicht, verglichen wurde mit den bisherigen Werten.</p><p>Die Liste ändert nichts an den Prognosen.</p></details>
  </div>
  <div class="pane" id="p-rise" hidden>
   <div class="head" style="align-items:end"><h3>Wer steigt gerade?</h3><div><label for="risef">Anzeigen</label><select id="risef"><option value="free">freie Spieler</option><option value="me">mein Team</option><option value="all">alle</option></select></div></div>
@@ -1973,7 +1981,7 @@ function bindRank(){const g=id=>document.getElementById(id),again=()=>{UI.rlim=5
  g('t-rank').onclick=e=>{const k=e.target.closest('[data-rs]')?.dataset.rs;if(k){g('rksort').value=k;again();g('t-rank').querySelector(`[data-rs="${k}"]`)?.focus({preventScroll:true})}};
  const tr=(so,ow)=>{const on=g('rksort').value===so&&g('rkown').value===ow;g('rksort').value=on?'rank':so;g('rkown').value=on?'all':ow;again()};g('rkget').onclick=()=>tr('up','oth');g('rkgive').onclick=()=>tr('dn',String(ME));
  g('rkmore').onclick=()=>{UI.rlim=(UI.rlim||50)+50;renderRank()};
- document.addEventListener('click',e=>{if(e.target.closest('[data-pane=p-rank],[data-pane=p-power]'))setTimeout(()=>{renderRank();renderPower()},0);if(e.target.closest('[data-pane=p-rise]'))setTimeout(renderRise,0)});g('risef').onchange=()=>{UI.rilim=12;renderRise()};g('risek').onclick=e=>{const b=e.target.closest('button');if(!b)return;UI.rik=b.dataset.k;UI.rilim=12;renderRise()};g('risemore').onclick=()=>{UI.rilim=(UI.rilim||12)+15;renderRise()}}
+ document.addEventListener('click',e=>{if(e.target.closest('[data-pane=p-rank],[data-pane=p-power]'))setTimeout(()=>{renderRank();renderPower()},0);if(e.target.closest('[data-pane=p-rise]'))setTimeout(renderRise,0);if(e.target.closest('[data-pane=p-val]'))setTimeout(renderVal,0)});g('valf').onchange=()=>{UI.vlim=12;renderVal()};g('valk').onclick=e=>{const b=e.target.closest('button');if(!b)return;UI.vk=b.dataset.k;UI.vlim=12;renderVal()};g('valmore').onclick=()=>{UI.vlim=(UI.vlim||12)+15;renderVal()};g('risef').onchange=()=>{UI.rilim=12;renderRise()};g('risek').onclick=e=>{const b=e.target.closest('button');if(!b)return;UI.rik=b.dataset.k;UI.rilim=12;renderRise()};g('risemore').onclick=()=>{UI.rilim=(UI.rilim||12)+15;renderRise()}}
 // ---------- Letzte Spiele: Tipp auf einen Namen, die Spiele werden erst dann geladen (gamelogs, eigene Boxscores) ----------
 const PSC={};let PS=null;
 const psName=p=>{const R=window.PCOMP_RAW||[],k=nk(p.n),ini=n=>{const w=nk(n).split(' ');return w.length>1?w[0][0]+' '+w.slice(1).join(' '):n},x=R.find(x=>nk(x.name)===k);if(x)return x.name;const y=R.filter(x=>ini(x.name)===ini(p.n));return y.length===1?y[0].name:p.n};
@@ -2063,6 +2071,32 @@ function bindHt(){const g=id=>document.getElementById(id),say=t=>g('htmsg').text
  g('httext').onpaste=e=>{const t=e.clipboardData?.getData('text/plain');if(t){e.preventDefault();say('Wird gelesen …');setTimeout(()=>read(t),30)}};
  g('httext').oninput=e=>{const t=e.target.value;if(t.length>200)read(t)};
  g('htdel').onclick=()=>{HT={};HTC={};try{localStorage.removeItem(HTK)}catch(e){}renderHt();changed();say('Gelöscht.')};renderHt()}
+// ---------- Unter- und überschätzt: Marktwert (market.js) gegen unsere Prognose. Nur Anzeige, kein Faktor in der Rechnung ----------
+// Beide Ränge nur unter Spielern mit Yahoo-Rang und ab 5 Spielen, sonst verschiebt die längere eigene Liste alle nach hinten.
+// d = Plätze, die wir ihn besser sehen als der Markt. s = Plätze, um die die Prognose pro Spiel besser ist als die bisherigen Werte (gleiche Gewichte).
+// Test 26.12. (Boxscores 2024-25 bis 2026-27, Ränge 31-150, |s| >= 15): überschätzt fielen 72/72/74 %, unterschätzt stiegen 56/66/57 %.
+const VALMIN=15,VALTOP=130;
+function valRows(){if(RKC.val)return RKC.val;const w=Object.fromEntries(CATS.map(c=>[c,+S.w[c]])),sea=new Map(rkRows('sea').map(o=>[o.p.n,o])),A=rkRows('ros').filter(o=>window.MARKET?.R?.[o.p.n]&&sea.has(o.p.n)&&stOf(o.p)!=='OFS'&&o.g>=1),n=o=>o.p.n;
+ const rank=(f)=>Object.fromEntries([...A].sort((a,b)=>f(a)-f(b)).map((o,i)=>[n(o),i+1])),tot=ros(),t9=ros9(),zs=Object.fromEntries(A.map(o=>[n(o),zOf(catRaw(sea.get(n(o)).x,M.lgf,M.lgt),M)]));
+ const mr=rank(o=>-mk(n(o))),us=rank(o=>tot[n(o)]),u9=rank(o=>t9[n(o)]),pg=rank(o=>-sumW(o.z,w)),bi=rank(o=>-sumW(zs[n(o)],w));
+ return RKC.val=A.map(o=>{const k=n(o),dz=Object.fromEntries(CATS.map(c=>[c,w[c]*(o.z[c]-zs[k][c])]));return {p:o.p,o,so:sea.get(k),m:mr[k],u:us[k],u9:u9[k],pg:pg[k],b:bi[k],d:mr[k]-us[k],s:bi[k]-pg[k],dz,sum:CATS.reduce((a,c)=>a+dz[c],0),v:rkGain(us[k],mr[k])}})}
+const valList=dir=>valRows().filter(x=>dir*x.d>=VALMIN&&dir*x.sum>0&&Math.min(x.m,x.u)<=VALTOP).sort((a,b)=>dir*(b.v-a.v));
+// Gründe: die Kategorien, die den Unterschied zwischen bisher und Prognose am stärksten tragen, dazu Minuten, Einsätze und Punt
+function valWhy(x,dir){const W=[],pv=COMP?.[x.p.n]?.[1],pr=pv&&pv[0]>=20?Object.fromEntries(SK.map((k,j)=>[k,pv[2+j]])):null,val=(y,c)=>c==='fg'||c==='ft'?pctS(y[c+'m'],y[c+'a'])+'\u00a0%':f1(y[c]);
+ const C=CATS.filter(c=>dir*x.dz[c]>=.2).sort((a,b)=>dir*(x.dz[b]-x.dz[a])).slice(0,2).filter(c=>val(x.so.x,c)!==val(x.o.x,c));
+ for(const c of C)W.push(`${CL[c]} bisher ${val(x.so.x,c)}, Prognose ${val(x.o.x,c)}${pr?` (letzte Saison ${val(pr,c)})`:''}.`);
+ const dm=x.o.m-x.so.m;if(dir*dm>=1.5)W.push(`Minuten bisher ${Math.round(x.so.m)}, Prognose ${Math.round(x.o.m)}.`);
+ if(dir*(x.pg-x.u)>=VALMIN)W.push(`${dir>0?'Fehlt wohl seltener als andere':'Fehlt wohl öfter'}: ${Math.round(x.o.g)} von ${x.o.of} Spielen erwartet.`);
+ if(dir*(x.u9-x.u)>=VALMIN)W.push(`${dir>0?'Passt':'Passt schlecht'} zu deinem Punt, ohne Punt Platz ${x.u9}.`);
+ if(dir*(x.m-x.b)>=VALMIN&&dir*x.s<VALMIN)W.push(`Schon seine bisherigen Werte ergeben bei uns Platz ${x.b}.`);
+ if(!W.length)W.push('Viele kleine Unterschiede, kein einzelner Hauptgrund.');return W}
+function renderVal(){const g=id=>document.getElementById(id);if(g('v-spieler').hidden||g('p-val').hidden)return;
+ const dir=UI.vk==='dn'?-1:1,f=g('valf').value,ow=x=>owner0(x.p);for(const b of g('valk').children)b.setAttribute('aria-pressed',(b.dataset.k==='dn')===(dir<0));
+ const A=valList(dir).filter(x=>f==='all'||(f==='me'?ow(x)===ME:f==='free'?ow(x)===-1:ow(x)>=0&&ow(x)!==ME)),L=A.slice(0,UI.vlim||12);
+ g('valinfo').textContent=`${dir>0?'Wir sehen sie klar besser als der Markt: kaufen oder behalten.':'Wir sehen sie klar schlechter als der Markt: verkaufen oder nicht überzahlen.'} ${isPunt()?'Dein Punt ist eingerechnet.':'Gerechnet mit allen 9 Kategorien, du hast keinen Punt eingestellt.'}${window.MARKET?.date?` Yahoo-Ränge vom ${window.MARKET.date}.`:''}`;
+ g('valout').innerHTML=!COMP||!window.MARKET?.R?'<p class="muted">Noch keine Live-Daten.</p>':L.map(x=>{const p=x.p,N=[];if(stOf(p))N.push(esc(outTxt(p))+(longOut(p)?', Rückkehr unsicher':''));if(x.so.g<15)N.push(`erst ${x.so.g} Spiele, darum unsicher`);
+  return `<div class="brow"><div><span class="nm">${esc(p.n)}</span><span class="sb">${esc(team(p))}</span><span class="gn${dir<0?' neg':''}">Markt ${x.m}, wir ${x.u}</span><span class="sb">${valWhy(x,dir).join(' ')}</span>${N.length?`<span class="ot sb">${N.join('. ')}</span>`:''}</div><div class="brt"><span class="rk">${dir>0?'+':'−'}${Math.abs(x.d)}</span><span class="sb">Plätze</span>${dir*x.s>=VALMIN?`<span class="pill ${dir>0?'good':'bad'}">klares Signal</span>`:''}${ownPill({o:ow(x)})}</div></div>`}).join('')||`<p class="muted">Im Moment ist hier niemand klar ${dir>0?'unterschätzt':'überschätzt'}.</p>`;
+ const b=g('valmore');b.hidden=L.length>=A.length;b.textContent=`Weitere anzeigen (${L.length} von ${A.length})`}
 // ---------- Wer steigt gerade ----------
 function risers(){const N=nowRanks(),by=new Map(BASE.map(p=>[nk(p.n),p])),L=[];
  for(const c of window.PCOMP_RAW||[]){const t=minTrend(c.name);if(!t||t.d<4||t.now<20||outOf(c.name))continue;const p=by.get(nk(c.name))||null;if(p&&(isOut(p)||retFuture(p)))continue;L.push({n:p?p.n:c.name,p,t,o:p?owner0(p):null,v:p?N[p.n].v:-99,rk:p?N[p.n].rk:null})}
@@ -2219,7 +2253,7 @@ function tips(){
 
 // ---------- flow ----------
 function recalc(){AVC={};STDC={};MKC={};calcValues();BASEC=compute(null);SEAC=null;SIM=null;raceRun++;NOWC=null;ROSC=null;SQC=null;SIMC=null;TSC={};tsRun++;vtRun++;RKC={};HTC={};PWC={};pwRun++;FAR=null;faRun++;faOn=false;}
-function renderAll(){renderFinderSet();renderKPIs();renderNow();renderTodo();if(!document.getElementById('v-saison').hidden){renderSeason();runRace()}renderOverview();renderTradeLists();renderFav();renderMust();renderTrade();renderVt();renderStreaming();renderDay();renderPlan();renderPlayers();renderRank();renderRise();renderPower();renderInj();renderBoost();renderParams();tips();document.getElementById('exp').value=JSON.stringify(S);}
+function renderAll(){renderFinderSet();renderKPIs();renderNow();renderTodo();if(!document.getElementById('v-saison').hidden){renderSeason();runRace()}renderOverview();renderTradeLists();renderFav();renderMust();renderTrade();renderVt();renderStreaming();renderDay();renderPlan();renderPlayers();renderRank();renderVal();renderRise();renderPower();renderInj();renderBoost();renderParams();tips();document.getElementById('exp').value=JSON.stringify(S);}
 function changed(){save();recalc();renderAll();if(faOpen())runFa();else faSoon();snap()}
 function snap(){window.claude?.hot?.snapshot?.(()=>({UI}))}
 function show(){const h=(location.hash||'#matchups').slice(1),ok=['matchups','saison','trade','streaming','plan','spieler','verletzungen','parameter','daten'];const t=ok.includes(h)?h:'matchups';
