@@ -541,7 +541,8 @@ ul.tips li{break-inside:avoid;padding:0 0 18px;max-width:64ch}ul.tips li b:first
  </div>
  <div class="pane" id="p-rise" hidden>
   <div class="head" style="align-items:end"><h3>Wer steigt gerade?</h3><div><label for="risef">Anzeigen</label><select id="risef"><option value="free">freie Spieler</option><option value="me">mein Team</option><option value="all">alle</option></select></div></div>
-  <p class="muted">Spieler mit mindestens 4 Minuten mehr als bisher. Die besten für dich stehen oben.</p>
+  <div class="seg" id="risek"><button type="button" data-k="min" aria-pressed="true">Minuten</button><button type="button" data-k="us" aria-pressed="false">Usage</button></div>
+  <p class="muted" id="risehow">Spieler mit mindestens 4 Minuten mehr als bisher. Die besten für dich stehen oben.</p><p class="muted" id="risehowu" hidden>Spieler, die in den letzten 14 Tagen klar mehr Abschlüsse ihres Teams nehmen (mindestens 4 Prozentpunkte). Im Schnitt bleiben davon rund 40 %, bei Ausfällen von Mitspielern oft nur bis zu deren Rückkehr.</p>
   <div class="card" id="riseout"></div>
   <button type="button" class="ghost" id="risemore" hidden></button>
   <details class="how"><summary>Wie sicher ist so ein Anstieg?</summary><p>Verglichen werden die letzten 7 Tage (mindestens 3 Spiele, mindestens 20 Minuten) mit allen Spielen davor.</p><p>Wir haben das an rund 600 Fällen aus den letzten zwei Saisons geprüft: In den zwei Wochen danach blieb im Schnitt gut die Hälfte des Anstiegs, bei Spielern neu in der Startelf rund zwei Drittel. In etwa der Hälfte der Fälle blieb weniger als die Hälfte. Rechne also nicht mit den vollen Minuten.</p><p>Der Rang 14 Tage ist darum vorsichtig: Er mischt die neuen Minuten mit dem Saisonschnitt. Wer fehlt, kommt aus der Verletzungsliste. Ob das wirklich der Grund ist, weiss die Seite nicht sicher.</p></details>
@@ -788,13 +789,24 @@ const hFit=(h,d)=>d<addD(TODAY,14)?.15*h+.85*.88:.5*h+.4;
 // Mitspieler fehlen: Zuwachs pro Spiel aus den Spielen ohne ihn (Supabase injury_boost_v2, alle 3 Stunden neu, zur Null gezogen mit 4 Spielen).
 // Pro Tag: (Fehl-Chance des gemeldet verletzten Mitspielers an diesem Tag - wie oft er bisher fehlte) x Zuwachs, höchstens +8 Minuten pro Spieler.
 // Backtest Vorsaison 21.12. (3517 Fälle, 14 Tage): mit bekanntem Ausfall Minutenfehler -6 %, Punkte -2 %.
-let IBM=null,XBY=null;const IB=()=>{if(!IBM){IBM={};for(const r of window.IBOOST_RAW||[])(IBM[nk(r.yname)]??=[]).push(r)}return IBM};
+let IBM=null,XBY=null;const IB=()=>{if(!IBM){IBM={};for(const r of window.IBOOST_RAW||[])(IBM[nk(r.yname)]??=[]).push(r);for(const r of freshRows())(IBM[nk(r.yname)]??=[]).push(r)}return IBM};
 const xP=n=>{if(!XBY){XBY={};for(const p of BASE)XBY[nk(p.n)]=p}return XBY[nk(n)]};
 const BKEY={fgm:'dfgm',fga:'dfga',ftm:'dftm',fta:'dfta',tpm:'dtpm',pts:'dpts',reb:'dreb',ast:'dast',to:'dtov'};
 // Prüfbericht 21.12.: Zuwachs stärker zur Null ziehen (10 statt 4 Spiele, die View rechnet mit 4). Steals und Blocks bleiben unverändert, sie sind zu zufällig.
-const ibSh=r=>(r.n_out+4)/(r.n_out+10);
+const ibSh=r=>r.est?1:(r.n_out+4)/(r.n_out+10);
+// Usage pro Spieler (Supabase player_usage, alle 3 Stunden neu): u Saison, u14 letzte 14 Tage, uv davor, up Vorsaison, alles in %
+let USM=null;const USG=n=>{if(!USM){USM={};for(const x of window.USG_RAW||[])USM[nk(x.name)]=x}return USM[nk(n)]||null};
+// Ein Star fehlt und der Mitspieler hat höchstens 1 Spiel ohne ihn (star_fresh): noch kein eigener Zuwachs bekannt. Dann die freie Usage des Stars
+// (Anteil x Minuten) nach Usage, Minuten und Startplatz des Mitspielers verteilen. Koeffizienten aus 2024-25 bis 2026-27, je Saison mit den anderen geprüft
+// (826 Fälle, nächstes Spiel): Fehler Punkte -3,3 % [-5,3; -1,2], Minuten -6,1 %, Rebounds -2,4 %, keine Kategorie klar schlechter.
+// Ab 2 Spielen ohne ihn half die Schätzung nicht mehr sicher, dort zählt nur der gemessene Zuwachs.
+const VACB={dmin:[37.03,8.15,-46.54,-1.61],dfgm:[-4.78,11.12,-3.26,.21],dfga:[-16.41,26.55,.9,-3.06],dftm:[-7.2,9.04,.8,-.05],dfta:[-6.77,11.2,-2.45,1.47],dtpm:[1.76,.14,-1.03,-.75],dpts:[.4,15.58,-6.15,-1.29],dreb:[9.57,-.24,-9.93,-.68],dast:[1.65,4.24,-4.43,.2],dtov:[-1.43,3.69,-1.54,.3]};
+let FRM=null;function freshRows(){if(FRM)return FRM;FRM=[];for(const r of window.FRESH_RAW||[]){const y=USG(r.yname);if(!y||y.gp<8||y.min<12)continue;
+  const v=r.xu/100*r.xm/48,X=[v,v*y.u/20,v*y.min/30,v*y.st],h=10/(10+r.n_out),o={...r,est:true,min_with:y.min};for(const k in VACB)o[k]=h*VACB[k].reduce((a,b,i)=>a+b*X[i],0);FRM.push(o)}
+ return FRM}
 function boostAt(p,d){if(S.ibst===0)return null;const L=IB()[nk(p.n)];if(!L||S.ov[p.n]?.f!=null&&S.ov[p.n]?.f!=='')return null;let o=null;
- for(const r of L){const x=xP(r.xname);if(!x||team(x)!==team(p))continue;// Nur wenn der Mitspieler gemeldet fehlt (so im Backtest geprüft). Sonst steckt sein übliches Fehlen schon im Saisonschnitt.
+ for(const r of L){if(r.est&&d>=addD(TODAY,14))continue;// Schätzung nur kurzfristig, danach gibt es eigene Spiele ohne ihn
+  const x=xP(r.xname);if(!x||team(x)!==team(p))continue;// Nur wenn der Mitspieler gemeldet fehlt (so im Backtest geprüft). Sonst steckt sein übliches Fehlen schon im Saisonschnitt.
   const nowOut=OUTS.includes(stOf(x))||retOf(x)>TODAY;if(!nowOut)continue;
   // Anteil dieser Saison, falls vorhanden (n_out enthält auch Spiele der Vorsaison)
   const past=r.s_out+r.s_with>=5?r.s_out/(r.s_out+r.s_with):r.n_out/(r.n_out+r.n_with);let e=(1-avDay(x,d))-past;if(e<.05)continue;
@@ -868,6 +880,14 @@ const MRF=.375,mrecAt=d=>(S.mrec??.4)*(d&&d>=addD(TODAY,14)?MRF:1);
 let PRETM=null;const PRET=p=>{if(!PRETM){PRETM={};for(const x of window.PRET_RAW||[])PRETM[nk(x.name)]=x}return PRETM[nk(p.n)]||null};
 function retMins(p,m,pv,far){const r=PRET(p);if(!r||!(r.since<=10)||!(r.gap>=10))return m;const wpre=Math.min(1,(r.pre_n||0)/20),wp=pv&&pv[0]>0?.5*Math.min(1,pv[0]/40):0;
  if(wpre+wp<=0)return m;const mt=(wpre*(r.pre_m||0)+wp*(wp?pv[1]:0))/(wpre+wp),a=far?.5:.25;return Math.max(m,(1-a)*m+a*mt)}
+// Punkte für die nächsten 14 Tage = Minuten x Abschlüsse pro Minute x Punkte pro Abschluss (Abschluss = FGA + 0,44 FTA + TO, wie bei der Usage).
+// Die Menge ist schnell stabil, die Ausbeute kaum: sie wird darum mit 350 Abschlüssen zur Mitte gezogen, die Vorsaison zählt dort zu 60 %.
+// Test 26.12. (14 Tage): Punktefehler -2,2 % (2024-25), -1,9 % (2025-26), -1,9 % (2026-27, noch unsicher). Für später in der Saison nicht sicher besser, dort bleibt die alte Rechnung.
+const PTU={ku:100,lu:2,pu:.2,ke:350,le:1,pe:.6};
+function ptsNear(c,pv,l,mins){const w=S.pw||DEF.pw,wc=Math.max(.05,w.cur),rf=S.regf??1,I=k=>2+SK.indexOf(k),us=x=>x[I('fga')]+.44*x[I('fta')]+x[I('to')],lu=LGR.fga+.44*LGR.fta+LGR.to;
+ let U=PTU.ku*rf*lu,M0=PTU.ku*rf,P=PTU.ke*rf*LGR.pts/lu,E=PTU.ke*rf;
+ for(const [x,a,b] of [[c,w.cur/wc,w.cur/wc],[l,w.l30/wc/.3*PTU.lu,w.l30/wc/.3*PTU.le],[pv,w.prev/wc/.4*PTU.pu,w.prev/wc/.4*PTU.pe]]){if(!x||!x[0])continue;const g=x[0],u=g*us(x);U+=a*u;M0+=a*g*x[1];P+=b*g*x[I('pts')];E+=b*u}
+ return M0>0&&E>0&&lu>0?mins*U/M0*P/E:null}
 const KMIN=5;
 // Danach zählen die Minuten der letzten 30 Tage zu 30 % (nächste 14 Tage) bzw. 10 % (später), gekoppelt an den Regler der letzten 7 Tage (0,4 x 0,75 und 0,15 x 2/3).
 const M30N=.75,M30F=2/3;
@@ -888,6 +908,7 @@ function project(p,mrec=S.mrec,far=false){const C=COMP?.[p.n];if(!C)return null;
  const f=PF(p);if(f&&f.m3!=null&&f.st3!=null&&f.ss!=null&&Math.abs(f.st3-f.ss)>=.5)mins=.75*mins+.25*f.m3;
  mins=retMins(p,mins,pv,far);(far?PMN:PMN14)[p.n]=mins;
  const st={};SK.forEach(k=>{const K=KCAT[k]*rf;st[k]=WK[k]+K>0?(WT[k]+K*LGR[k])/(WK[k]+K)*mins:0});
+ if(!far){const v=ptsNear(c,pv,l,mins);if(v!==null)st.pts=v}
  // 3er: Versuche sind stabil, die Quote kaum -> Quote mit 100 Versuchen zur eigenen Vorsaison-Quote ziehen (die selbst mit 100 Versuchen Liga-Schnitt),
  // ohne Vorsaison zum Liga-Schnitt (Backtest: 3er-Fehler -3 %, eigene Quote als Ziel etwas besser als Liga)
  // 3er: frühere Quoten-Korrektur gestrichen (Nachprüfung 22.12.: ohne sie 3er-Fehler in allen drei 14-Tage-Tests tiefer, Playoffs gleich).
@@ -1952,7 +1973,7 @@ function bindRank(){const g=id=>document.getElementById(id),again=()=>{UI.rlim=5
  g('t-rank').onclick=e=>{const k=e.target.closest('[data-rs]')?.dataset.rs;if(k){g('rksort').value=k;again();g('t-rank').querySelector(`[data-rs="${k}"]`)?.focus({preventScroll:true})}};
  const tr=(so,ow)=>{const on=g('rksort').value===so&&g('rkown').value===ow;g('rksort').value=on?'rank':so;g('rkown').value=on?'all':ow;again()};g('rkget').onclick=()=>tr('up','oth');g('rkgive').onclick=()=>tr('dn',String(ME));
  g('rkmore').onclick=()=>{UI.rlim=(UI.rlim||50)+50;renderRank()};
- document.addEventListener('click',e=>{if(e.target.closest('[data-pane=p-rank],[data-pane=p-power]'))setTimeout(()=>{renderRank();renderPower()},0);if(e.target.closest('[data-pane=p-rise]'))setTimeout(renderRise,0)});g('risef').onchange=()=>{UI.rilim=12;renderRise()};g('risemore').onclick=()=>{UI.rilim=(UI.rilim||12)+15;renderRise()}}
+ document.addEventListener('click',e=>{if(e.target.closest('[data-pane=p-rank],[data-pane=p-power]'))setTimeout(()=>{renderRank();renderPower()},0);if(e.target.closest('[data-pane=p-rise]'))setTimeout(renderRise,0)});g('risef').onchange=()=>{UI.rilim=12;renderRise()};g('risek').onclick=e=>{const b=e.target.closest('button');if(!b)return;UI.rik=b.dataset.k;UI.rilim=12;renderRise()};g('risemore').onclick=()=>{UI.rilim=(UI.rilim||12)+15;renderRise()}}
 // ---------- Letzte Spiele: Tipp auf einen Namen, die Spiele werden erst dann geladen (gamelogs, eigene Boxscores) ----------
 const PSC={};let PS=null;
 const psName=p=>{const R=window.PCOMP_RAW||[],k=nk(p.n),ini=n=>{const w=nk(n).split(' ');return w.length>1?w[0][0]+' '+w.slice(1).join(' '):n},x=R.find(x=>nk(x.name)===k);if(x)return x.name;const y=R.filter(x=>ini(x.name)===ini(p.n));return y.length===1?y[0].name:p.n};
@@ -2004,12 +2025,21 @@ function poDropHtml(p){const head='<div><h4>Fällt er in den Playoffs ab?</h4>';
  if(now&&!out){const a=PMN14[p.n],b=PMN[p.n];if(a&&b&&Math.abs(Math.round(a)-Math.round(b))>=1)L.push(`<b>Minuten:</b> jetzt ${Math.round(a)}, in den Playoffs ${Math.round(b)}. Die letzten Wochen zählen für später weniger als die ganze Saison.`)}
  if(now&&Math.abs(po.b-now.b)>=.3){const q=returnCut(p,DK[0]);L.push(`<b>Mitspieler:</b> Ausfälle und Rückkehrer ändern seine Punkte pro Spiel jetzt um ${sg(now.b,1)}, in den Playoffs um ${sg(po.b,1)}${q?` (${esc(q.x)} ist dann zurück)`:''}.`)}
  return h+L.map(t=>`<p>${t}</p>`).join('')+'</div>'}
+// ---------- Usage: Anteil der Team-Abschlüsse, während er spielt ----------
+// Geprüft an 2024-25 bis 2026-27: weicht die Ausbeute von der Vorsaison ab, geht rund die Hälfte zurück, bei der Usage nur rund ein Zehntel. Von einem Usage-Sprung über 14 Tage bleiben rund 40 %.
+let USR=null;const usRank=x=>{USR??=(window.USG_RAW||[]).filter(q=>q.gp>=8&&q.min>=20).map(q=>q.u).sort((a,b)=>b-a);return x.gp>=8&&x.min>=20?USR.findIndex(u=>u<=x.u)+1:null};
+const p1=v=>v==null?'–':f1(v)+'\u00a0%',effOf=(c,pre,suf)=>{const g=k=>c[pre+k+suf],u=g('fga')+.44*g('fta')+g('tov');return u>0?g('pts')/u:null};
+const usTrend=x=>x&&x.gp14>=4&&x.gpv>=8&&x.u14!=null?x.u14-x.uv:null;
+function usageHtml(p){const x=USG(psName(p)),c=PCX(psName(p));if(!x||!c||!x.gp)return '';const pv=x.pgp>=20,l=x.gp14>=3,rk=usRank(x),d=usTrend(x),e=effOf(c,'',''),el=c.gp30>=5?effOf(c,'','30'):null,ep=pv?effOf(c,'p',''):null,L=[],ef=v=>v==null?'–':v.toFixed(2);
+ if(d!==null&&Math.abs(d)>=3)L.push(`In den letzten 14 Tagen ${d>0?'<b class="pos">klar mehr</b>':'<b class="neg">klar weniger</b>'} als davor (${p1(x.uv)}). Von so einem Sprung bleiben im Schnitt rund 40\u00a0%.`);
+ if(x.gp>=12&&e!==null&&ep!==null&&Math.abs(e-ep)>=.08)L.push(e>ep?'Er trifft <b class="pos">besser als letzte Saison</b>. Rund die Hälfte davon geht im Schnitt wieder verloren.':'Er trifft <b class="neg">schlechter als letzte Saison</b>. Rund die Hälfte davon holt er im Schnitt wieder auf.');
+ return `<div><h4>Wie gross ist seine Rolle?</h4><table class="rks"><thead><tr><th></th><th>Saison</th><th>Zuletzt</th><th>Vorsaison</th></tr></thead><tbody><tr><td>Usage</td><td><b>${p1(x.u)}</b></td><td>${l?p1(x.u14):'–'}</td><td>${pv?p1(x.up):'–'}</td></tr><tr><td>Punkte pro Abschluss</td><td><b>${ef(e)}</b></td><td>${ef(el)}</td><td>${ef(ep)}</td></tr></tbody></table><p class="muted">Usage ist sein Anteil an den Abschlüssen des Teams, während er spielt. 20 % ist der Schnitt${rk?`, er ist Nummer ${rk} von ${USR.length} Spielern mit 20+ Minuten`:''}. Zuletzt: Usage 14 Tage, Punkte pro Abschluss 30 Tage.</p>${L.map(t=>`<p>${t}</p>`).join('')}</div>`}
 function whyDraw(p){const e=document.getElementById('pswhy'),v=V[p.n],z=v.z,on=c=>+S.w[c]>0,U=CATS.filter(c=>on(c)&&z[c]>=.5).sort((a,b)=>z[b]-z[a]).slice(0,3),D=CATS.filter(c=>on(c)&&z[c]<=-.5).sort((a,b)=>z[a]-z[b]).slice(0,3),pu=isPunt(),j=L=>L.map(c=>CL[c]).join(', ');
  let h=`<div><h4>Woher kommt sein Rang?</h4><div class="zg">${CATS.map(c=>`<span class="${on(c)?'':'off'}" style="background:${zCol(z[c])}">${CL[c]}<b>${sg(z[c],1)}</b></span>`).join('')}</div><p>${U.length?`Hebt ihn: <b>${j(U)}</b>.`:'Keine Kategorie hebt ihn klar.'}${D.length?` Drückt ihn: <b>${j(D)}</b>.`:''}</p></div>`;
  // Ränge: eigene, Hashtag (nur auf diesem Gerät), Yahoo
  const row=(l,a,b)=>`<tr><td>${l}</td>${pu?`<td><b>${a??'–'}</b></td>`:''}<td><b>${b??'–'}</b></td></tr>`,ht=htRow(p.n,'ros'),h14=htRow(p.n,'s14'),mk=window.MARKET?.R?.[p.n],md=String(window.MARKET?.date||'').replace(/\d{4}$/,'');
  h+=`<div><table class="rks"><thead><tr><th>Rang</th>${pu?'<th>Dein Punt</th>':''}<th>9-Cat</th></tr></thead><tbody>${row('Unser Rang, Rest der Saison',ros()[p.n],ros9()[p.n])}${ht||h14?row('Unser Rang, pro Spiel',rkPg('ros',S.w)[p.n],rkPg('ros',W9)[p.n]):''}${ht?row(`Hashtag pro Spiel <small>(${dd(HT.ros.d)})</small>`,ht.w,ht.r):''}${h14?row(`Hashtag 14 Tage <small>(${dd(HT.s14.d)})</small>`,h14.w,h14.r):''}${mk?row(`Yahoo bisher <small>(${md})</small>`,null,mk[2]||null)+row(`Yahoo vor der Saison`,null,mk[0]||null):''}</tbody></table></div>`;
- h+=poDropHtml(p);
+ h+=usageHtml(p)+poDropHtml(p);
  const t=minTrend(p.n),m=matesOf(p.n),L=[];
  if(t){L.push(trendTxt(t));if(t.st)L.push('Er steht neu in der Startelf.');if(t.back)L.push(`Er ist selbst erst zurück, nach ${t.back} verpassten Spielen.`);if(t.d>=4)L.push(`<span class="muted">Von solchen Anstiegen blieb in den letzten zwei Saisons im Schnitt ${t.st?'rund zwei Drittel':'gut die Hälfte'}.</span>`)}
  if(L.length)h+=`<div><h4>Spielt er mehr oder weniger?</h4>${L.map(x=>`<p>${x}</p>`).join('')}</div>`;
@@ -2037,15 +2067,20 @@ function bindHt(){const g=id=>document.getElementById(id),say=t=>g('htmsg').text
 function risers(){const N=nowRanks(),by=new Map(BASE.map(p=>[nk(p.n),p])),L=[];
  for(const c of window.PCOMP_RAW||[]){const t=minTrend(c.name);if(!t||t.d<4||t.now<20||outOf(c.name))continue;const p=by.get(nk(c.name))||null;if(p&&(isOut(p)||retFuture(p)))continue;L.push({n:p?p.n:c.name,p,t,o:p?owner0(p):null,v:p?N[p.n].v:-99,rk:p?N[p.n].rk:null})}
  return L.sort((a,b)=>b.v-a.v||b.t.d-a.t.d)}
+// Usage letzte 14 Tage (ab 4 Spielen) gegen davor (ab 8 Spielen), ab +4 Punkten und 20 Minuten
+function usRisers(){const N=nowRanks(),by=new Map(BASE.map(p=>[nk(psName(p)),p])),L=[];
+ for(const x of window.USG_RAW||[]){const d=usTrend(x);if(d===null||d<4||x.min14<20||outOf(x.name))continue;const p=by.get(nk(x.name))||null;if(p&&(isOut(p)||retFuture(p)))continue;L.push({n:p?p.n:x.name,p,x,d,o:p?owner0(p):null,v:p?N[p.n].v:-99,rk:p?N[p.n].rk:null})}
+ return L.sort((a,b)=>b.v-a.v||b.d-a.d)}
 function renderRise(){const g=id=>document.getElementById(id);if(g('v-spieler').hidden||g('p-rise').hidden)return;
- const f=g('risef').value,A=risers().filter(x=>f==='all'||(f==='free'?x.o===-1||x.o===null:x.o===ME)),L=A.slice(0,UI.rilim||12);
- g('riseout').innerHTML=!window.PCOMP_RAW||!RMIN()?'<p class="muted">Noch keine Live-Daten.</p>':L.map(x=>{const m=matesOf(x.n),W=[];
-  if(x.t.st)W.push('Neu in der Startelf.');if(x.t.back)W.push(`Selbst zurück nach ${x.t.back} verpassten Spielen.`);
+ const f=g('risef').value,us=UI.rik==='us',A=(us?usRisers():risers()).filter(x=>f==='all'||(f==='free'?x.o===-1||x.o===null:x.o===ME)),L=A.slice(0,UI.rilim||12);
+ for(const b of g('risek').children)b.setAttribute('aria-pressed',(b.dataset.k==='us')===us);g('risehow').hidden=us;g('risehowu').hidden=!us;
+ g('riseout').innerHTML=!window.PCOMP_RAW||(us?!window.USG_RAW:!RMIN())?'<p class="muted">Noch keine Live-Daten.</p>':L.map(x=>{const m=matesOf(x.n),W=[];
+  if(us)W.push(`${Math.round(x.x.min14)} Minuten pro Spiel.`);else{if(x.t.st)W.push('Neu in der Startelf.');if(x.t.back)W.push(`Selbst zurück nach ${x.t.back} verpassten Spielen.`)}
   // Nur wer in den letzten 30 Tagen noch spielte: lange Fehlende erklären keinen neuen Anstieg
   const O=m.out.filter(o=>o.g30>0&&o.m>=20).sort((a,b)=>b.dm-a.dm||b.m-a.m).slice(0,2);if(O.length)W.push(`Es ${O.length>1?'fehlen':'fehlt'} ${O.map(o=>`${esc(o.n)} (${outWhen(o)})`).join(' und ')}.`);
-  if(!W.length)W.push('Kein neuer Ausfall und kein Startplatz als Grund erkennbar.');
-  const back=O.filter(soonBack),warn=back.length?`${back.map(o=>esc(o.n)).join(' und ')} ${back.length>1?'kommen':'kommt'} wohl in den nächsten 14 Tagen zurück, dann sinken die Minuten eher wieder.`:'';
-  return `<div class="brow"><div><span class="nm">${esc(x.n)}</span><span class="sb">${esc(x.t.c.team)}</span><span class="gn">${sg(Math.round(x.t.now)-Math.round(x.t.before))} Min.: ${Math.round(x.t.now)} statt ${Math.round(x.t.before)}</span><span class="sb">${W.join(' ')}</span>${warn?`<span class="ot sb">${warn}</span>`:''}</div><div class="brt">${x.rk?`<span class="rk">${x.rk}</span><span class="sb">Rang 14 Tage</span>`:''}${ownPill(x)}</div></div>`}).join('')||`<p class="muted">${f==='me'?'Bei deinen Spielern':f==='free'?'Bei freien Spielern':'Im Moment'} steigen die Minuten gerade nirgends klar.</p>`;
+  if(us?!O.length:!W.length)W.push('Kein neuer Ausfall und kein Startplatz als Grund erkennbar.');
+  const back=O.filter(soonBack),warn=back.length?`${back.map(o=>esc(o.n)).join(' und ')} ${back.length>1?'kommen':'kommt'} wohl in den nächsten 14 Tagen zurück, dann sinkt ${us?'seine Usage':'die Zahl seiner Minuten'} eher wieder.`:'';
+  return `<div class="brow"><div><span class="nm">${esc(x.n)}</span><span class="sb">${esc(us?x.x.team:x.t.c.team)}</span><span class="gn">${us?`Usage ${p1(x.x.u14)} statt ${p1(x.x.uv)}`:`${sg(Math.round(x.t.now)-Math.round(x.t.before))} Min.: ${Math.round(x.t.now)} statt ${Math.round(x.t.before)}`}</span><span class="sb">${W.join(' ')}</span>${warn?`<span class="ot sb">${warn}</span>`:''}</div><div class="brt">${x.rk?`<span class="rk">${x.rk}</span><span class="sb">Rang 14 Tage</span>`:''}${ownPill(x)}</div></div>`}).join('')||`<p class="muted">${f==='me'?'Bei deinen Spielern':f==='free'?'Bei freien Spielern':'Im Moment'} steigt ${us?'die Usage':'die Zahl der Minuten'} gerade nirgends klar.</p>`;
  const b=g('risemore');b.hidden=L.length>=A.length;b.textContent=`Weitere anzeigen (${L.length} von ${A.length})`}
 function psDraw(){const {p,g,all}=PS,pl=g.filter(x=>x.min>0),v=V[p.n];let h=`<table><thead><tr><th></th>${PSH.map(k=>`<th>${k==='min'?'MIN':CL[k]}</th>`).join('')}</tr></thead><tbody>`;
  if(pl.length>5)h+=psAvg('Letzte 5',pl.slice(0,5));if(pl.length>10)h+=psAvg('Letzte 10',pl.slice(0,10));h+=psAvg(`Saison (${pl.length})`,pl);
@@ -2110,7 +2145,7 @@ const isOut=p=>OUTS.includes(stOf(p));
 const weakest=()=>{const N=nowRanks();return BASE.filter(p=>owner0(p)===ME&&!S.drop[p.n]&&!isOut(p)&&!retFuture(p)).sort((a,b)=>N[a.n].v-N[b.n].v)[0]||null};
 const retFuture=p=>{const r=retOf(p);return !!r&&r>TODAY};
 function boosts(){
- const raw=window.IBOOST_RAW||[],N=nowRanks(),inj=new Map();if(!raw.length)return [];
+ const raw=(window.IBOOST_RAW||[]).concat(freshRows().filter(r=>r.dpts>=1||r.dmin>=1)),N=nowRanks(),inj=new Map();if(!raw.length)return [];
  for(const r of window.INJ||[])if(OUTS.includes(r.status)&&!(r.return_date&&r.return_date<=TODAY))inj.set(nk(r.name),r);
  const first=Math.min(...(window.INJ||[]).map(r=>+new Date(r.first_seen||0))),byK=new Map(BASE.map(p=>[nk(p.n),p])),wk=weakest(),G=new Map();
  for(const r of raw){const x=inj.get(nk(r.xname)),ky=nk(r.yname);if(!x)continue;const p=byK.get(ky);
@@ -2119,7 +2154,7 @@ function boosts(){
   if(!g){const ret=S.ov[byK.get(nk(r.xname))?.n]?.ret||x.return_date||'',seen=+new Date(x.first_seen||0);
    const gd=Object.keys(RD).concat(DK).filter((d,i,a)=>a.indexOf(d)===i&&d>=TODAY&&(!ret||d<ret)&&playsOn(r.team,d));
    g={x:r.xname,team:r.team,p:byK.get(nk(r.xname))||null,st:x.status,ret,games:ret&&x.status!=='OFS'?gd.length:null,isNew:seen>first+36e5&&Date.now()-seen<3*864e5,ys:[]};G.set(r.xname,g)}
-  const y={n:r.yname,p,nOut:r.n_out,min:r.min_with,dmin:r.dmin*ibSh(r),d:Object.fromEntries(Object.entries(BCAT).map(([c,k])=>[c,(+r[k]||0)*ibSh(r)])),o:p?owner0(p):null};
+  const y={n:r.yname,p,est:!!r.est,nOut:r.n_out,min:r.min_with,dmin:r.dmin*ibSh(r),d:Object.fromEntries(Object.entries(BCAT).map(([c,k])=>[c,(+r[k]||0)*ibSh(r)])),o:p?owner0(p):null};
   if(p){const x=N[p.n];y.v=x.v;y.rk0=x.rk0;y.rk=x.rk;y.gl=x.gl;y.down=isDown(x);const rc=g.ret&&returnCut(p,g.ret);if(rc&&nk(rc.x)===nk(r.xname))y.back=chgTxt(rc.d,-1);y.up=y.nOut>=5&&y.o===-1&&g.games!==0&&!unsure(p)&&wk&&x.v>N[wk.n].v&&x.v>x.v0?wk:null}
   g.ys.push(y)}
  const val=y=>(y.up?1e3:0)+(y.o===-1?100:0)+(y.v??-50);
@@ -2127,7 +2162,7 @@ function boosts(){
 const missTxt=g=>g.st==='OFS'?'fehlt den Rest der Saison':g.ret?`fehlt bis ${dd(g.ret)}, ${g.games===0?'bis dahin kein Spiel':g.games===1?'noch 1 Spiel':`noch ${g.games} Spiele`}`:'fehlt, Rückkehr offen';
 const gains=y=>[...(y.dmin>=.5?[`+${f1(y.dmin)} Min`]:[]),...Object.entries(y.d).filter(([c,v])=>c!=='to'&&v>=(c==='stl'||c==='blk'||c==='tpm'?.3:.8)).sort((a,b)=>b[1]/M.sd[b[0]]-a[1]/M.sd[a[0]]).slice(0,3).map(([c,v])=>`+${f1(v)} ${CL[c]}`)].map(t=>t.replace(' ','\u00a0')).join(' · ')||'kleiner Zuwachs';
 const ownPill=y=>y.o===null?'<span class="pill">in Yahoo prüfen</span>':y.o===-1?`<span class="pill good">frei</span>`:y.o===ME?'<span class="pill mid">dein Spieler</span>':`<span class="pill">${esc(TEAMS[y.o])}</span>`;
-const yRow=(y,g)=>`<div class="brow"><div><span class="nm">${esc(y.n)}${y.p&&stOf(y.p)?` ${spill(stOf(y.p))}`:''}</span><span class="sb">${g?`${esc(g.x)} ${missTxt(g)}`:`${y.nOut} ${y.nOut===1?'Spiel':'Spiele'} ohne ihn${y.nOut<5?', wenig Daten':''}`}</span><span class="gn">${gains(y)}</span>${y.back?`<span class="sb">nach ${g?'der':'seiner'} Rückkehr unter dem Schnitt: ${y.back}</span>`:''}</div><div class="brt">${y.rk?`<span class="rk">${rkArrow(y)}</span><span class="sb">Rang 14 Tage</span><span class="sb">noch ${Math.round(y.gl)} Spiele</span>`:''}${g?'':ownPill(y)}</div></div>`;
+const yRow=(y,g)=>`<div class="brow"><div><span class="nm">${esc(y.n)}${y.p&&stOf(y.p)?` ${spill(stOf(y.p))}`:''}</span><span class="sb">${g?`${esc(g.x)} ${missTxt(g)}`:`${y.nOut} ${y.nOut===1?'Spiel':'Spiele'} ohne ihn${y.est?', aus seiner Usage geschätzt':y.nOut<5?', wenig Daten':''}`}</span><span class="gn">${gains(y)}</span>${y.back?`<span class="sb">nach ${g?'der':'seiner'} Rückkehr unter dem Schnitt: ${y.back}</span>`:''}</div><div class="brt">${y.rk?`<span class="rk">${rkArrow(y)}</span><span class="sb">Rang 14 Tage</span><span class="sb">noch ${Math.round(y.gl)} Spiele</span>`:''}${g?'':ownPill(y)}</div></div>`;
 function renderBoost(){
  const B=boosts(),hit=[],seen=new Set();for(const g of B)for(const y of g.ys)if(y.up&&!seen.has(y.n)){seen.add(y.n);hit.push([y,g])}
  // Vorsprung auf den schwächsten eigenen Spieler mal Spiele, die der Ausfall noch dauert (offen = 8, höchstens 15)
@@ -2267,7 +2302,7 @@ fetch('proj/eval.json?t='+Date.now()).then(r=>r.ok?r.json():null).then(j=>{const
  el.classList.remove('muted');el.innerHTML=`<p>Letzte Woche (${dd2(L.tag)}–${dd2(L.bis)}, ${L.spieler} Spieler): Fehler <b>${f(L.modell.gesamt)}</b>, Saisonschnitt ${f(L.saisonschnitt.gesamt)}, also ${L.besser>0?L.besser.toFixed(0)+' % besser':(-L.besser).toFixed(0)+' % schlechter'}. Über ${W.length} Woche${W.length>1?'n':''} im Schnitt ${avg.toFixed(0)} % besser.</p><p class="muted">Pro Kategorie (Modell / Saisonschnitt): ${Object.keys(CL).map(c=>`${CL[c]} ${f(L.modell[c])} / ${f(L.saisonschnitt[c])}`).join(' · ')}</p>`}).catch(()=>{});
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Verletzungen und Saison gelten auch, wenn das Yahoo-Modell noch fehlt
-const apply=d=>{if(!d)return;if(d.season)window.SEASON=d.season;if(d.rmin)window.RMIN_RAW=d.rmin;if(d.pform)window.PFORM_RAW=d.pform;if(d.twp)window.TEAMWP_RAW=d.twp;if(d.ib)window.IBOOST_RAW=d.ib;if(d.pcomp)window.PCOMP_RAW=d.pcomp;if(d.pret)window.PRET_RAW=d.pret;if(d.nig)window.NIG_RAW=d.nig;window.INJ=d.inj||[];if(!d.model)return;for(const k of ['ASOF','TEAMS','STANDINGS','GAMES','PLAYERS','POS','DAYS','COMP'])if(d.model[k])window[k]=d.model[k];window.LIVE_AT=d.at};
+const apply=d=>{if(!d)return;if(d.season)window.SEASON=d.season;if(d.rmin)window.RMIN_RAW=d.rmin;if(d.pform)window.PFORM_RAW=d.pform;if(d.twp)window.TEAMWP_RAW=d.twp;if(d.ib)window.IBOOST_RAW=d.ib;if(d.pcomp)window.PCOMP_RAW=d.pcomp;if(d.pret)window.PRET_RAW=d.pret;if(d.nig)window.NIG_RAW=d.nig;if(d.usg)window.USG_RAW=d.usg;if(d.fresh)window.FRESH_RAW=d.fresh;window.INJ=d.inj||[];if(!d.model)return;for(const k of ['ASOF','TEAMS','STANDINGS','GAMES','PLAYERS','POS','DAYS','COMP'])if(d.model[k])window[k]=d.model[k];window.LIVE_AT=d.at};
 // Alle Abfragen gleichzeitig, jede einzeln mit Zeitlimit. Was fehlt, bleibt null und kommt danach aus dem Speicher (Supabase kann kurz langsam sein).
 async function rest(){
  const h={apikey:PK,Authorization:'Bearer '+PK};
@@ -2275,13 +2310,13 @@ async function rest(){
  // injury_boost_v2 hat über 1000 Zeilen, Supabase liefert höchstens 1000 pro Abfrage: drei Teile (bis 3000)
  const ibq='injury_boost_v2?select=*&order=xname,yname&limit=1000&offset=';
  const nd=new Date(Date.now()-2*864e5).toISOString().slice(0,10);
- const [sn,inj,rmin,pform,twp,b1,b2,b3,pcomp,pret,nig]=await Promise.all(['snapshots?kind=in.(model,season)&select=kind,data,fetched_at','injuries?select=name,nba_team,status,detail,return_date,source,first_seen,last_changed&order=last_changed.desc,name','recent_min?select=name,gp,min&order=name','player_form?select=*&order=name','team_wp?select=*',ibq+0,ibq+1000,ibq+2000,'player_comp?select=*&order=name','player_ret2?select=*&order=name','nba_injury_game?select=game_date,name,team,status,reason&game_date=gte.'+nd+'&order=game_date,name'].map(q));
+ const [sn,inj,rmin,pform,twp,b1,b2,b3,pcomp,pret,nig,usg,fresh]=await Promise.all(['snapshots?kind=in.(model,season)&select=kind,data,fetched_at','injuries?select=name,nba_team,status,detail,return_date,source,first_seen,last_changed&order=last_changed.desc,name','recent_min?select=name,gp,min&order=name','player_form?select=*&order=name','team_wp?select=*',ibq+0,ibq+1000,ibq+2000,'player_comp?select=*&order=name','player_ret2?select=*&order=name','nba_injury_game?select=game_date,name,team,status,reason&game_date=gte.'+nd+'&order=game_date,name','player_usage?select=*&order=name','star_fresh?select=*&order=xname,yname'].map(q));
  if(!sn&&!inj&&!pcomp)throw new Error('rest');
  const mo=sn?.find(r=>r.kind==='model'),se=sn?.find(r=>r.kind==='season');
- return {model:mo?.data||null,at:mo?.fetched_at||null,inj,season:se?.data||null,rmin,pform,twp,ib:b1&&b2&&b3?b1.concat(b2,b3):null,pcomp,pret,nig};
+ return {model:mo?.data||null,at:mo?.fetched_at||null,inj,season:se?.data||null,rmin,pform,twp,ib:b1&&b2&&b3?b1.concat(b2,b3):null,pcomp,pret,nig,usg,fresh};
 }
 // Fehlende Teile aus dem Speicher ergänzen und merken
-const PARTS=['inj','season','rmin','pform','twp','ib','pcomp','pret','nig'];
+const PARTS=['inj','season','rmin','pform','twp','ib','pcomp','pret','nig','usg','fresh'];
 function keep(live){const c=ls.get(CK);if(c){if(!live.model&&c.model){live.model=c.model;live.at=c.at}for(const k of PARTS)live[k]??=c[k]??null}live.t=Date.now();ls.set(CK,live);return live}
 const sig=d=>JSON.stringify([d.at,d.inj,d.pcomp,d.season]);
 function rows(payload){let t=typeof payload==='string'?payload:(payload?.result??JSON.stringify(payload));
