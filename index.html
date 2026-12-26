@@ -541,11 +541,11 @@ ul.tips li{break-inside:avoid;padding:0 0 18px;max-width:64ch}ul.tips li b:first
  </div>
  <div class="pane" id="p-val" hidden>
   <div class="head" style="align-items:end"><h3>Buy Low, Sell High</h3><div><label for="valf">Anzeigen</label><select id="valf"><option value="oth">andere Teams</option><option value="me">mein Team</option><option value="free">freie Spieler</option><option value="all">alle</option></select></div></div>
-  <div class="seg" id="valk" role="group" aria-label="Richtung"><button type="button" data-k="up" aria-pressed="true">Buy Low</button><button type="button" data-k="dn" aria-pressed="false">Sell High</button></div>
+  <div class="seg" id="valk" role="group" aria-label="Richtung"><button type="button" data-k="up" aria-pressed="true">Buy Low</button><button type="button" data-k="dn" aria-pressed="false">Sell High</button><button type="button" data-k="as" aria-pressed="false">Assists</button></div>
   <p class="muted" id="valinfo" aria-live="polite"></p>
   <div class="card" id="valout"></div>
   <button type="button" class="ghost" id="valmore" hidden></button>
-  <details class="how"><summary>So entsteht die Liste</summary><p><b>Buy Low:</b> läuft gerade unter seinem Wert, wir erwarten ab jetzt mehr. <b>Sell High:</b> läuft gerade darüber, wir erwarten weniger.</p><p>„Bisher“ ist der Yahoo-Rang dieser Saison, so sehen andere Manager den Spieler gerade. Der Rang vor der Saison zählt nicht. „Ab jetzt“ ist unsere Prognose bis zum 4. April mit den erwarteten Ausfällen, bei Buy Lows mit deinem Punt, bei Sell Highs mit allen 9 Kategorien, weil der Käufer deinen Punt nicht hat. Beide Ränge zählen nur Spieler mit Yahoo-Rang, darum weichen sie von der Rangliste ab.</p><p>Gezeigt wird, wer mindestens 15 Plätze Unterschied hat und dessen Prognose pro Spiel auch mindestens 15 Plätze neben seinen bisherigen Werten liegt. Zuoberst steht, wo der Unterschied am meisten wert ist.</p><p><b>Glück oder nicht?</b> Wir vergleichen mit der letzten Saison. Weicht jemand davon ab, bleibt später im Schnitt so viel vom Unterschied: Minuten fast alles, PTS rund 80 %, REB, AST und 3PM rund zwei Drittel, STL, BLK und FG% rund die Hälfte, FT% gut ein Drittel (307 Spieler, letzte und diese Saison). War ein Wert schon letzte Saison so hoch, steht er darum nicht als Glück da. Für einen einzelnen Spieler ist das kein Beweis, nur die übliche Richtung.</p><p>Geprüft an den letzten drei Saisons, ohne Ausfälle: Von solchen Sell Highs fielen danach 72 bis 74 % wirklich zurück (sonst 54 bis 59 %). Von den Buy Lows stiegen 56 bis 66 % (sonst 41 bis 46 %). Verkaufen ist also sicherer als Kaufen. Alte Yahoo-Ränge haben wir nicht, verglichen wurde mit den bisherigen Werten.</p><p>Die Liste ändert nichts an den Prognosen.</p></details>
+  <details class="how"><summary>So entsteht die Liste</summary><p><b>Buy Low:</b> läuft gerade unter seinem Wert, wir erwarten ab jetzt mehr. <b>Sell High:</b> läuft gerade darüber, wir erwarten weniger.</p><p>„Bisher“ ist der Yahoo-Rang dieser Saison, so sehen andere Manager den Spieler gerade. Der Rang vor der Saison zählt nicht. „Ab jetzt“ ist unsere Prognose bis zum 4. April mit den erwarteten Ausfällen, bei Buy Lows mit deinem Punt, bei Sell Highs mit allen 9 Kategorien, weil der Käufer deinen Punt nicht hat. Beide Ränge zählen nur Spieler mit Yahoo-Rang, darum weichen sie von der Rangliste ab.</p><p>Gezeigt wird, wer mindestens 15 Plätze Unterschied hat und dessen Prognose pro Spiel auch mindestens 15 Plätze neben seinen bisherigen Werten liegt. Zuoberst steht, wo der Unterschied am meisten wert ist.</p><p><b>Glück oder nicht?</b> Wir vergleichen mit der letzten Saison. Weicht jemand davon ab, bleibt später im Schnitt so viel vom Unterschied: Minuten fast alles, PTS rund 80 %, REB, AST und 3PM rund zwei Drittel, STL, BLK und FG% rund die Hälfte, FT% gut ein Drittel (307 Spieler, letzte und diese Saison). War ein Wert schon letzte Saison so hoch, steht er darum nicht als Glück da. Für einen einzelnen Spieler ist das kein Beweis, nur die übliche Richtung.</p><p><b>Deflections</b> zählen, wie oft jemand einen Ball ablenkt, <b>Potential Assists</b> die Pässe, nach denen der Mitspieler sofort wirft. Beide zeigen, ob Steals und Assists verdient sind. In fünf Saisons sagten Deflections spätere Steals etwas besser voraus, in der letzten Saison kaum. Bei den Potential Assists war der Nutzen uneinheitlich und nicht gesichert. Beide sind nur Hinweise und ändern die Prognose nicht. Wir holen sie etwa einmal pro Woche von nba.com. Sind sie älter als drei Wochen, verschwinden sie.</p><p>Geprüft an den letzten drei Saisons, ohne Ausfälle: Von solchen Sell Highs fielen danach 72 bis 74 % wirklich zurück (sonst 54 bis 59 %). Von den Buy Lows stiegen 56 bis 66 % (sonst 41 bis 46 %). Verkaufen ist also sicherer als Kaufen. Alte Yahoo-Ränge haben wir nicht, verglichen wurde mit den bisherigen Werten.</p><p>Die Liste ändert nichts an den Prognosen.</p></details>
  </div>
  <div class="pane" id="p-rise" hidden>
   <div class="head" style="align-items:end"><h3>Wer steigt gerade?</h3><div><label for="risef">Anzeigen</label><select id="risef"><option value="free">freie Spieler</option><option value="me">mein Team</option><option value="all">alle</option></select></div></div>
@@ -698,6 +698,7 @@ const ed=document.getElementById('editor');document.getElementById('edclose').on
 <script src="data2.js"></script>
 <script src="data3.js"></script>
 <script src="market.js"></script>
+<script src="tracking.js"></script>
 <script src="ages.js"></script>
 <script>
 function TL_MAIN(){
@@ -2087,6 +2088,17 @@ const valList=dir=>valRows().filter(x=>dir*(x.m-valTo(x,dir))>=VALMIN&&dir*x.s>=
 // Wie viel einer Abweichung zur Vorsaison später bleibt, pro Minute (Test 26.12., 2025-26 und 2026-27, 307 Spieler, die nächsten 50 Tage):
 // FG% .48, FT% .37, STL .49, BLK .55 -> rund die Hälfte. 3PM .66, REB .69, AST .73, PTS .83, TO .61 -> rund zwei Drittel oder mehr. Minuten .95.
 const VALHALF=['fg','ft','stl','blk'];
+// Hinweise aus tracking.js, älter als 3 Wochen zählen sie nicht mehr. Formeln aus 5 Saisons (938 Fälle, Test 26.12.), pro 36 Minuten, S = unsere Prognose:
+// STL = .095 + .605 S + .153 Deflections: Fehler² -6,1 % [-9,6; -2,5], letzte Saison fast 0.
+// AST = .089 + .743 S + .152 Potential Assists: -2,9 % [-5,9; +0,1], nicht gesichert und je Saison uneinheitlich. Simon will sie trotzdem als Hinweis (26.12.).
+// d = Abstand zur Prognose pro Spiel, gemessen am Schnitt aller Spieler (sonst läge er bei Assists für fast alle zu hoch: 26.12. im Schnitt +.12).
+const TRKF={stl:['D',.095,.605,.153,.1],ast:['P',.089,.743,.152,.2]};
+function trk(c){if(RKC['trk'+c])return RKC['trk'+c];const T=window.TRK,[k,a,b,w,lim]=TRKF[c],R={};if(!T||(new Date(TODAY)-new Date(T.date.split('.').reverse().join('-')))/864e5>21)return RKC['trk'+c]=R;
+ let s=0,n=0;for(const x of valRows()){const v=T[k]?.[x.p.n],m=x.o.m;if(!v||!(m>0))continue;const S=x.o.x[c]/m*36,e=a+b*S+w*v[0]-S;R[x.p.n]={v,e,m};s+=e;n++}
+ for(const q in R){const z=R[q];z.d=(z.e-s/n)*z.m/36;z.big=Math.abs(z.d)>=lim}return RKC['trk'+c]=R}
+// Satz zum Hinweis, y = unsere Prognose pro Spiel
+const trkTxt=(c,z,y,weak=true)=>{const v=z.v,l=CL[c],e=z.big?`Das spricht eher für ${z.d>0?'mehr':'weniger'} ${l} als unsere ${f1(y)}`:`Das passt zu unseren ${f1(y)} ${l}`;
+ return c==='stl'?`${f1(v[0])} pro 36 Minuten${v[1]?` (letzte Saison ${f1(v[1])})`:''}. ${e}.`:`${f1(v[0])} pro 36 Minuten${v[2]?` (letzte Saison ${f1(v[2])})`:''}, ${Math.round(v[1])}\u00a0% davon wurden Assists${v[3]?` (${Math.round(v[3])}\u00a0%)`:''}. ${e}${weak&&z.big?', ist aber nur schwach belegt':''}.`};
 function valWhy(x,dir){const W=[],C0=COMP?.[x.p.n]||[],obj=a=>a?Object.fromEntries(SK.map((k,j)=>[k,a[2+j]])):null,pv=C0[1]&&C0[1][0]>=20?C0[1]:null,pr=obj(pv),l3=C0[2]&&C0[2][0]>=5?obj(C0[2]):null,so=x.so.x,ro=x.o.x,pct=c=>c==='fg'||c==='ft',
   num=(y,c)=>pct(c)?y[c+'a']>0?100*y[c+'m']/y[c+'a']:0:y[c],val=(y,c)=>pct(c)?pctS(y[c+'m'],y[c+'a'])+'\u00a0%':f1(y[c]);
  // Liegt der Vergleichswert klar auf der Seite, auf die unsere Prognose zieht?
@@ -2102,6 +2114,7 @@ function valWhy(x,dir){const W=[],C0=COMP?.[x.p.n]||[],obj=a=>a?Object.fromEntri
  const add=(l,L,t)=>{if(L.length)W.push([l,L.join('; ')+'.'+(t?' '+t:'')])},luck=dir>0?'Pech':'Glück';
  add('Eher '+luck,G.half,'Solche Unterschiede halbieren sich meist.');
  add('Teils '+luck,G.third,'Solche Unterschiede schrumpfen meist, bleiben aber zum grösseren Teil.');
+ for(const [c,l] of [['stl','Deflections'],['ast','Potential Assists']]){const z=cnt(c)?trk(c)[x.p.n]:null;if(z&&(C.includes(c)||z.big))W.push([l,trkTxt(c,z,ro[c])])}
  if(role)W.push([dir>0?'Mehr Minuten':'Weniger Minuten',`bisher ${f1(x.so.m)}, Prognose ${f1(x.o.m)}.`]);
  add(dir>0?'Zuletzt besser':'Zuletzt schwächer',G.form);
  add('Unsicher',G.nopv,'Kaum Spiele letzte Saison, darum ziehen wir den Wert etwas zum Ligaschnitt.');
@@ -2111,11 +2124,18 @@ function valWhy(x,dir){const W=[],C0=COMP?.[x.p.n]||[],obj=a=>a?Object.fromEntri
  if(pun){const Q=CATS.filter(c=>+S.w[c]<1&&x.o.z[c]<=-.5),P=Q.map(c=>CL[c]);
   W.push(['Dein Punt',dir>0?x.u<x.u9?`${P.length?`${P.join(' und ')} ${P.length>1?'drücken':'drückt'} seinen Rang, ${P.length>1?'zählen':'zählt'} für dich aber ${Q.every(c=>+S.w[c]===0)?'nicht':'weniger'}. `:''}Mit allen Kategorien Platz ${x.u9}.`:`Mit allen Kategorien besser, Platz ${x.u9}.`:x.u<x.u9?`Für dich Platz ${x.u}${owner0(x.p)===ME?', also nur gegen viel abgeben':''}.`:`Für dich nur Platz ${x.u}.`]);
   if(none&&dir>0&&x.u<x.u9)W.push(['Sonst','kein klarer Grund, dass er selbst besser wird.'])}
- const K=CATS.filter(c=>c!=='to'&&cnt(c)&&x.o.z[c]>=.5&&Math.abs(x.dz[c])<.25).sort((a,b)=>x.o.z[b]-x.o.z[a]).slice(0,3);
+ const K=CATS.filter(c=>c!=='to'&&cnt(c)&&x.o.z[c]>=.5&&Math.abs(x.dz[c])<.25&&!(TRKF[c]&&trk(c)[x.p.n]?.big)).sort((a,b)=>x.o.z[b]-x.o.z[a]).slice(0,3);
  if(K.length)W.push(['Bleibt wohl',`${K.map(c=>`${CL[c]} ${val(ro,c)}`).join(', ')}.`]);
  if(x.f&&dir*(x.b-x.f)>=VALMIN)W.push(['Letzte 30 Tage',`schon Platz ${x.f}, ${dir>0?'der Preis steigt wohl bald':'der Preis fällt wohl bald'}.`]);return W}
+// Dritte Ansicht: alle Spieler, bei denen die Potential Assists klar von unserer Assist-Prognose abweichen, auch wenn sie sonst kein Buy Low oder Sell High sind
+function valAst(f){const g=id=>document.getElementById(id),ow=x=>owner0(x.p),Z=trk('ast'),A=valRows().filter(x=>Z[x.p.n]?.big&&(f==='all'||(f==='me'?ow(x)===ME:f==='free'?ow(x)===-1:ow(x)>=0&&ow(x)!==ME)));
+ g('valinfo').textContent=`Potential Assists sind Pässe, nach denen der Mitspieler sofort wirft. Hier stehen Spieler, bei denen sie für klar mehr oder weniger Assists sprechen als unsere Prognose. Der Hinweis ist nur schwach belegt.${window.TRK?` Stand ${window.TRK.date}.`:''}`;
+ const row=x=>{const z=Z[x.p.n],up=z.d>0;return `<div class="brow"><div><span class="nm">${esc(x.p.n)}</span><span class="sb">${esc(team(x.p))}</span><span class="gn${up?'':' neg'}">AST bisher ${f1(x.so.x.ast)}, Prognose ${f1(x.o.x.ast)}</span><span class="sb vw"><b>Potential Assists:</b> ${trkTxt('ast',z,x.o.x.ast,false)}</span><span class="sb vw"><b>Rang:</b> bisher Platz ${x.m}, ab jetzt ${x.u}${isPunt()?' mit deinem Punt':''}.</span>${stOf(x.p)?`<span class="ot sb">${esc(outTxt(x.p))}</span>`:''}</div><div class="brt"><span class="rk">${up?'+':'−'}${f1(Math.abs(z.d))}</span><span class="sb">AST</span>${ownPill({o:ow(x)})}</div></div>`},
+  sec=(l,L)=>L.length?`<h4>${l}</h4>${L.map(row).join('')}`:'';
+ g('valout').innerHTML=sec('Eher mehr Assists',A.filter(x=>Z[x.p.n].d>0).sort((a,b)=>Z[b.p.n].d-Z[a.p.n].d))+sec('Eher weniger Assists',A.filter(x=>Z[x.p.n].d<0).sort((a,b)=>Z[a.p.n].d-Z[b.p.n].d))||'<p class="muted">Im Moment weicht hier niemand klar ab.</p>';g('valmore').hidden=true}
 function renderVal(){const g=id=>document.getElementById(id);if(g('v-spieler').hidden||g('p-val').hidden)return;
- const dir=UI.vk==='dn'?-1:1,f=g('valf').value,ow=x=>owner0(x.p);for(const b of g('valk').children)b.setAttribute('aria-pressed',(b.dataset.k==='dn')===(dir<0));
+ const dir=UI.vk==='dn'?-1:1,f=g('valf').value,ow=x=>owner0(x.p);for(const b of g('valk').children)b.setAttribute('aria-pressed',b.dataset.k===(UI.vk||'up'));
+ if(UI.vk==='as')return valAst(f);
  const A=valList(dir).filter(x=>f==='all'||(f==='me'?ow(x)===ME:f==='free'?ow(x)===-1:ow(x)>=0&&ow(x)!==ME)),L=A.slice(0,UI.vlim||12);
  g('valinfo').textContent=`${dir>0?f==='me'?'Laufen gerade unter ihrem Wert: jetzt nicht billig abgeben.':'Laufen gerade unter ihrem Wert: jetzt günstig holen.':f==='me'?'Laufen gerade über ihrem Wert: jetzt teuer verkaufen.':'Laufen gerade über ihrem Wert: nicht überzahlen.'}${window.MARKET?.date?` Yahoo-Ränge vom ${window.MARKET.date}.`:''}`;
  g('valout').innerHTML=!COMP||!window.MARKET?.R?'<p class="muted">Noch keine Live-Daten.</p>':L.map(x=>{const p=x.p,N=[],to=valTo(x,dir);if(stOf(p))N.push(esc(outTxt(p))+(longOut(p)?', Rückkehr unsicher':''));if(x.so.g<15)N.push(`erst ${x.so.g} Spiele, darum unsicher`);
