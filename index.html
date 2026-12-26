@@ -1647,7 +1647,8 @@ function sdDays(){const from=S.addlag!==0?addCut().from:TODAY,L=[];SWEEKS.slice(
 // Zwischenstand, bester zuerst: Yahoo, eigene Eingabe für genau diesen Gegner, Schätzung aus den Boxscores. to = letzter Tag, der darin schon zählt, now(t) = Stand von Team t
 function sdLive(i,o){const w=SWEEKS[i];if(w.start>TODAY)return null;
  if(o>=0){const L={[ME]:liveT(w.live?.[TEAMS[ME]]),[o]:liveT(w.live?.[TEAMS[o]])};if(L[ME]&&L[o])return {src:'yahoo',now:t=>L[t],to:addD(LIVEDAY,-1)};
-  const m=S.wlive?.[w.week];if(m&&m.o===o)return {src:'own',now:t=>({...ZERO(),...(t===ME?m.a:m.b)}),to:m.to}}
+  const m=S.wlive?.[w.week];if(m&&m.o===o)return {src:'own',now:t=>({...ZERO(),...(t===ME?m.a:m.b)}),to:m.to};
+  const y=window.YSTAND;if(y&&y.week===w.week&&y.t[ME]&&y.t[o]){const b=sdBox(w);if(!b||b.to<=y.to)return {src:'hand',now:t=>({...ZERO(),...y.t[t]}),to:y.to}}}
  return sdBox(w)}
 // Schätzung: echte Spielwerte der laufenden Woche für die beste Aufstellung aus dem heutigen Kader. Ein Tag zählt erst, wenn alle Boxscores da sind.
 let SDB=null,SDBt=0,SDBn=0;
@@ -1692,7 +1693,7 @@ function renderDay(){
  const R=sdCalc(d,i,o,UI.skeep||1,drop),lv=R.lv,first=w.start>TODAY;
  // Zwischenstand
  g('slived').hidden=first;
- if(!first){g('slives').textContent=({yahoo:'Zwischenstand aus Yahoo ist eingerechnet',own:`Dein Zwischenstand bis ${wd(lv?.to||d)} ${dd(lv?.to||d)} ist eingerechnet`,box:`Zwischenstand bis ${wd(lv?.to||d)} ${dd(lv?.to||d)} ist geschätzt, echten Stand eintragen`})[lv?.src]||'Zwischenstand eintragen (macht es genauer)';
+ if(!first){g('slives').textContent=({yahoo:'Zwischenstand aus Yahoo ist eingerechnet',hand:`Yahoo-Stand bis und mit ${wd(lv?.to||d)} ${dd(lv?.to||d)} ist eingerechnet`,own:`Dein Zwischenstand bis ${wd(lv?.to||d)} ${dd(lv?.to||d)} ist eingerechnet`,box:`Zwischenstand bis ${wd(lv?.to||d)} ${dd(lv?.to||d)} ist geschätzt, echten Stand eintragen`})[lv?.src]||'Zwischenstand eintragen (macht es genauer)';
   g('slivex').textContent=lv?.src==='yahoo'?`Stand ${window.KSTAND}.`:(lv?.src==='box'?'Geschätzt aus den echten Boxscores dieser Woche, mit der besten Aufstellung aus dem gespeicherten Kader. Gedroppte Streamer und Spieler auf der Bank können abweichen. ':'')+(o<0?'Für den echten Stand wähl zuerst oben deinen Gegner.':'Sobald Yahoo freigeschaltet ist, kommt der Stand automatisch. Bis dahin kannst du ihn aus dem Yahoo-Matchup abtippen.');
   if(lv?.src==='yahoo'||o<0)g('slivef').innerHTML='';else{const m=S.wlive?.[w.week],ok=m&&m.o===o?m:null,td=Object.keys(RD).filter(x=>x>=w.start&&x<=TODAY).sort(),def=ok?.to||[...td].reverse().find(x=>x<TODAY)||td[0];
    g('slivef').innerHTML=`<div class="narrow" style="max-width:300px"><label for="slto">Gespielt bis und mit</label><select id="slto">${td.map(x=>`<option value="${x}"${x===def?' selected':''}>${wd(x)} ${dd(x)}</option>`).join('')}</select></div><div class="slt"><span></span><b>${esc(TEAMS[ME])}</b><b>${esc(TEAMS[o])}</b>${LKEY.map(([k,l])=>`<span>${l}</span>${['a','b'].map(s=>`<input type="number" inputmode="numeric" min="0" data-sl="${s}.${k}" aria-label="${l}, ${esc(TEAMS[s==='a'?ME:o])}" value="${ok?ok[s][k]??'':''}">`).join('')}`).join('')}</div><div class="row"><button type="button" id="slsave">Übernehmen</button><button type="button" class="ghost" id="slclear"${ok?'':' hidden'}>Löschen</button></div><p class="muted" id="slmsg" role="status"></p>`;
@@ -1815,7 +1816,7 @@ function renderNow(){
  const g=id=>document.getElementById(id);
  if(!SWEEKS.length){document.querySelector('.hseg').hidden=true;TL_PANE('p-po');return}
  const R=seasonCalc(),r=R[0],w=r.w,started=w.start<=TODAY,o=oppOf(0,ME),A=r.T[ME],B=o>=0?r.T[o]:avgOpp(R,0),p=probs(A,B,zF(w.start));
- const a0=nowT(A),b0=o>=0?nowT(B):null,live=!!(a0&&b0),part=!r.live&&!r.now&&w.start<TODAY,on=w.pairs?esc(o>=0?TEAMS[o]:'spielfrei'):oppSelect(0,o),bis=r.now?.to?`${wd(r.now.to)} ${dd(r.now.to)}`:'',nt=r.now?.src==='box'?`Prognose bis Ende Woche, darunter der Zwischenstand bis ${bis}, geschätzt aus den Boxscores. Den echten Stand kannst du unter Streaming, „Finden“ eintragen.`:r.now?.src==='own'?`Prognose bis Ende Woche, darunter dein eingetragener Zwischenstand bis ${bis}.`:'Prognose bis Ende Woche, darunter der Zwischenstand.';
+ const a0=nowT(A),b0=o>=0?nowT(B):null,live=!!(a0&&b0),part=!r.live&&!r.now&&w.start<TODAY,on=w.pairs?esc(o>=0?TEAMS[o]:'spielfrei'):oppSelect(0,o),bis=r.now?.to?`${wd(r.now.to)} ${dd(r.now.to)}`:'',nt=r.now?.src==='box'?`Prognose bis Ende Woche, darunter der Zwischenstand bis ${bis}, geschätzt aus den Boxscores. Den echten Stand kannst du unter Streaming, „Finden“ eintragen.`:r.now?.src==='own'?`Prognose bis Ende Woche, darunter dein eingetragener Zwischenstand bis ${bis}.`:r.now?.src==='hand'?`Prognose bis Ende Woche, darunter der Yahoo-Stand bis und mit ${bis}.`:'Prognose bis Ende Woche, darunter der Zwischenstand.';
  g('hnow').innerHTML=`<div class="wkh"><h1>${started?'':'Nächstes Matchup, '}Woche ${w.week}</h1><span>${dd(w.start)}–${dd(w.end)}${r.live?' <span class="pill mid">läuft</span>':''}</span></div>${scoreBox(A,B,p,on,r.live||r.now||part?' offen':'',live?nowScore(a0,b0):null)}`;
  g('nownote').textContent=(live?nt:part?'Prognose nur für die restlichen Tage. Der Zwischenstand kommt, sobald Yahoo freigeschaltet ist.':'Prognose für die ganze Woche.')+(o>=0?'':' Ohne Gegner rechnet die Seite mit dem Liga-Schnitt.');
  g('nowcats').innerHTML=catRows(A,B,p,live?a0:null,live?b0:null);
