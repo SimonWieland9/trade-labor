@@ -1971,11 +1971,36 @@ const outWhen=o=>o.st==='OFS'?'Rest der Saison':o.ret?`bis mind. ${dd(o.ret)}`:'
 const soonBack=o=>o.st!=='OFS'&&o.ret&&o.ret<=addD(TODAY,14);
 const sg=(v,k=0)=>`${v<0?'−':'+'}${k?f1(Math.abs(v)):Math.round(Math.abs(v))}`;
 const trendTxt=t=>{const d=Math.round(t.now)-Math.round(t.before);return `<b>${Math.round(t.now)} Minuten</b> in den letzten 7 Tagen, vorher ${Math.round(t.before)}${Math.abs(d)<2?' (stabil)':` (<b class="${d>0?'pos':'neg'}">${sg(d)}</b>)`}.`};
+// ---------- Abfall in den Playoffs: jetzt (nächste 14 Tage) gegen 15.3.-4.4., mit denselben Tageswerten wie die Matchups ----------
+// Verletzte: Vergleich ab zwei Wochen nach der Rückkehr, sonst stünde links fast 0. Die Ursachen ergeben sich, indem Schonung und Back-to-backs einzeln abgeschaltet werden.
+function poDrop(p){const t=team(p),D={...RD,...DAYS},end=addD(TODAY,14),r=retOf(p),out=OUTS.includes(stOf(p))||r>TODAY,PO=DK.filter(d=>d>=TODAY&&D[d].includes(t));if(!PO.length)return null;
+ const from=out?[end,r?addD(r,14):''].sort().pop():TODAY,NOW=Object.keys(D).filter(d=>d>=from&&d<DK[0]&&(out||d<end)&&D[d].includes(t)),avg=(L,f)=>L.length?L.reduce((a,d)=>a+f(d),0)/L.length:null;
+ const ch=(L,o={})=>{const k={tankp:S.tankp,b2b:S.b2b};Object.assign(S,o);try{return avg(L,d=>avDay(p,d))}finally{Object.assign(S,k)}},st=(L,k)=>avg(L,d=>stD(p,d)[k]),bo=L=>avg(L,d=>boostAt(p,d)?.pts||0),off={tankp:0,b2b:0};
+ return {out,r,n:PO.length,now:NOW.length?{a:ch(NOW),a0:ch(NOW,off),b:bo(NOW)}:null,po:{a:ch(PO),a1:ch(PO,{tankp:0}),a0:ch(PO,off),b:bo(PO)},st:['pts','reb','ast'].map(k=>[k,st(NOW,k),st(PO,k)]),b2b:PO.filter(d=>playsOn(t,addD(d,-1))).length}}
+function poDropHtml(p){const head='<div><h4>Fällt er in den Playoffs ab?</h4>';if(stOf(p)==='OFS')return head+'<p>Seine Saison ist vorbei, er zählt in den Playoffs nicht.</p></div>';
+ const x=poDrop(p);if(!x)return '';const {n,now,po,out}=x,L=[],pt=v=>Math.round(v*100),g=v=>f1(v*n),rel=now&&now.a>0?po.a/now.a-1:null;
+ const pr=now?x.st.reduce((a,q)=>a+q[2],0)/(x.st.reduce((a,q)=>a+q[1],0)||1)-1:0,per=pr<=-.03?`Pro Spiel liefert er rund ${Math.round(-pr*100)} % weniger.`:pr>=.03?`Pro Spiel liefert er rund ${Math.round(pr*100)} % mehr.`:'Pro Spiel bleibt er etwa gleich.';
+ const v=rel===null?'':(rel<=-.2?'<b class="neg">Grosser Abfall</b>':rel<=-.07?'<b class="neg">Leichter Abfall</b>':rel<.07?'<b>Kaum Abfall</b>':'<b class="pos">Kein Abfall</b>')+` bei den Einsätzen${Math.abs(rel)>=.07?` (${sg(rel*100)} %)`:''}. ${per} `;
+ let h=head+`<p>${v}Erwartet sind <b>${g(po.a)} von ${n} Spielen</b> in den Playoff-Wochen.</p>`;
+ if(now)h+=`<table class="rks" style="margin:8px 0"><thead><tr><th></th><th>${out?(x.r>TODAY?'Nach Rückkehr':'Ab '+dd(addD(TODAY,14))):'Jetzt'}</th><th>Playoffs</th><th>Änderung</th></tr></thead><tbody><tr><td>Spielchance</td><td>${pt(now.a)} %</td><td><b>${pt(po.a)} %</b></td><td>${delta(pt(po.a)-pt(now.a)).replace(/\.0</,'<')}</td></tr>${x.st.map(([k,a,b])=>`<tr><td>${CL[k]} pro Spiel</td><td>${f1(a)}</td><td><b>${f1(b)}</b></td><td>${delta(+f1(b)-+f1(a))}</td></tr>`).join('')}</tbody></table>`;
+ // Ursachen, in Spielen
+ if(ovA(p)!==null)L.push('Die Spielchance ist deine eigene Eingabe, Schonung wird dann nicht abgezogen.');
+ else{const w=teamWp(team(p)),tank=po.a1-po.a,bb=po.a0-po.a1;
+  // Alter zählt erst mit der Regel für ältere Stammspieler (oldF)
+  const old=w!==undefined&&typeof oldF==='function'&&oldF(p,w)>.05?` und er ist ${Math.floor(ageOf(p))} Jahre alt`:'';
+  if(w!==undefined&&(S.tankp??75))L.push(tank*n>=.25?`<b>Schonung am Saisonende:</b> kostet rund ${g(tank)} Spiele. ${esc(team(p))} gewinnt etwa ${pt(w)} % der Spiele${old}.`:`<b>Schonung am Saisonende:</b> kaum ein Thema, ${esc(team(p))} gewinnt etwa ${pt(w)} % der Spiele.`);
+  if(bb*n>=.25)L.push(`<b>Back-to-backs:</b> ${x.b2b} in den Playoffs, er fehlt am zweiten Abend öfter. Kostet rund ${g(bb)} Spiele.`);
+  if(x.r>TODAY)L.push(`<b>Verletzung:</b> fehlt mindestens bis ${dd(x.r)}`);else if(out)L.push(`<b>Verletzung:</b> kein Rückkehrdatum. Gerechnet wird mit ${S.outpo??60} % Chance, dass er dann zurück ist.`);
+  else if(now){const d=po.a0-now.a0;if(d*n<=-.25)L.push(`<b>Frühere Ausfälle:</b> Diese und letzte Saison spielte er ${health(p)<=.5?'höchstens die Hälfte':`rund ${pt(health(p))} %`} der Spiele. Das zählt auf lange Sicht stärker als für die nächsten zwei Wochen und kostet rund ${g(-d)} Spiele.`);else if(d*n>=.25)L.push('<b>Gerade angeschlagen oder erst zurück:</b> bis zu den Playoffs sollte er wieder normal spielen.')}}
+ if(now&&!out){const a=PMN14[p.n],b=PMN[p.n];if(a&&b&&Math.abs(Math.round(a)-Math.round(b))>=1)L.push(`<b>Minuten:</b> jetzt ${Math.round(a)}, in den Playoffs ${Math.round(b)}. Die letzten Wochen zählen für später weniger als die ganze Saison.`)}
+ if(now&&Math.abs(po.b-now.b)>=.3){const q=returnCut(p,DK[0]);L.push(`<b>Mitspieler:</b> Ausfälle und Rückkehrer ändern seine Punkte pro Spiel jetzt um ${sg(now.b,1)}, in den Playoffs um ${sg(po.b,1)}${q?` (${esc(q.x)} ist dann zurück)`:''}.`)}
+ return h+L.map(t=>`<p>${t}</p>`).join('')+'</div>'}
 function whyDraw(p){const e=document.getElementById('pswhy'),v=V[p.n],z=v.z,on=c=>+S.w[c]>0,U=CATS.filter(c=>on(c)&&z[c]>=.5).sort((a,b)=>z[b]-z[a]).slice(0,3),D=CATS.filter(c=>on(c)&&z[c]<=-.5).sort((a,b)=>z[a]-z[b]).slice(0,3),pu=isPunt(),j=L=>L.map(c=>CL[c]).join(', ');
  let h=`<div><h4>Woher kommt sein Rang?</h4><div class="zg">${CATS.map(c=>`<span class="${on(c)?'':'off'}" style="background:${zCol(z[c])}">${CL[c]}<b>${sg(z[c],1)}</b></span>`).join('')}</div><p>${U.length?`Hebt ihn: <b>${j(U)}</b>.`:'Keine Kategorie hebt ihn klar.'}${D.length?` Drückt ihn: <b>${j(D)}</b>.`:''}</p></div>`;
  // Ränge: eigene, Hashtag (nur auf diesem Gerät), Yahoo
  const row=(l,a,b)=>`<tr><td>${l}</td>${pu?`<td><b>${a??'–'}</b></td>`:''}<td><b>${b??'–'}</b></td></tr>`,ht=htRow(p.n,'ros'),h14=htRow(p.n,'s14'),mk=window.MARKET?.R?.[p.n],md=String(window.MARKET?.date||'').replace(/\d{4}$/,'');
  h+=`<div><table class="rks"><thead><tr><th>Rang</th>${pu?'<th>Dein Punt</th>':''}<th>9-Cat</th></tr></thead><tbody>${row('Unser Rang, Rest der Saison',ros()[p.n],ros9()[p.n])}${ht||h14?row('Unser Rang, pro Spiel',rkPg('ros',S.w)[p.n],rkPg('ros',W9)[p.n]):''}${ht?row(`Hashtag pro Spiel <small>(${dd(HT.ros.d)})</small>`,ht.w,ht.r):''}${h14?row(`Hashtag 14 Tage <small>(${dd(HT.s14.d)})</small>`,h14.w,h14.r):''}${mk?row(`Yahoo bisher <small>(${md})</small>`,null,mk[2]||null)+row(`Yahoo vor der Saison`,null,mk[0]||null):''}</tbody></table></div>`;
+ h+=poDropHtml(p);
  const t=minTrend(p.n),m=matesOf(p.n),L=[];
  if(t){L.push(trendTxt(t));if(t.st)L.push('Er steht neu in der Startelf.');if(t.back)L.push(`Er ist selbst erst zurück, nach ${t.back} verpassten Spielen.`);if(t.d>=4)L.push(`<span class="muted">Von solchen Anstiegen blieb in den letzten zwei Saisons im Schnitt ${t.st?'rund zwei Drittel':'gut die Hälfte'}.</span>`)}
  if(L.length)h+=`<div><h4>Spielt er mehr oder weniger?</h4>${L.map(x=>`<p>${x}</p>`).join('')}</div>`;
