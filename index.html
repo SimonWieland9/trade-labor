@@ -2120,7 +2120,8 @@ function valWhy(x,dir){const W=[],C0=COMP?.[x.p.n]||[],obj=a=>a?Object.fromEntri
  add('Unsicher',G.nopv,'Kaum Spiele letzte Saison, darum ziehen wir den Wert etwas zum Ligaschnitt.');
  add('Unsicher',G.lg,'Die letzte Saison erklärt das nicht, wir ziehen den Wert etwas zum Ligaschnitt.');
  if(dir*(x.pg-x.u9)>=VALMIN)W.push([dir>0?'Fehlt seltener':'Fehlt öfter',`${Math.round(x.o.g)} von ${x.o.of} Spielen erwartet.`]);
- const none=!W.length,pun=isPunt()&&Math.abs(x.u9-x.u)>=VALMIN;if(none&&!(pun&&dir>0&&x.u<x.u9))W.push(['Kein klarer Grund','nur viele kleine Unterschiede, darum mit Vorsicht.']);
+ // Ein Hinweis, der nur unsere Prognose bestätigt, ist noch kein Grund
+ const none=W.every(w=>w[1].includes('Das passt zu')),pun=isPunt()&&Math.abs(x.u9-x.u)>=VALMIN;if(none&&!(pun&&dir>0&&x.u<x.u9))W.unshift(['Kein klarer Grund','nur viele kleine Unterschiede, darum mit Vorsicht.']);
  if(pun){const Q=CATS.filter(c=>+S.w[c]<1&&x.o.z[c]<=-.5),P=Q.map(c=>CL[c]);
   W.push(['Dein Punt',dir>0?x.u<x.u9?`${P.length?`${P.join(' und ')} ${P.length>1?'drücken':'drückt'} seinen Rang, ${P.length>1?'zählen':'zählt'} für dich aber ${Q.every(c=>+S.w[c]===0)?'nicht':'weniger'}. `:''}Mit allen Kategorien Platz ${x.u9}.`:`Mit allen Kategorien besser, Platz ${x.u9}.`:x.u<x.u9?`Für dich Platz ${x.u}${owner0(x.p)===ME?', also nur gegen viel abgeben':''}.`:`Für dich nur Platz ${x.u}.`]);
   if(none&&dir>0&&x.u<x.u9)W.push(['Sonst','kein klarer Grund, dass er selbst besser wird.'])}
