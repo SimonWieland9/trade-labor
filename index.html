@@ -188,6 +188,8 @@ button.sm{white-space:nowrap;min-height:38px;padding:5px 14px;font-size:14px}
 .build{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;margin:18px 0 12px}.build>div{display:flex;flex-direction:column}.build>div>span{color:var(--mute);font-size:14.5px}
 .build details[open]{flex:1 0 100%}.build summary{cursor:pointer;color:var(--good);font-weight:600;padding:10px 0;font-size:15px}.build details .muted{margin:0 0 10px}
 .r9{font-weight:700;margin-left:6px;font-size:13px}.r9.pos{color:var(--good)}.r9.neg{color:var(--bad)}
+.bsel{display:grid;grid-template-columns:auto minmax(0,300px) minmax(0,1fr);align-items:center;gap:6px 14px;margin:14px 0 18px}.bsel label,.bsel p{margin:0}@media(max-width:640px){.bsel{grid-template-columns:auto minmax(0,1fr)}.bsel p{grid-column:1/-1}}
+#bscard .hd td{font-weight:700;padding-top:14px;border:0}@container card (max-width:760px){#bscard .rkt tr.hd{display:block;padding:14px 4px 0;border:0}#bscard .rkt .hd td{display:block;padding:0!important}#bscard .rkt tr{padding-inline:4px}#bscard .rkt .a{grid-column:3/10!important}#bscard .rkt .sum{background:var(--mist);border-radius:10px;border:0}#bscard .rkt .sum .no{display:none}#bscard .rkt .sum .a{grid-column:1/10!important;margin:0}}#bscard .rkt .sum td{font-weight:700;background:var(--mist)}#bscard .rkt .sum i{background:none!important}#bscard .rkt i.pos{color:var(--good)}#bscard .rkt i.neg{color:var(--bad)}#bscard{container:card/inline-size}#bscard .bsn{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}#bscard .bsn p{margin:0 0 6px}
 .rkset .muted{margin:10px 0 0}.rkb{margin-top:0}.rkbt{display:flex;flex-direction:row!important;flex-wrap:wrap;gap:8px}
 .rkf{display:grid;grid-template-columns:repeat(3,1fr) 1.4fr;gap:12px}@media(max-width:900px){.rkf{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px}}
 .rkpb{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}.rkp{display:grid;grid-template-columns:repeat(6,minmax(0,68px));gap:8px;flex:0 1 448px}.rkp button{min-height:44px;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:14.5px;font-weight:700}.rkp button[aria-pressed=true]{border-color:var(--good);box-shadow:inset 0 0 0 1px var(--good);color:var(--good)}@media(max-width:600px){.rkp{grid-template-columns:repeat(6,1fr);flex:1 1 100%;gap:6px}}
@@ -414,7 +416,8 @@ ul.tips li{break-inside:avoid;padding:0 0 18px;max-width:64ch}ul.tips li b:first
  <div class="head"><h2>Trade-Labor</h2></div>
  <div class="seg"><button type="button" data-pane="p-build" aria-pressed="true"><span class="tw">Trade </span>bauen</button><button type="button" data-pane="p-find" aria-pressed="false"><span class="tw">Trade </span>suchen</button><button type="button" data-pane="p-vt" aria-pressed="false" id="vtb">Vergleich</button><button type="button" data-pane="p-fa" aria-pressed="false">Add/Drop</button></div>
  <div class="pane" id="p-build">
-  <div class="build" id="trank" style="margin:14px 0 0"><div><b>Was „Dein Rang“ zählt</b><span id="trankt"></span><span>Rest der Saison, Ausfälle zählen mit. „40/50 Spiele“: Er spielt wohl 40 der 50 restlichen Teamspiele.</span></div><details><summary id="tranks"></summary><p class="muted">Antippen wechselt zwischen voll, Punt und halb. Alle Ränge und Siegchancen passen sich sofort an.</p><div class="chips" id="tw" role="group" aria-label="Was zählt für dich?"></div></details></div>
+  <div class="build" id="trank" style="margin:14px 0 0"><div><b>Was „Dein Rang“ zählt</b><span id="trankt"></span></div><details><summary id="tranks"></summary><p class="muted">Antippen wechselt zwischen voll, Punt und halb. Alle Ränge und Siegchancen passen sich sofort an.</p><div class="chips" id="tw" role="group" aria-label="Was zählt für dich?"></div></details></div>
+  <div class="bsel"><label for="tbs">Zahlen</label><select id="tbs" aria-describedby="tbsp"></select><p class="muted" id="tbsp"></p></div>
   <div class="tgrid">
    <div>
     <div class="narrow"><label for="partner">Trade-Partner</label><select id="partner"></select><details id="ptd"><summary id="pts"></summary><p class="muted" id="ptx"></p><div class="chips" id="ptw" role="group" aria-label="Punt des Trade-Partners"></div></details></div>
@@ -426,6 +429,7 @@ ul.tips li{break-inside:avoid;padding:0 0 18px;max-width:64ch}ul.tips li b:first
      <div><label for="faadd">Free Agent holen</label><select id="faadd"></select></div>
      <div><label for="fadrop">Dafür droppen</label><select id="fadrop"></select></div>
     </div></div>
+    <div class="card" id="bscard" style="margin-top:16px"></div>
    </div>
    <div class="res">
     <div class="card"><div class="seg tm" role="group" aria-label="Wirkung auf"><button type="button" data-tm="po">Playoffs</button><button type="button" data-tm="sea">Ganze Saison</button></div><div class="seg tm" id="tside" role="group" aria-label="Wirkung für" hidden><button type="button" data-sd="me">Ich</button><button type="button" data-sd="pt">Partner</button></div><div class="both" id="tboth" hidden></div><h3 id="toh">Wirkung in den Playoffs</h3><div id="tradeout"></div>
@@ -645,7 +649,7 @@ ul.tips li{break-inside:avoid;padding:0 0 18px;max-width:64ch}ul.tips li b:first
   <div class="card"><h3>Datenstand</h3><p id="asof"></p><p class="muted">Spielerwerte, Verletzungen und NBA-Spielplan erneuern sich automatisch alle 3 Stunden. Kader und Tabelle stammen vom Datum oben, bis Yahoo den automatischen Zugriff freigibt. Neue Trades und Adds kannst du bis dahin unter Ranglisten, „Spieler bearbeiten“, selbst eintragen. Deine Parameter und Notizen bleiben dabei erhalten und liegen nur in diesem Browser.</p></div>
   <div class="card"><h3>Einstellungen sichern</h3><p class="muted">Kopiere den Text, um Parameter und Notizen auf ein anderes Gerät zu bringen.</p><textarea id="exp" rows="3" aria-label="Einstellungen als Text"></textarea><div class="row"><button id="expcopy" class="ghost" type="button">Kopieren</button><button id="expload" class="ghost" type="button">Eingefügten Text laden</button></div><p class="muted" id="expmsg"></p></div>
  </div>
- <div class="card"><h3>Hashtag-Ränge einfügen</h3><p class="muted">Mit einem Hashtag-Basketball-Abo: Öffne dort die Projections, zeig die Top 300 an, markiere die ganze Seite und kopiere sie hier hinein. Die Seite rechnet daraus auch den Rang mit deinem Punt. Die Zahlen bleiben nur auf diesem Gerät und werden nirgends hochgeladen.</p><p id="htstate"></p><div class="row"><div><label for="htkind">Tabelle, falls nicht erkennbar</label><select id="htkind"><option value="ros">Rest of Season</option><option value="s14">STREAM14</option></select></div></div><textarea id="httext" rows="2" placeholder="Hier einfügen, die Seite liest die Tabelle sofort ein" aria-label="Kopierte Hashtag-Tabelle" autocomplete="off" spellcheck="false"></textarea><div class="row"><button id="htdel" class="ghost" type="button" hidden>Vom Gerät löschen</button></div><p class="muted" id="htmsg" role="status"></p></div>
+ <div class="card"><h3>Hashtag-Ränge einfügen</h3><p class="muted">Mit einem Hashtag-Basketball-Abo: Öffne dort die Projections, zeig die Top 300 an, markiere die ganze Seite und kopiere sie hier hinein. Möglich sind Rest of Season, STREAM7, STREAM14 und STREAM30, einzeln oder mehrere auf einmal. Die Seite rechnet daraus auch den Rang mit deinem Punt, und bei „Trade bauen“ kannst du die Listen auswählen. Die Zahlen bleiben nur auf diesem Gerät und werden nirgends hochgeladen.</p><p id="htstate"></p><div class="row"><div><label for="htkind">Tabelle, falls nicht erkennbar</label><select id="htkind"><option value="ros">Rest of Season</option><option value="s7">STREAM7</option><option value="s14">STREAM14</option><option value="s30">STREAM30</option></select></div></div><textarea id="httext" rows="2" placeholder="Hier einfügen, die Seite liest die Tabelle sofort ein" aria-label="Kopierte Hashtag-Tabelle" autocomplete="off" spellcheck="false"></textarea><div class="row"><button id="htdel" class="ghost" type="button" hidden>Vom Gerät löschen</button></div><p class="muted" id="htmsg" role="status"></p></div>
  <div class="card"><h3>Wie gut lag das Modell?</h3><p class="muted">Jeden Morgen speichert die Seite ihre Prognose pro Spiel. Nach 7 Tagen wird sie mit den echten Spielen verglichen, zusammen mit dem einfachen Saisonschnitt als Massstab. Fehler 0 wäre perfekt, 1 so gut wie raten.</p><div id="evalout" class="muted">Noch keine abgeschlossene Woche. Die erste Abrechnung kommt am 30.12.</div></div>
  <div class="card"><h3>So rechnet das Modell</h3>
  <ul class="tips">
@@ -1281,17 +1285,55 @@ const longOut=p=>stOf(p)==='OFS'||retOf(p)>addD(TODAY,30);
 const outTxt=p=>{const t=stOf(p),d=retOf(p);return t?t==='OFS'?SLAB.OFS:(SLAB[t]||t)+(d&&d>TODAY?` bis mind. ${dd(d)}`:''):''};
 // 9-Cat = derselbe Rang (Rest der Saison, mit Ausfällen), aber alle 9 Kategorien voll. Ohne Punt sind beide gleich, dann nur eine Zahl.
 const isPunt=()=>CATS.some(c=>+S.w[c]!==1),ros9=()=>RKC.r9||(RKC.r9=rkRank(rkRows('ros'),W9,'tot'));
-const rkTxt=n=>(isPunt()?`Dein Punt ${ros()[n]}, 9-Cat ${ros9()[n]}`:`Rang ${ros()[n]}`)+(htTxt(n)?', '+htTxt(n):'');
-const plabel=p=>`<span><span class="nm">${esc(p.n)}</span><span class="sb">${esc(team(p))} · ${esc(posT(p))}<span class="mo">${isPunt()?`<span class="prk"><b>Dein Punt ${ros()[p.n]}</b></span><span class="prk">9-Cat ${ros9()[p.n]}</span>`:` · <span style="white-space:nowrap"><b>Rang ${ros()[p.n]}</b></span>`}</span><span class="gt" title="Erwartete Spiele von den restlichen Teamspielen, Minuten pro Spiel">${playTxt(p)}</span>${htTxt(p.n)?`<span class="gt">${htTxt(p.n)}</span>`:''}${stOf(p)?`<span class="ot">${esc(outTxt(p))}</span>`:''}</span></span><span class="rk">${isPunt()?`Punt ${ros()[p.n]}<span class="sb">9-Cat ${ros9()[p.n]}</span>`:ros()[p.n]}</span><button type="button" class="pl" data-pn="${esc(p.n)}" title="Letzte Spiele" aria-label="Letzte Spiele von ${esc(p.n)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg></button>`;
-const byRos=L=>[...L].sort((a,b)=>ros()[a.n]-ros()[b.n]);
+// ---------- Zahlenbasis bei „Trade bauen“ (S.tb, pro Gerät gespeichert) ----------
+// Bestimmt Ränge, Reihenfolge und Kategorienvergleich dort. Die Siegchance rechnet immer mit unserer Prognose für die jeweiligen Tage.
+// Hashtag erscheint nur, wenn die Tabelle auf diesem Gerät eingefügt ist.
+const HTL={ros:'Rest of Season',s7:'STREAM7',s14:'STREAM14',s30:'STREAM30'};
+// Was die 7, 14 oder 30 genau heisst (nächste oder letzte Tage), steht nicht in der Hashtag-Tabelle, darum behaupten wir es nicht
+const HTW=q=>q==='ros'?'Hashtags Prognose für den Rest der Saison.':'Hashtags kurzfristige Prognose („Short-term“). Für wie viele Tage sie gilt, steht nicht in der Tabelle.';
+const BSL={ros:'Rest der Saison',n14:'Nächste 14 Tage',n7:'Nächste 7 Tage',l30:'Letzte 30 Tage',sea:'Saison bis jetzt'};
+const bsKey=()=>{const k=S.tb||'ros';return BSL[k]||(k[0]==='h'&&HT[k.slice(2)])?k:'ros'};
+// R = Rang mit deinem Punt, R9 = Rang 9-Cat, by[Name] = {x: Werte pro Spiel, z, g: Spiele, of: Teamspiele, m: Minuten}
+function bsData(){const k=bsKey();if(RKC['bs'+k])return RKC['bs'+k];const W=Object.fromEntries(CATS.map(c=>[c,+S.w[c]]));let R,R9,by={};
+ if(k[0]==='h'){const q=k.slice(2),H=htRanks(q),T=HT[q].R,L=Object.fromEntries(H.L.map(o=>[o.p.n,o]));R={};R9={};for(const p of BASE){const a=nk(p.n),o=L[a];if(!o)continue;by[p.n]={x:o.x,z:o.z,m:o.m};R9[p.n]=T[a][0];R[p.n]=isPunt()?H.w[a]:T[a][0]}}
+ else{const L=rkRows(k),md=k==='sea'||k==='l30'?'pg':'tot';for(const o of L)by[o.p.n]=o;R=k==='ros'?ros():rkRank(L,W,md);R9=k==='ros'?ros9():isPunt()?rkRank(L,W9,md):R}
+ return RKC['bs'+k]={k,R,R9,by}}
+const bsG=(k,g)=>k==='n7'||k==='n14'?f1(g):String(Math.round(g));
+const bsPlay=p=>{const {k,by}=bsData(),o=by[p.n];if(!o)return 'keine Zahlen';return [o.g===undefined?'':`${bsG(k,o.g)}${o.of?'/'+o.of:''} Spiele`,o.m?`${Math.round(o.m)} Min.`:''].filter(Boolean).join(' · ')};
+const bsRk=(q,n)=>q[n]??'–';
+const bsTxt=n=>{const {k,R,R9}=bsData();return (isPunt()?`Dein Punt ${bsRk(R,n)}, 9-Cat ${bsRk(R9,n)}`:`Rang ${bsRk(R,n)}`)+(k==='ros'&&htTxt(n)?', '+htTxt(n):'')};
+const byBs=L=>{const {R}=bsData();return [...L].sort((a,b)=>(R[a.n]??9999)-(R[b.n]??9999)||ros()[a.n]-ros()[b.n])};
+// Zeitraum und Rechenweg in Worten: t = kurz (bei der Auswahl), n = woher die Werte kommen, s = wie der Rang entsteht
+function bsInfo(){const k=bsKey(),z=(n)=>`${dd(TODAY)} bis ${dd(addD(TODAY,n-1))}`,own='Unsere Prognose pro Spiel aus dieser Saison, den letzten 30 Tagen, der Vorsaison und den aktuellen Minuten.',
+  cat=`In jeder Kategorie zählt der Abstand zum Schnitt der besten ${S.pool} Spieler, bei FG% und FT% auch die Zahl der Würfe. ${isPunt()?'Bei „Dein Punt“ zählen gepuntete Kategorien nicht und halbe halb.':'Alle 9 Kategorien zählen gleich.'}`,
+  tot=(w)=>`Rang: ${cat} Das Ergebnis wird mit den erwarteten Spielen ${w} multipliziert, Ausfälle und Spielplan zählen also mit.`,pg=`Rang: ${cat} Er gilt pro Spiel, verpasste Spiele zählen nicht.`;
+ if(k==='ros')return {t:`Gilt ab heute bis 4. April. „40/50 Spiele“: Er spielt wohl 40 der 50 restlichen Teamspiele.`,n:own+' Gilt für den Rest der Saison samt Playoffs, bis 4. April.',s:tot('bis dahin')};
+ if(k==='n14'||k==='n7'){const n=k==='n7'?7:14;return {t:`Gilt für die nächsten ${n} Tage (${z(n)}). „2.6/3 Spiele“: Bei 3 Teamspielen erwarten wir 2.6 Einsätze.`,n:own+` Gilt für die nächsten ${n} Tage (${z(n)}). Fehlt ein Mitspieler, ist der Zuwachs eingerechnet.`,s:tot(`in diesen ${n} Tagen`)}}
+ if(k==='l30')return {t:'Echte Werte der letzten 30 Tage, keine Prognose.',n:'Echte Werte pro Spiel aus den letzten 30 Tagen, ab 3 Spielen. Keine Prognose.',s:pg};
+ if(k==='sea')return {t:'Echte Werte dieser Saison bis heute, keine Prognose.',n:'Echte Werte pro Spiel seit Saisonstart, ab 5 Spielen. Keine Prognose.',s:pg};
+ const q=k.slice(2),d=dd(HT[q].d);return {t:`${HTW(q)} Eingefügt am ${d}`,n:`${HTW(q)} Werte pro Spiel, von dir eingefügt am ${d} Die Zahlen bleiben auf diesem Gerät.`,s:isPunt()?`Rang: „9-Cat“ ist der Rang aus der Hashtag-Tabelle, mit deinen Einstellungen dort. „Dein Punt“ rechnen wir aus den Hashtag-Werten pro Spiel. ${cat}`:'Der Rang stammt direkt aus der Hashtag-Tabelle, mit deinen Einstellungen dort.'}}
+function renderBsSel(){const e=document.getElementById('tbs'),k=bsKey(),o=(v,l)=>`<option value="${v}"${v===k?' selected':''}>${l}</option>`,H=['s7','s14','s30','ros'].filter(q=>HT[q]);
+ e.innerHTML=`<optgroup label="Unsere Prognose">${['n7','n14','ros'].map(q=>o(q,BSL[q])).join('')}</optgroup><optgroup label="Echte Werte">${['l30','sea'].map(q=>o(q,BSL[q])).join('')}</optgroup>${H.length?`<optgroup label="Hashtag">${H.map(q=>o('h-'+q,'Hashtag '+HTL[q])).join('')}</optgroup>`:''}`;
+ document.getElementById('tbsp').textContent=bsInfo().t}
+// Kategorien der gewählten Spieler nebeneinander, darunter immer, wofür die Zahlen gelten
+function renderBs(){const {k,R,R9,by}=bsData(),I=bsInfo(),out=[...UI.give,UI.fa?UI.fadrop:''].filter(Boolean),inn=[...UI.get,UI.fa].filter(Boolean),pu=isPunt();
+ const name=k[0]==='h'?'Hashtag '+HTL[k.slice(2)]:BSL[k],off=c=>+S.w[c]===0,sum=L=>{const T=Object.fromEntries(SK.map(q=>[q,0]));for(const n of L)if(by[n])SK.forEach(q=>T[q]+=by[n].x[q]);return T};
+ const val=(x,c)=>c==='fg'?pctS(x.fgm,x.fga):c==='ft'?pctS(x.ftm,x.fta):f1(x[c]),cell=(c,t,cls='',bg='transparent')=>`<td class="k${off(c)?' off':''}" data-l="${CL[c]}"><i class="${cls}" style="background:${off(c)?'transparent':bg}">${t}</i></td>`;
+ const row=n=>{const o=by[n],p=BY[n];return `<tr><td class="no"><b>${bsRk(R,n)}</b>${pu?`<small>9-Cat ${bsRk(R9,n)}</small>`:''}</td><td class="a"><span class="nm">${esc(n)}</span><span class="sb">${esc(team(p))} · ${bsPlay(p)}</span></td>${CATS.map(c=>o?cell(c,val(o.x,c),'',zCol(o.z[c])):cell(c,'–')).join('')}</tr>`};
+ const tot=(l,f)=>`<tr class="sum"><td class="no"></td><td class="a">${l}</td>${CATS.map(f).join('')}</tr>`,A=sum(out),B=sum(inn),part=(l,L,T)=>L.length?L.map(row).join('')+(L.length>1?tot(l+' zusammen',c=>cell(c,val(T,c))):''):'';
+ const num=(x,c)=>c==='fg'?(x.fga?100*x.fgm/x.fga:null):c==='ft'?(x.fta?100*x.ftm/x.fta:null):x[c],dif=c=>{const a=num(A,c),b=num(B,c);if(a===null||b===null)return cell(c,'–');const d=Math.round((b-a)*10)/10||0,g=c==='to'?-d:d;return cell(c,(d>0?'+':d<0?'−':'±')+f1(Math.abs(d)),off(c)||!g?'':g>0?'pos':'neg')};
+ const miss=[...out,...inn].filter(n=>!by[n]),both=out.length&&inn.length;
+ document.getElementById('bscard').innerHTML=`<h3>Werte pro Spiel: ${name}</h3>${out.length||inn.length?`<table class="rkt"><thead><tr><th>Rang</th><th>Spieler</th>${CATS.map(c=>`<th class="c">${CL[c]}</th>`).join('')}</tr></thead><tbody>${out.length?`<tr class="hd"><td colspan="11">Du gibst</td></tr>`:''}${part('Du gibst',out,A)}${inn.length?`<tr class="hd"><td colspan="11">Du bekommst</td></tr>`:''}${part('Du bekommst',inn,B)}${both&&!miss.length?tot('Unterschied für dich',dif):''}</tbody></table>`:'<p class="muted">Wähle oben Spieler aus, dann stehen ihre Kategorien hier nebeneinander.</p>'}${miss.length?`<p class="muted">Keine Zahlen in dieser Liste: ${miss.map(esc).join(', ')}. Darum fehlt der Unterschied.</p>`:''}${both&&out.length!==inn.length?'<p class="muted">Die Summen zählen verschieden viele Spieler. Wer den freien Platz füllt, ist hier nicht dabei.</p>':''}<div class="bsn muted"><p><b>Wofür gelten diese Zahlen?</b> ${I.n}</p><p>${I.s}</p>${['s7','s14','s30','ros'].some(q=>HT[q])?'':'<p>Hashtag-Listen kannst du hier auch wählen, sobald du sie unter <a href="#daten">Daten & Tipps</a> eingefügt hast.</p>'}</div>`}
+const plabel=p=>`<span><span class="nm">${esc(p.n)}</span><span class="sb">${esc(team(p))} · ${esc(posT(p))}<span class="mo">${isPunt()?`<span class="prk"><b>Dein Punt ${bsRk(bsData().R,p.n)}</b></span><span class="prk">9-Cat ${bsRk(bsData().R9,p.n)}</span>`:` · <span style="white-space:nowrap"><b>Rang ${bsRk(bsData().R,p.n)}</b></span>`}</span><span class="gt" title="Spiele und Minuten pro Spiel im gewählten Zeitraum">${bsPlay(p)}</span>${bsKey()==='ros'&&htTxt(p.n)?`<span class="gt">${htTxt(p.n)}</span>`:''}${stOf(p)?`<span class="ot">${esc(outTxt(p))}</span>`:''}</span></span><span class="rk">${isPunt()?`Punt ${bsRk(bsData().R,p.n)}<span class="sb">9-Cat ${bsRk(bsData().R9,p.n)}</span>`:bsRk(bsData().R,p.n)}</span><button type="button" class="pl" data-pn="${esc(p.n)}" title="Letzte Spiele" aria-label="Letzte Spiele von ${esc(p.n)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg></button>`;
 function renderTradeLists(){
+ renderBsSel();
  const ps=document.getElementById('partner'),fp=document.getElementById('fpartner');
  const opts=TEAMS.map((n,i)=>i).filter(i=>i!==ME).map(i=>`<option value="${i}">${esc(TEAMS[i])}</option>`).join('');
  const fpv=fp.value;ps.innerHTML=opts;ps.value=UI.partner;fp.innerHTML='<option value="-1">alle Teams</option>'+opts;if(fpv)fp.value=fpv;
- document.getElementById('give').innerHTML=byRos(ownedBy(ME)).map(p=>`<label class="pk"><input type="checkbox" data-g="${esc(p.n)}"${UI.give.includes(p.n)?' checked':''}>${plabel(p)}</label>`).join('');
- document.getElementById('get').innerHTML=byRos(ownedBy(UI.partner)).map(p=>`<label class="pk"><input type="checkbox" data-r="${esc(p.n)}"${UI.get.includes(p.n)?' checked':''}>${plabel(p)}</label>`).join('');
- const fas=byRos(BASE.filter(p=>owner0(p)===-1));
- document.getElementById('faadd').innerHTML='<option value="">keiner</option>'+fas.map(p=>`<option value="${esc(p.n)}"${UI.fa===p.n?' selected':''}>${esc(p.n)} (${esc(team(p))}, ${esc(posT(p))}, ${rkTxt(p.n)}, ${playTxt(p)}${stOf(p)?', '+esc(outTxt(p)):''})</option>`).join('');
+ document.getElementById('give').innerHTML=byBs(ownedBy(ME)).map(p=>`<label class="pk"><input type="checkbox" data-g="${esc(p.n)}"${UI.give.includes(p.n)?' checked':''}>${plabel(p)}</label>`).join('');
+ document.getElementById('get').innerHTML=byBs(ownedBy(UI.partner)).map(p=>`<label class="pk"><input type="checkbox" data-r="${esc(p.n)}"${UI.get.includes(p.n)?' checked':''}>${plabel(p)}</label>`).join('');
+ const fas=byBs(BASE.filter(p=>owner0(p)===-1));
+ document.getElementById('faadd').innerHTML='<option value="">keiner</option>'+fas.map(p=>`<option value="${esc(p.n)}"${UI.fa===p.n?' selected':''}>${esc(p.n)} (${esc(team(p))}, ${esc(posT(p))}, ${bsTxt(p.n)}, ${bsPlay(p)}${stOf(p)?', '+esc(outTxt(p)):''})</option>`).join('');
  document.getElementById('fadrop').innerHTML='<option value="">keiner</option>'+ownedBy(ME).map(p=>`<option value="${esc(p.n)}"${UI.fadrop===p.n?' selected':''}>${esc(p.n)} (${esc(posT(p))})</option>`).join('');
 }
 // ---------- Marktwert: wie andere Manager einen Spieler sehen ----------
@@ -1371,7 +1413,7 @@ function seaHtml(x,a0,a1,who=''){const dl=(d,u=' Pkt.')=>{const v=Math.round(d*1
  h+=`<div><p class="muted" style="margin:0 0 6px">Siegchance im Matchup, wann der Trade wirkt</p><div class="tline">${wk('Diese Woche',x.b[0].P,x.a[0].P)}${x.a[1]?wk('Nächste',x.b[1].P,x.a[1].P):''}${wk(`Ø W${SWEEKS[0].week}–${SWEEKS[SWEEKS.length-1].week}`,m0,m1)}${wk('Playoffs',a0.P,a1.P)}</div></div>`;
  return h+(s?`<p class="muted">Erwarteter Schlussrang ${f1(s.seed.v0)} → ${f1(s.seed.v)}.</p>`:'')+`<details class="how"><summary>So ist das gerechnet</summary><p>Ich spiele den Rest der Saison ${SIMN.toLocaleString('de-CH')}-mal durch, vorher und nachher mit denselben Zufallszahlen. „Kaum anders“ heisst: Der Unterschied ist kleiner als die Unsicherheit der Simulation. ${SWEEKS.some(w=>w.pairs)?'':'Die Gegner der kommenden Wochen sind noch unbekannt und werden zufällig gelost, bis Yahoo freigeschaltet ist. '}Die Siegchance pro Woche ist der Schnitt gegen alle anderen Teams oder gegen den Gegner, den du eingetragen hast. ${who?`In den Playoffs zählt für ${who} der Schnitt gegen die anderen Teams ohne deines. ${ptTxt()}`:'In den Playoffs zählen die Gegner aus den Parametern.'} Die Rechnung tut so, als gälte der Trade ab sofort.</p></details>`}
 function renderTrade(){
- renderPt();
+ renderPt();renderBs();
  const sea=tmode()==='sea';document.querySelectorAll('[data-tm]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.tm===(sea?'sea':'po'));b.parentElement.hidden=!SWEEKS.length});document.getElementById('fmode').value=sea?'sea':'po';document.getElementById('toh').textContent=sea?'Wirkung auf die ganze Saison':'Wirkung in den Playoffs';if(!sea)tsRun++;
  const out=document.getElementById('tradeout'),tb=document.getElementById('tradebar'),none=!UI.give.length&&!UI.get.length&&!UI.fa;
  document.getElementById('tradebtns').hidden=none;document.getElementById('vtmsg').hidden=true;tb.classList.toggle('on',!none);
@@ -1391,6 +1433,7 @@ function renderTrade(){
  const gs=L=>Math.round(L.reduce((a,n)=>a+nowRanks()[n].gl,0)),inn=[...UI.get,UI.fa].filter(Boolean),out2=[...UI.give,UI.fa?UI.fadrop:''].filter(Boolean);
  if(pt){if(UI.give.length&&UI.get.length)h+='<div><button type="button" class="ghost sm" id="pcopy">Nachricht kopieren</button> <span class="muted" id="pmsg"></span></div>'}else{h+=`<p class="muted">Erwartete Spiele bis zum 4. April: du gibst <b>${gs(out2)}</b>, du bekommst <b>${gs(inn)}</b>.</p>`;const lo=inn.filter(n=>longOut(BY[n]));if(lo.length)h+=`<p><span class="pill bad">Risiko</span> ${lo.map(n=>`${esc(n)}: ${esc(outTxt(BY[n]))}`).join(', ').replace(/\.$/,'')}. In den letzten zwei Saisons kam fast die Hälfte der Stammspieler, die an Weihnachten schon lange fehlten, nicht mehr zurück (7 von 16).</p>`;h+=crowdBox(scn,C);if(deal)h+=partnerBox(pg)}
  h+=`<p class="muted">Einsätze W20–22: du ${Math.round(BASEC.me.reduce((s,x)=>s+x.g,0))} → ${Math.round(C.me.reduce((s,x)=>s+x.g,0))}, ${esc(TEAMS[UI.partner])} ${Math.round(pl0.reduce((s,x)=>s+x.g,0))} → ${Math.round(pl1.reduce((s,x)=>s+x.g,0))}.</p>`;
+ h+=`<p class="muted"><b>Wofür gilt die Siegchance?</b> ${sea?'Für den Rest der Saison ab heute und die Playoffs (15. März bis 4. April)':'Für die drei Playoff-Wochen, 15. März bis 4. April'}, immer mit unserer Prognose für diese Tage. Die Auswahl bei „Zahlen“ ändert Ränge und Werte pro Spiel, nicht die Siegchance.</p>`;
  out.innerHTML=h;
  const pcb=document.getElementById('pcopy');if(pcb)pcb.onclick=async()=>{const t=pitch(pg,UI.give,UI.get),m=document.getElementById('pmsg');try{await navigator.clipboard.writeText(t);m.textContent='Kopiert.'}catch(e){m.textContent=t}};
  tb.innerHTML=`<div><b>${pc(a1.P)} <span class="delta">${dp>0?'+':''}${dp} Pkt.</span></b><span>Siegchance${deal?', Ja vom Partner: '+ch[1]:''}</span></div><button type="button" class="sm">Details</button>`;
@@ -1930,6 +1973,7 @@ function zPool(L){let m;let pool=[...L].sort((a,b)=>b.x.pts-a.x.pts).slice(0,S.p
 function rkRows(per){if(RKC[per])return RKC[per];const N=nowRanks();let L;
  if(per==='ros')L=BASE.map(p=>({p,x:V[p.n].st,g:N[p.n].gl,of:teamLeft(p),m:pMin(p)}));
  else if(per==='n14')L=BASE.map(p=>({p,x:N[p.n].st,g:N[p.n].exp,of:N[p.n].n,m:PMN14[p.n]||p.ms||0}));
+ else if(per==='n7'){const nx=nextDays(7);L=BASE.map(p=>{const q=nx(p);return {p,x:q.st,g:q.exp,of:q.n,m:PMN14[p.n]||p.ms||0}})}
  else{const i=per==='sea'?0:2,mg=i?3:5;L=BASE.map(p=>{const c=COMP?.[p.n]?.[i];return c&&c[0]>=mg?{p,x:Object.fromEntries(SK.map((k,j)=>[k,c[2+j]])),g:c[0],of:i?null:p.tgp||null,m:c[1]}:null}).filter(Boolean)}
  let m=M;
  if(per==='sea'||per==='l30')zPool(L);
@@ -2064,19 +2108,22 @@ function whyDraw(p){const e=document.getElementById('pswhy'),v=V[p.n],z=v.z,on=c
  e.innerHTML=h}
 // ---------- Hashtag-Tabelle: selbst eingefügt, nur auf diesem Gerät (Abo-Zahlen, nie hochladen) ----------
 const HTK='trade-labor-hashtag';let HT={},HTC={};try{HT=JSON.parse(localStorage.getItem(HTK)||'{}')||{}}catch(e){}
+const HTSK={7:'s7',14:'s14',30:'s30'};
 function htParse(t){const n='(\\d+(?:\\.\\d+)?|\\.\\d+)',pc=n+'\\s*\\(\\s*'+n+'\\s*/\\s*'+n+'\\s*\\)',P='(?:PG|SG|SF|PF|C)',rx=new RegExp('(?<![\\d.])(\\d{1,3})\\s+(\\p{L}[\\p{L}\\p{M}.\'’ \\u00a0-]*?)\\s+(?:(?:GTD|OUT|OFS|INJ|DTD|SUSP|O|Q|P|D)\\s+)?'+P+'(?:\\s*,\\s*'+P+')*\\s+[A-Z]{2,3}\\s+(\\d+)\\s+'+[n,pc,pc,n,n,n,n,n,n,n].join('\\s+')+'\\s+(-?\\d+(?:\\.\\d+)?)','gu'),R={};let k=0,bad=0,m;
  while(m=rx.exec(t)){const [,rk,nm,gp,min,,fgm,fga,,ftm,fta,tpm,pts,reb,ast,stl,blk,to]=m,x=[+rk,+gp,+min,+fgm,+fga,+ftm,+fta,+tpm,+pts,+reb,+ast,+stl,+blk,+to];if(Math.abs(2*x[3]+x[5]+x[7]-x[8])>.6||x[2]>48)bad++;R[nk(nm)]=x;k++}
- return {R,k,bad,kind:/Short-term Projections/i.test(t)?'s14':/Rest-of-Season Projections/i.test(t)?'ros':null}}
+ return {R,k,bad,kind:HTSK[(/Data from\s*\n\s*([^\n]*)/i.exec(t)?.[1]||t).match(/STREAM\s?(7|14|30)\b/i)?.[1]]||(/Short-term Projections/i.test(t)?'s14':/Rest-of-Season Projections/i.test(t)?'ros':null)}}
 function htRanks(kind){const T=HT[kind];if(!T)return null;if(HTC[kind])return HTC[kind];const L=Object.entries(T.R).map(([k,a])=>({p:{n:k},x:Object.fromEntries(SK.map((c,i)=>[c,a[3+i]])),g:1,m:a[2]}));zPool(L);return HTC[kind]={w:rkRank(L,Object.fromEntries(CATS.map(c=>[c,+S.w[c]])),'pg'),L}}
 const htRow=(n,kind)=>{const a=HT[kind]?.R[nk(n)];return a?{r:a[0],w:htRanks(kind).w[nk(n)],a}:null};
 const htTxt=n=>{const x=htRow(n,'ros');return x?`Hashtag ${isPunt()?x.w:x.r}`:''};
 const rkPg=(per,w)=>{const k='pg'+per+CATS.map(c=>w[c]).join();return RKC[k]||(RKC[k]=rkRank(rkRows(per),w,'pg'))};
-function renderHt(){const L=[['ros','Rest of Season'],['s14','STREAM14']].filter(x=>HT[x[0]]);document.getElementById('htstate').innerHTML=L.length?L.map(([k,l])=>`<b>${l}</b>: ${Object.keys(HT[k].R).length} Spieler, eingefügt am ${dd(HT[k].d)}`).join('<br>'):'Noch keine Tabelle eingefügt.';document.getElementById('htdel').hidden=!L.length}
+function renderHt(){const L=Object.entries(HTL).filter(x=>HT[x[0]]);document.getElementById('htstate').innerHTML=L.length?L.map(([k,l])=>`<b>${l}</b>: ${Object.keys(HT[k].R).length} Spieler, eingefügt am ${dd(HT[k].d)}`).join('<br>'):'Noch keine Tabelle eingefügt.';document.getElementById('htdel').hidden=!L.length}
 function bindHt(){const g=id=>document.getElementById(id),say=t=>g('htmsg').textContent=t,put=()=>{try{localStorage.setItem(HTK,JSON.stringify(HT));return true}catch(e){return false}};
  // Eingefügten Text direkt lesen, nicht ins Feld schreiben: tausende Zeilen in einem Textfeld blockieren den Browser auf dem Handy
- const read=t=>{const {R,k,bad,kind}=htParse(t);g('httext').value='';
-  if(k<50||bad>k*.1)return say(k?`Nur ${k} Spieler${bad?`, davon ${bad} mit unpassenden Zahlen,`:''} erkannt. Kopiere die ganze Hashtag-Seite mit allen Spalten und versuch es nochmals.`:'Ich erkenne keine Hashtag-Tabelle. Kopiere die ganze Seite mit allen Spalten und versuch es nochmals.');
-  const kd=kind||g('htkind').value,miss=BASE.filter(p=>ros()[p.n]<=150&&!R[nk(p.n)]).length;HT[kd]={d:new Date().toLocaleDateString('sv-SE'),R};HTC={};const ok=put();renderHt();changed();say(`${Object.keys(R).length} Spieler gelesen (${kd==='ros'?'Rest of Season':'STREAM14'}).${miss?` ${miss} unserer Top 150 fehlen darin.`:''}${ok?'':' Speichern auf diesem Gerät ging nicht, nach dem Neuladen ist die Tabelle weg.'}`)};
+ // Mehrere Tabellen auf einmal gehen auch: jede beginnt mit „Data from“. Echte Werte („Last 30 days“ usw.) sind keine Prognose und werden übergangen.
+ const read=t=>{g('httext').value='';const T=t.split(/(?=^Data from\s*$)/m).map(x=>({...htParse(x),src:/^Data from\s*\n\s*([^\n]*)/.exec(x)?.[1].trim()||''})).filter(x=>x.k),P=T.filter(x=>x.kind||!x.src),good=P.filter(x=>x.k>=50&&x.bad<=x.k*.1),{k=0,bad=0}=P[0]||{};
+  if(!good.length)return say(T.length&&!P.length?`„${T[0].src}“ ist keine Prognose. Möglich sind ${Object.values(HTL).join(', ')}.`:k?`Nur ${k} Spieler${bad?`, davon ${bad} mit unpassenden Zahlen,`:''} erkannt. Kopiere die ganze Hashtag-Seite mit allen Spalten und versuch es nochmals.`:'Ich erkenne keine Hashtag-Tabelle. Kopiere die ganze Seite mit allen Spalten und versuch es nochmals.');
+  const L=good.map(x=>{const kd=x.kind||g('htkind').value,miss=BASE.filter(p=>ros()[p.n]<=150&&!x.R[nk(p.n)]).length;HT[kd]={d:new Date().toLocaleDateString('sv-SE'),R:x.R};return `${HTL[kd]}: ${Object.keys(x.R).length} Spieler gelesen${miss?`, ${miss} unserer Top 150 fehlen darin`:''}.`});
+  HTC={};const ok=put();renderHt();changed();say(L.join(' ')+(T.length>good.length?' Andere Tabellen im Text habe ich übergangen.':'')+(ok?'':' Speichern auf diesem Gerät ging nicht, nach dem Neuladen ist die Tabelle weg.'))};
  g('httext').onpaste=e=>{const t=e.clipboardData?.getData('text/plain');if(t){e.preventDefault();say('Wird gelesen …');setTimeout(()=>read(t),30)}};
  g('httext').oninput=e=>{const t=e.target.value;if(t.length>200)read(t)};
  g('htdel').onclick=()=>{HT={};HTC={};try{localStorage.removeItem(HTK)}catch(e){}renderHt();changed();say('Gelöscht.')};renderHt()}
@@ -2219,11 +2266,14 @@ function renderInj(){
 // Gleiche z-Werte wie „Dein Rang“, aber mit den Tageswerten stD der nächsten 14 Tage: fehlt ein Mitspieler, steigt der Rang automatisch.
 // rk0 = Rang ohne diesen Zuwachs, rk = mit. gl = projizierte Spiele übrig bis Ende der Fantasy-Playoffs.
 let NOWC=null;
-function nowRanks(){if(NOWC)return NOWC;NOWC={};const end=addD(TODAY,14),D={...RD,...DAYS},dk=Object.keys(D).filter(d=>d>=TODAY&&d<end).sort();
- const val=x=>{const r={fg:x.fgm-M.lgf*x.fga,ft:x.ftm-M.lgt*x.fta,tpm:x.tpm,pts:x.pts,reb:x.reb,ast:x.ast,stl:x.stl,blk:x.blk,to:x.to};return CATS.reduce((a,c)=>a+S.w[c]*(c==='to'?-1:1)*(r[c]-M.mu[c])/M.sd[c],0)};
- for(const p of BASE){const st0=V[p.n].stN||V[p.n].st0||V[p.n].st,t=team(p),ds=dk.filter(d=>D[d].includes(t));let st=st0,up=null;
+// Prognose für die nächsten n Tage: Werte pro Spiel samt Zuwachs bei fehlenden Mitspielern, Teamspiele und erwartete Einsätze
+function nextDays(n){const end=addD(TODAY,n),D={...RD,...DAYS},dk=Object.keys(D).filter(d=>d>=TODAY&&d<end).sort();
+ return p=>{const st0=V[p.n].stN||V[p.n].st0||V[p.n].st,t=team(p),ds=dk.filter(d=>D[d].includes(t));let st=st0,up=null;
   if(ds.length){const b=ds.map(d=>boostAt(p,d));if(b.some(Boolean)){st={};up={};for(const k in st0){st[k]=ds.reduce((a,d)=>a+stD(p,d)[k],0)/ds.length;up[k]=st[k]-st0[k]}}}
-  NOWC[p.n]={v0:val(st0),v:val(st),st,up,n:ds.length,exp:ds.reduce((a,d)=>a+avDay(p,d),0),gl:gamesLeft(p)}}
+  return {st0,st,up,n:ds.length,exp:ds.reduce((a,d)=>a+avDay(p,d),0)}}}
+function nowRanks(){if(NOWC)return NOWC;NOWC={};const nx=nextDays(14);
+ const val=x=>{const r={fg:x.fgm-M.lgf*x.fga,ft:x.ftm-M.lgt*x.fta,tpm:x.tpm,pts:x.pts,reb:x.reb,ast:x.ast,stl:x.stl,blk:x.blk,to:x.to};return CATS.reduce((a,c)=>a+S.w[c]*(c==='to'?-1:1)*(r[c]-M.mu[c])/M.sd[c],0)};
+ for(const p of BASE){const {st0,st,up,n,exp}=nx(p);NOWC[p.n]={v0:val(st0),v:val(st),st,up,n,exp,gl:gamesLeft(p)}}
  const L=Object.values(NOWC),a0=L.map(x=>x.v0).sort((a,b)=>b-a),a1=L.map(x=>x.v).sort((a,b)=>b-a);for(const x of L){x.rk0=a0.indexOf(x.v0)+1;x.rk=a1.indexOf(x.v)+1}
  return NOWC}
 // Veränderung in Worten: Zuwachs (+) oder, wenn ein lange fehlender Mitspieler zurück ist, Rückgang (−)
@@ -2326,6 +2376,7 @@ function bind(){
  const setTm=v=>{UI.tmode=v;finderRun++;document.getElementById('fcard').hidden=true;document.getElementById('fstatus').textContent='';renderTrade();snap()};
  document.querySelector('.seg.tm').onclick=e=>{const v=e.target.closest('[data-tm]')?.dataset.tm;if(v)setTm(v)};document.getElementById('tside').onclick=e=>{const v=e.target.closest('[data-sd]')?.dataset.sd;if(v){UI.side=v;renderTrade();snap()}};document.getElementById('fmode').onchange=e=>setTm(e.target.value);
  bindMust();
+ document.getElementById('tbs').onchange=e=>{S.tb=e.target.value;save();renderTradeLists();renderBs()};
  bindRank();bindHt();
  addEventListener('hashchange',()=>{show();scrollTo(0,0)});
  document.getElementById('ednew').onclick=showEditor;
