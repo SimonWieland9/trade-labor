@@ -228,13 +228,17 @@ dialog::backdrop{background:rgba(4,20,13,.55)}
 main span.pn{cursor:pointer;display:inline!important;color:inherit!important;font:inherit!important;text-decoration:underline dotted color-mix(in srgb,currentColor 45%,transparent) 1px;text-underline-offset:3px}/* Yahoo-Positionen hinter dem Namen, nicht im Text (kopierte Nachrichten bleiben sauber) */
 span.pn[data-pos]::after{content:attr(data-pos);display:inline-block;margin-left:5px;font-size:12px;font-weight:500;color:var(--mute);white-space:nowrap}#t-players span.pn::after,#t-rank span.pn::after{content:none}.pn:hover{text-decoration-style:solid}.pn:focus-visible{outline:3px solid var(--ball);border-radius:4px}
 .pl{min-height:0;border:0;background:none;color:var(--good);padding:9px 6px;margin:-4px -6px;line-height:0;align-self:center}.pl svg{width:18px;height:18px}
-#pstats{width:min(760px,calc(100vw - 32px))}#pstats .edin>*+*{margin-top:12px}
-.psh{margin:18px 0 0!important;font-size:16px}#pswhy{display:grid;gap:14px}#pswhy h4{margin:0 0 6px;font-size:16px}#pswhy p{margin:0;font-size:15px}#pswhy p+p{margin-top:4px}
+/* Kopf bleibt stehen, nur der Inhalt darunter scrollt (Kopfzeile und Datum der Tabelle bleiben sichtbar) */
+#pstats{width:min(820px,calc(100vw - 32px));overflow:hidden}#pstats[open]{display:flex;flex-direction:column}.pshd{padding:22px 22px 14px;flex:none;display:grid;gap:14px}
+#pskey{display:flex;flex-wrap:wrap;gap:6px 26px}#pskey div{font-size:13px;color:var(--mute)}#pskey b{display:block;font-size:24px;line-height:1.15;color:var(--ink);font-variant-numeric:tabular-nums}
+#pslog,#psinf{overflow:auto;overscroll-behavior:contain;min-height:0;flex:0 1 auto}#psinf{padding:4px 22px 22px}#psinf>*+*{margin-top:16px}#psproj h4{margin:0 0 6px;font-size:16px}
+#pswhy{display:grid;gap:14px}#pswhy h4{margin:0 0 6px;font-size:16px}#pswhy p{margin:0;font-size:15px}#pswhy p+p{margin-top:4px}
 .zg{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin-bottom:8px}.zg span{border-radius:8px;padding:6px 2px;text-align:center;font-size:12px;font-weight:600;border:1px solid var(--line)}.zg b{display:block;font-size:14.5px;font-variant-numeric:tabular-nums}.zg .off{opacity:.45;background:none!important}@media(max-width:640px){.zg{grid-template-columns:repeat(5,1fr)}}
 .rks{width:100%;font-size:14.5px}.rks th,.rks td{padding:7px 0!important;text-align:right;font-variant-numeric:tabular-nums}.rks th+th,.rks td+td{padding-left:14px!important}.rks th:first-child,.rks td:first-child{text-align:left}.rks td b{font-size:16px}
-#pslog{overflow-x:auto;margin-inline:-22px}#pslog table{font-size:14px}#pslog th,#pslog td{padding:8px 5px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-#pslog th:first-child,#pslog td:first-child{text-align:left;padding-left:22px}#pslog th:last-child,#pslog td:last-child{padding-right:22px}
-#pslog .av td{background:var(--mist);font-weight:600}#pslog .av td:first-child{font-weight:700}#pslog .pr td{color:var(--good)}#pslog .ms td{color:var(--mute);text-align:left;white-space:normal}
+#pslog table{font-size:14.5px;width:100%;border-collapse:separate;border-spacing:0}#pslog th,#pslog td{padding:7px 6px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.25}
+#pslog th{position:sticky;top:0;z-index:2;background:var(--card)}#pslog th:first-child,#pslog td:first-child{text-align:left;padding-left:22px;position:sticky;left:0;z-index:1;background:var(--card)}#pslog th:first-child{z-index:3}#pslog th:last-child,#pslog td:last-child{padding-right:22px}
+#pslog small{display:block;font-size:12px;font-weight:500;color:var(--mute)}#pslog .av td,#pslog .av td:first-child{background:var(--mist);font-weight:600}#pslog .av td:first-child{font-weight:700}#pslog .ms td{color:var(--mute);text-align:left;white-space:normal}#pslog>p{padding:0 22px;margin:12px 0 18px;font-size:13px}
+@media(max-width:640px){.pshd{padding:16px 14px 12px}#psinf{padding:4px 14px 18px}#pslog table{font-size:12.5px;letter-spacing:-.02em}#pslog th,#pslog td{padding:7px 1.5px}#pslog .av .ma{font-size:10.5px}#pslog th{font-size:10px;letter-spacing:-.02em}#pslog .av{font-size:11.5px;letter-spacing:-.04em}#pslog small{font-size:11px}#pslog th:first-child,#pslog td:first-child{padding-left:12px}#pslog th:last-child,#pslog td:last-child{padding-right:8px}#pslog>p{padding:0 14px}}
 #editor form,.edin{padding:22px}.edin>*+*{margin-top:14px}
 .cls{min-height:40px;width:40px;padding:0;flex:none;border-radius:50%;background:light-dark(#e9eeea,#22332a);color:var(--ink);font-size:20px;line-height:1}
 ul.tips{list-style:none;margin:0;padding:0;color:var(--mute);columns:2;column-gap:44px}
@@ -326,7 +330,7 @@ ul.tips li{break-inside:avoid;padding:0 0 18px;max-width:64ch}ul.tips li b:first
  .score{padding:18px 16px}.score .tn{font-size:15px}.score .t{gap:14px 8px;grid-template-columns:1fr 1fr}.score .sc{grid-column:1/-1;order:3;font-size:60px}.wp{margin-top:16px}
  .hseg{padding-top:14px}.wkh{margin-top:16px;justify-content:space-between}.wkh h1{font-size:20px}#hnow{padding-bottom:22px}#hnow .tn{font-size:16px}#hnow .sc{font-size:72px}.lggrid,.allgrid{grid-template-columns:1fr}.nowgrid{display:flex;flex-direction:column;align-items:stretch}.nowgrid>.stackcol{display:contents}.nowgrid .card{margin:0}
  ul.tips{columns:1}
- #pstats{width:100vw}#pstats .edin{padding:18px 14px}#pslog{margin-inline:-14px}#pslog table{font-size:12.5px}#pslog th{font-size:11px;letter-spacing:-.01em}#pslog th,#pslog td{padding:8px 3px}#pslog th:first-child,#pslog td:first-child{padding-left:14px;position:sticky;left:0;background:var(--card)}#pslog .av td:first-child{background:var(--mist)}#pslog th:last-child,#pslog td:last-child{padding-right:14px}
+ #pstats{width:100vw;max-height:95dvh}
  dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
  .rtiles{grid-template-columns:1fr;gap:10px}.rtiles .card{padding:16px 18px;display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:center}.rtiles .card>*{grid-column:1;margin:0!important}.rtiles .rbig{grid-column:2;grid-row:1/4;font-size:34px}.rstep{grid-template-columns:122px 1fr 48px}.rstep.fin{grid-template-columns:minmax(0,1fr) 56px 40px}.rrds{grid-template-columns:1fr;gap:22px}.rmx tr>:first-child{padding-left:12px;white-space:normal;min-width:104px}.pbl{gap:8px}
  .dist{gap:2px;height:140px}.dist div{font-size:11.5px}
@@ -654,14 +658,13 @@ ul.tips li{break-inside:avoid;padding:0 0 18px;max-width:64ch}ul.tips li b:first
 </section>
 </main>
 
-<dialog id="pstats" aria-labelledby="pstitle"><div class="edin">
- <div class="head" style="align-items:center;flex-wrap:nowrap"><div><h3 id="pstitle" style="font-size:21px"></h3><p class="muted" id="psinfo" style="margin:2px 0 0"></p></div><button id="psclose" class="cls" type="button" aria-label="Schliessen">×</button></div>
- <div id="pswhy"></div>
- <h4 class="psh">Letzte Spiele</h4>
- <div id="pslog"></div>
- <p class="muted" style="font-size:13px">Schnitt pro Spiel, nur gespielte Spiele. Prognose: unser Modell für die nächsten zwei Wochen.</p>
- <div class="row"><button id="psmore" class="ghost sm" type="button">Ganze Saison zeigen</button><button id="psedit" class="ghost sm" type="button">Spieler bearbeiten</button></div>
-</div></dialog>
+<dialog id="pstats" aria-labelledby="pstitle">
+ <div class="pshd"><div class="head" style="align-items:center;flex-wrap:nowrap"><div><h3 id="pstitle" style="font-size:21px"></h3><p class="muted" id="psinfo" style="margin:2px 0 0"></p></div><button id="psclose" class="cls" type="button" aria-label="Schliessen">×</button></div>
+ <div id="pskey"></div>
+ <div class="seg" id="pstab"><button type="button" data-k="g">Spiele</button><button type="button" data-k="i">Mehr Informationen</button></div></div>
+ <div id="pslog" tabindex="0" role="region" aria-label="Alle Spiele der Saison"></div>
+ <div id="psinf" hidden><div id="pswhy"></div><div id="psproj"></div><div class="row"><button id="psedit" class="ghost sm" type="button">Spieler bearbeiten</button></div></div>
+</dialog>
 <dialog id="editor" aria-labelledby="edtitle"><div class="edin">
  <div class="head" style="align-items:center;flex-wrap:nowrap"><h3 id="edtitle" style="font-size:21px">Spieler bearbeiten</h3><button id="edclose" class="cls" type="button" aria-label="Schliessen">×</button></div>
  <p class="muted" id="emsg"></p>
@@ -1988,11 +1991,16 @@ const PSC={};let PS=null;
 const psName=p=>{const R=window.PCOMP_RAW||[],k=nk(p.n),ini=n=>{const w=nk(n).split(' ');return w.length>1?w[0][0]+' '+w.slice(1).join(' '):n},x=R.find(x=>nk(x.name)===k);if(x)return x.name;const y=R.filter(x=>ini(x.name)===ini(p.n));return y.length===1?y[0].name:p.n};
 async function psLoad(p){const c=PSC[p.n];if(c&&Date.now()-c.t<18e5)return c.g;
  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);
- try{const r=await fetch(`${window.SBR.url}gamelogs?name=eq.${encodeURIComponent(psName(p))}&select=game_date,team,opp,dnp,min,fgm,fga,ftm,fta,tpm,pts,reb,ast,stl,blk,tov&order=game_date.desc&limit=120`,{headers:window.SBR.h,signal:ac.signal});if(!r.ok)throw new Error(r.status);const g=await r.json();PSC[p.n]={t:Date.now(),g};return g}finally{clearTimeout(tm)}}
+ try{const r=await fetch(`${window.SBR.url}gamelogs?name=eq.${encodeURIComponent(psName(p))}&select=game_id,game_date,team,opp,dnp,min,fgm,fga,ftm,fta,tpm,tpa,pts,reb,ast,stl,blk,tov&order=game_date.desc&limit=120`,{headers:window.SBR.h,signal:ac.signal});if(!r.ok)throw new Error(r.status);const g=await r.json();PSC[p.n]={t:Date.now(),g};return g}finally{clearTimeout(tm)}}
+// Usage pro Spiel, gleiche Formel wie player_usage: eigene Abschlüsse (FGA + 0,44 FTA + TO) gegen die des Teams in seinen Minuten. us/ch bleiben am Spiel, damit Schnitte gewichtet sind.
+const usOf=x=>(+x.fga||0)+.44*(+x.fta||0)+(+x.tov||0),usPct=G=>{const u=G.filter(x=>x.ch>0),c=u.reduce((a,x)=>a+x.ch,0);return c?100*u.reduce((a,x)=>a+x.us,0)/c:null};
+async function psUsage(g){const need=g.filter(x=>x.min>0&&x.ch===undefined),by={};for(const x of need)(by[x.team]??=[]).push(x);const Q=[];for(const t in by)for(let i=0;i<by[t].length;i+=40)Q.push([t,by[t].slice(i,i+40)]);
+ await Promise.all(Q.map(async([t,L])=>{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);
+  try{const r=await fetch(`${window.SBR.url}gamelogs?game_id=in.(${L.map(x=>x.game_id).join(',')})&team=eq.${encodeURIComponent(t)}&min=gt.0&select=game_id,min,fga,fta,tov&limit=1000`,{headers:window.SBR.h,signal:ac.signal});if(!r.ok)throw new Error(r.status);
+   const T={};for(const y of await r.json()){const o=T[y.game_id]??={u:0,m:0};o.u+=usOf(y);o.m+=+y.min}for(const x of L){const o=T[x.game_id];if(o?.m>0){x.us=usOf(x);x.ch=x.min*5/o.m*o.u}}}finally{clearTimeout(tm)}}))}
 const psWhy=d=>!d?'nicht eingesetzt':/INJURY/.test(d)?'verletzt':/REST/.test(d)?'geschont':/SUSPENSION/.test(d)?'gesperrt':/GLEAGUE/.test(d)?'G-League':/PERSONAL/.test(d)?'persönliche Gründe':/COACH|^ACTIVE/.test(d)?'nicht eingesetzt':'nicht dabei';
-const PSH=['min','fg','ft','tpm','pts','reb','ast','stl','blk','to'];
-function psAvg(l,G){const n=G.length;if(!n)return '';const m=k=>G.reduce((s,g)=>s+(+g[k]||0),0)/n;return psRow(l,{min:m('min'),fgm:m('fgm'),fga:m('fga'),ftm:m('ftm'),fta:m('fta'),tpm:m('tpm'),pts:m('pts'),reb:m('reb'),ast:m('ast'),stl:m('stl'),blk:m('blk'),to:m('tov')},'av')}
-const psRow=(l,x,c)=>`<tr class="${c}"><td>${l}</td>${PSH.map(k=>`<td>${k==='fg'||k==='ft'?(x[k+'a']>0?(100*x[k+'m']/x[k+'a']).toFixed(1):'–'):x[k]===undefined?'–':x[k].toFixed(k==='min'?0:1)}</td>`).join('')}</tr>`;
+const PSN=['pts','reb','ast','stl','blk','tov'],psSh=(m,a,k)=>`<span class="ma">${m.toFixed(k)}/${a.toFixed(k)}</span><small>${a>0?Math.round(100*m/a)+'%':'–'}</small>`;
+function psAvg(l,G){const n=G.length;if(!n)return '';const m=k=>G.reduce((s,g)=>s+(+g[k]||0),0)/n,u=usPct(G);return `<tr class="av"><td>${l}</td><td>${m('min').toFixed(0)}</td><td>${psSh(m('fgm'),m('fga'),1)}</td><td>${psSh(m('tpm'),m('tpa'),1)}</td><td>${psSh(m('ftm'),m('fta'),1)}</td>${PSN.map(k=>`<td>${m(k).toFixed(1)}</td>`).join('')}<td>${u===null?'–':Math.round(u)}</td></tr>`}
 // ---------- Minuten-Trend und Ausfälle im NBA-Team (Boxscores: player_comp, recent_min, player_form; Verletzungsliste) ----------
 // Schnitt der letzten 7 Tage (ab 3 Spielen) gegen die Spiele davor (ab 8). Was von Anstiegen ab 4 Minuten bleibt, aus den Boxscores 2024-25 und 2025-26 (rund 300 Fälle pro Saison):
 // nächste 14 Tage im Schnitt 52-56 % des Anstiegs, neu in der Startelf 65-67 %. In der Hälfte der Fälle blieb weniger als die Hälfte.
@@ -2161,20 +2169,27 @@ function renderRise(){const g=id=>document.getElementById(id);if(g('v-spieler').
   const back=O.filter(soonBack),warn=back.length?`${back.map(o=>esc(o.n)).join(' und ')} ${back.length>1?'kommen':'kommt'} wohl in den nächsten 14 Tagen zurück, dann sinkt ${us?'seine Usage':'die Zahl seiner Minuten'} eher wieder.`:'';
   return `<div class="brow"><div><span class="nm">${esc(x.n)}</span><span class="sb">${esc(us?x.x.team:x.t.c.team)}</span><span class="gn">${us?`Usage ${p1(x.x.u14)} statt ${p1(x.x.uv)}`:`${sg(Math.round(x.t.now)-Math.round(x.t.before))} Min.: ${Math.round(x.t.now)} statt ${Math.round(x.t.before)}`}</span><span class="sb">${W.join(' ')}</span>${warn?`<span class="ot sb">${warn}</span>`:''}</div><div class="brt">${x.rk?`<span class="rk">${x.rk}</span><span class="sb">Rang 14 Tage</span>`:''}${ownPill(x)}</div></div>`}).join('')||`<p class="muted">${f==='me'?'Bei deinen Spielern':f==='free'?'Bei freien Spielern':'Im Moment'} steigt ${us?'die Usage':'die Zahl der Minuten'} gerade nirgends klar.</p>`;
  const b=g('risemore');b.hidden=L.length>=A.length;b.textContent=`Weitere anzeigen (${L.length} von ${A.length})`}
-function psDraw(){const {p,g,all}=PS,pl=g.filter(x=>x.min>0),v=V[p.n];let h=`<table><thead><tr><th></th>${PSH.map(k=>`<th>${k==='min'?'MIN':CL[k]}</th>`).join('')}</tr></thead><tbody>`;
- if(pl.length>5)h+=psAvg('Letzte 5',pl.slice(0,5));if(pl.length>10)h+=psAvg('Letzte 10',pl.slice(0,10));h+=psAvg(`Saison (${pl.length})`,pl);
- if(v?.proj)h+=psRow('Prognose',{...v.stN,min:PMN14[p.n]},'av pr');const ha=HT.s14?.R[nk(p.n)]?['14 T.',HT.s14.R[nk(p.n)]]:HT.ros?.R[nk(p.n)]?['Saison',HT.ros.R[nk(p.n)]]:null;if(ha)h+=psRow(`Hashtag ${ha[0]}`,{min:ha[1][2],...Object.fromEntries(SK.map((k,i)=>[k,ha[1][3+i]]))},'av');
+function psDraw(){const {p,g}=PS,pl=g.filter(x=>x.min>0),L=document.getElementById('pslog');if(!g.length){L.innerHTML='<p class="muted">Für ihn gibt es diese Saison noch keine Spiele.</p>';return}
+ let h=`<table><thead><tr><th></th><th>MIN</th><th>FG</th><th>${CL.tpm}</th><th>FT</th>${PSN.map(k=>`<th>${CL[k==='tov'?'to':k]}</th>`).join('')}<th>USG%</th></tr></thead><tbody>`;
+ if(pl.length>5)h+=psAvg('Letzte<small>5 Spiele</small>',pl.slice(0,5));if(pl.length>10)h+=psAvg('Letzte<small>10 Spiele</small>',pl.slice(0,10));h+=psAvg(`Saison<small>${pl.length} ${pl.length===1?'Spiel':'Spiele'}</small>`,pl);
  // verpasste Spiele am Stück zusammenfassen
- let shown=0,i=0;while(i<g.length&&(all||shown<10)){const x=g[i];
-  if(x.min>0){h+=`<tr><td><b>${dd(x.game_date)}</b> ${esc(x.opp)}</td><td>${Math.round(x.min)}</td><td>${x.fgm}/${x.fga}</td><td>${x.ftm}/${x.fta}</td>${['tpm','pts','reb','ast','stl','blk','tov'].map(k=>`<td>${x[k]??0}</td>`).join('')}</tr>`;shown++;i++;continue}
+ for(let i=0;i<g.length;i++){const x=g[i];
+  if(x.min>0){const u=usPct([x]);h+=`<tr><td><b>${dd(x.game_date)}</b><small>${esc(x.opp)}</small></td><td>${Math.round(x.min)}</td><td>${psSh(+x.fgm||0,+x.fga||0,0)}</td><td>${psSh(+x.tpm||0,+x.tpa||0,0)}</td><td>${psSh(+x.ftm||0,+x.fta||0,0)}</td>${PSN.map(k=>`<td>${x[k]??0}</td>`).join('')}<td>${u===null?'–':Math.round(u)}</td></tr>`;continue}
   let j=i;while(j+1<g.length&&!(g[j+1].min>0)&&psWhy(g[j+1].dnp)===psWhy(x.dnp))j++;const n=j-i+1;
-  h+=`<tr class="ms"><td colspan="11">${n>1?`<b>${dd(g[j].game_date)} bis ${dd(x.game_date)}</b> ${n} Spiele verpasst`:`<b>${dd(x.game_date)}</b> ${esc(x.opp)}, nicht gespielt`} (${psWhy(x.dnp)})</td></tr>`;i=j+1}
- document.getElementById('pslog').innerHTML=g.length?h+'</tbody></table>':'<p class="muted" style="padding:0 22px">Für ihn gibt es diese Saison noch keine Spiele.</p>';
- document.getElementById('psmore').hidden=i>=g.length}
-async function openStats(n){const p=BY[n];if(!p)return;const d=document.getElementById('pstats'),L=document.getElementById('pslog');PS={p,g:[],all:false};
+  h+=`<tr class="ms"><td colspan="12">${n>1?`<b>${dd(g[j].game_date)} bis ${dd(x.game_date)}</b> ${n} Spiele verpasst`:`<b>${dd(x.game_date)}</b> ${esc(x.opp)}, nicht gespielt`} (${psWhy(x.dnp)})</td></tr>`;i=j}
+ L.innerHTML=h+'</tbody></table><p class="muted">USG% (Usage) ist sein Anteil an den Abschlüssen des Teams, während er spielt. 20 % ist der Schnitt.</p>'}
+// Wichtigste Zahlen im Kopf: Ränge ab heute
+function psKey(p){const pu=isPunt(),n=nowRanks()[p.n],K=[[ros()[p.n],pu?'Rang für deinen Punt':'Rang Rest der Saison']];if(pu)K.push([ros9()[p.n],'Rang 9-Cat']);if(n&&stOf(p)!=='OFS')K.push([n.rk,'Rang nächste 14 Tage']);
+ document.getElementById('pskey').innerHTML=K.map(([v,l])=>`<div><b>${v??'–'}</b>${l}</div>`).join('')}
+// Prognose pro Spiel, dazu die eigene Hashtag-Tabelle (nur auf diesem Gerät)
+function psProj(p){const v=V[p.n],R=[],k=['fg','ft','tpm','pts','reb','ast','stl','blk','to'],row=(l,x)=>`<tr><td>${l}</td><td>${x.min===undefined?'–':x.min.toFixed(0)}</td>${k.map(c=>`<td>${c==='fg'||c==='ft'?(x[c+'a']>0?(100*x[c+'m']/x[c+'a']).toFixed(1):'–'):x[c]===undefined?'–':x[c].toFixed(1)}</td>`).join('')}</tr>`;
+ if(v?.stN)R.push(row('Unser Modell',{...v.stN,min:PMN14[p.n]}));for(const [q,l] of [['s14','Hashtag 14 Tage'],['ros','Hashtag Saison']]){const a=HT[q]?.R?.[nk(p.n)];if(a){R.push(row(l,{min:a[2],...Object.fromEntries(SK.map((c,i)=>[c,a[3+i]]))}));break}}
+ document.getElementById('psproj').innerHTML=R.length?`<h4>Prognose pro Spiel, nächste zwei Wochen</h4><div style="overflow-x:auto"><table class="rks"><thead><tr><th></th><th>MIN</th>${k.map(c=>`<th>${CL[c]}</th>`).join('')}</tr></thead><tbody>${R.join('')}</tbody></table></div>`:''}
+function psTab(k){document.getElementById('pslog').hidden=k!=='g';document.getElementById('psinf').hidden=k!=='i';for(const b of document.getElementById('pstab').children)b.setAttribute('aria-pressed',b.dataset.k===k)}
+async function openStats(n){const p=BY[n];if(!p)return;const d=document.getElementById('pstats'),L=document.getElementById('pslog');PS={p,g:[]};
  document.getElementById('pstitle').textContent=n;document.getElementById('psinfo').textContent=[team(p),posT(p),owner0(p)<0?'Free Agent':TEAMS[owner0(p)],playTxt(p),outTxt(p)].filter(Boolean).join(' · ');
- whyDraw(p);document.getElementById('psmore').hidden=true;L.innerHTML='<p class="muted" style="padding:0 22px">Spiele werden geladen …</p>';if(!d.open)d.showModal();d.scrollTop=0;
- try{const g=await psLoad(p);if(PS.p!==p)return;PS.g=g;psDraw()}catch(e){if(PS.p===p)L.innerHTML='<p class="muted" style="padding:0 22px">Die Spiele konnten nicht geladen werden. Prüf die Verbindung und tipp den Namen nochmals an.</p>'}}
+ psKey(p);whyDraw(p);psProj(p);psTab('g');L.innerHTML='<p class="muted">Spiele werden geladen …</p>';if(!d.open)d.showModal();L.scrollTop=L.scrollLeft=document.getElementById('psinf').scrollTop=0;
+ try{const g=await psLoad(p);if(PS.p!==p)return;PS.g=g;psDraw();try{await psUsage(g)}catch(e){}if(PS.p===p)psDraw()}catch(e){if(PS.p===p)L.innerHTML='<p class="muted">Die Spiele konnten nicht geladen werden. Prüf die Verbindung und tipp den Namen nochmals an.</p>'}}
 // Jeder ausgeschriebene Spielername auf der Seite wird antippbar, ausser in Knöpfen, Auswahllisten und Links
 function linkNames(){
  const rx=new RegExp('(?<![\\p{L}])('+BASE.map(p=>p.n).sort((a,b)=>b.length-a.length).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\p{L}])','gu'),skip='button,label,select,option,textarea,a,dialog,script,style,.pn';
@@ -2185,7 +2200,7 @@ function linkNames(){
  document.addEventListener('click',e=>{const b=e.target.closest?.('[data-pn]');if(b){e.preventDefault();openStats(b.dataset.pn)}});
  document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('span.pn')){e.preventDefault();openStats(e.target.dataset.pn)}});
  const d=document.getElementById('pstats');document.getElementById('psclose').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close()});
- document.getElementById('psmore').onclick=()=>{PS.all=true;psDraw()};document.getElementById('psedit').onclick=()=>{d.close();openEditor(PS.p.n);showEditor()}}
+ document.getElementById('pstab').onclick=e=>{const b=e.target.closest('button');if(b)psTab(b.dataset.k)};document.getElementById('psedit').onclick=()=>{d.close();openEditor(PS.p.n);showEditor()}}
 function openEditor(n){
  const p=BY[n];if(!p)return;const o=S.ov[n]||{};
  document.getElementById('ename').value=n;document.getElementById('eteam').value=team(p);document.getElementById('eowner').value=owner0(p);
