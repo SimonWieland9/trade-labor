@@ -182,7 +182,8 @@ button.sm{white-space:nowrap;min-height:38px;padding:5px 14px;font-size:14px}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.row>*{flex:1 1 150px}.row>button{flex:0 1 auto}
 .narrow{max-width:640px}
 @media(max-width:640px){.sdrow{display:grid;grid-template-columns:1fr 1fr}.sdrow select{width:100%;min-width:0}}
-.slt{display:grid;grid-template-columns:minmax(96px,1fr) 1fr 1fr;gap:8px 10px;align-items:center;max-width:480px;margin:12px 0}.slt input{width:100%;min-width:0}.slt b{font-size:14px;overflow-wrap:anywhere}
+.slt{display:grid;grid-template-columns:minmax(58px,.6fr) 1fr 1fr;gap:8px 10px;align-items:center}.slt input{width:100%;min-width:0;padding-inline:8px;text-align:center}.slt b{font-size:14px;overflow-wrap:anywhere;text-align:center}.slt .two2{display:grid;grid-template-columns:1fr auto 1fr;gap:4px;align-items:center}#livesum{font-weight:650}#livemsg:empty{display:none}#livemsg{color:var(--bad,#b3261e)}
+.livebtn{display:flex;justify-content:center;margin-top:14px}#hnow .livebtn button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff}
 .chk{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:500;color:var(--ink);margin:0;min-height:46px;border-bottom:1px solid var(--line)}
 .chk:last-child{border:0}.chk small{color:var(--mute);margin-left:auto;font-size:13.5px}
 .sl{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}.sl label{margin:0}.sl output{font-weight:700;color:var(--ink)}.sl input{grid-column:1/-1}
@@ -672,6 +673,14 @@ ul.tips li{break-inside:avoid;padding:0 0 18px;max-width:64ch}ul.tips li b:first
  <div id="pslog" tabindex="0" role="region" aria-label="Alle Spiele der Saison"></div>
  <div id="psinf" hidden><div id="pswhy"></div><div id="psproj"></div><div class="row"><button id="psedit" class="ghost sm" type="button">Spieler bearbeiten</button></div></div>
 </dialog>
+<dialog id="live" aria-labelledby="livetitle"><form class="edin" id="livef" novalidate>
+ <div class="head" style="align-items:center;flex-wrap:nowrap"><h3 id="livetitle" style="font-size:21px">Stand eintragen</h3><button id="liveclose" class="cls" type="button" aria-label="Schliessen">×</button></div>
+ <p class="muted" id="liveinfo"></p>
+ <div><label for="liveto">Gespielt bis und mit</label><select id="liveto"></select></div>
+ <div class="slt" id="livet"></div>
+ <p id="livesum" role="status"></p><p id="livemsg" role="alert"></p>
+ <div class="row"><button type="submit">Übernehmen</button><button type="button" class="ghost" id="livedel">Meinen Stand löschen</button></div>
+</form></dialog>
 <dialog id="editor" aria-labelledby="edtitle"><div class="edin">
  <div class="head" style="align-items:center;flex-wrap:nowrap"><h3 id="edtitle" style="font-size:21px">Spieler bearbeiten</h3><button id="edclose" class="cls" type="button" aria-label="Schliessen">×</button></div>
  <p class="muted" id="emsg"></p>
@@ -1089,7 +1098,7 @@ function liveT(st){if(!st)return null;const T=ZERO(),sp=(x)=>String(x||'0/0').sp
  const [fgm,fga]=sp(st['9004003']),[ftm,fta]=sp(st['9007006']);Object.assign(T,{fgm,fga,ftm,fta,tpm:+st['10']||0,pts:+st['12']||0,reb:+st['15']||0,ast:+st['16']||0,stl:+st['17']||0,blk:+st['18']||0,to:+st['19']||0});return T}
 // Stand von Team t in der laufenden Woche: Yahoo, eigene Eingabe (nur dein Matchup), sonst Schätzung aus den Boxscores. from = erster noch offener Tag
 function nowOf(i,t){const w=SWEEKS[i];if(!w||w.start>TODAY)return null;if(w.live){const T=liveT(w.live[TEAMS[t]]);return T&&{src:'yahoo',T,from:LIVEDAY}}
- const o=oppOf(i,ME),m=o>=0&&(t===ME||t===o)?sdLive(i,o):sdBox(w);return m&&{src:m.src,T:m.now(t),to:m.to,from:addD(m.to,1)}}
+ const o=oppOf(i,ME),m=o>=0&&(t===ME||t===o)?sdLive(i,o):sdBox(w);return m&&{src:m.src,own:m.own,T:m.now(t),to:m.to,from:addD(m.to,1)}}
 function weekCtx(i,t=ME){const w=SWEEKS[i],t0=nowOf(i,t)?.from||(w.live?LIVEDAY:TODAY),from=w.start<t0?t0:w.start;
  const dk=Object.keys(RD).filter(d=>d>=from&&d<=w.end).sort();
  return {dk,wk:()=>0,nW:1,plays:(p,di)=>(RD[dk[di]]||[]).includes(team(p)),
@@ -1205,7 +1214,7 @@ const verdict=x=>x>=.75?'<span class="pill good">sicher</span>':x>=.35?'<span cl
 // Anzeigetafel. on ist bereits escaped (oder eine Auswahl). now = [Kategorien du, Gegner] beim laufenden Stand
 function scoreBox(A,B,p,on,extra='',now=null){
  const E=CATS.reduce((a,c)=>a+p[c],0),P=pwin(p);
- return `<div class="score"><div class="t"><div><div class="tn">${esc(TEAMS[ME])}</div><div class="ts">${Math.round(A.g)} Einsätze${extra}</div></div><div class="sc">${now?`${now[0]}<s>:</s>${now[1]}<small>${seasonCalc()[0]?.now?.src==='box'?'Stand geschätzt':'Stand jetzt'}, Prognose ${f1(E)} : ${f1(9-E)}</small>`:`${f1(E)}<s>:</s>${f1(9-E)}<small>Kategorien erwartet</small>`}</div><div><div class="tn">${on}</div><div class="ts">${Math.round(B.g)} Einsätze${extra}</div></div></div><div class="wp"><i style="width:${P*100}%"></i><i></i></div><div class="wl"><span>${pc(P)} Siegchance</span><span>${pc(1-P)}</span></div></div>`}
+ return `<div class="score"><div class="t"><div><div class="tn">${esc(TEAMS[ME])}</div><div class="ts">${Math.round(A.g)} Einsätze${extra}</div></div><div class="sc">${now?`${now[0]}<s>:</s>${now[1]}<small>${(x=>x?.src==='box'?'Stand geschätzt':x?.own<x?.to?'Stand teils geschätzt':'Stand jetzt')(seasonCalc()[0]?.now)}, Prognose ${f1(E)} : ${f1(9-E)}</small>`:`${f1(E)}<s>:</s>${f1(9-E)}<small>Kategorien erwartet</small>`}</div><div><div class="tn">${on}</div><div class="ts">${Math.round(B.g)} Einsätze${extra}</div></div></div><div class="wp"><i style="width:${P*100}%"></i><i></i></div><div class="wl"><span>${pc(P)} Siegchance</span><span>${pc(1-P)}</span></div></div>`}
 // Eine Zeile pro Kategorie: dein Wert links, Gegner rechts. a0/b0 = Zwischenstand (klein darunter)
 const catRows=(A,B,p,a0,b0)=>CATS.map(c=>{const a=valS(A,c),b=valS(B,c),nw=T=>T?`<small>jetzt ${valN(T,c)}</small>`:'';return `<div class="duel"><b class="${p[c]<.5?'z':''}">${a}${nw(a0)}</b><div><div class="m"><strong>${CL[c]}</strong>${verdict(p[c])}<em>${pc(p[c])}</em></div>${bar(p[c])}</div><b class="${p[c]>=.5?'z':''}">${b}${nw(b0)}</b></div>`}).join('');
 const valN=(T,c)=>c==='fg'||c==='ft'?valS(T,c):Math.round(T[c]);
@@ -1762,13 +1771,13 @@ function renderStreaming(){
 // ---------- Streamer für einen Tag ----------
 // Frist: Adds gelten ab dem nächsten Spieltag, Yahoo schaltet um Mitternacht Pazifikzeit um
 function cutOf(d){let t=Date.parse(d+'T07:00:00Z');const h=x=>+new Date(x).toLocaleTimeString('en-GB',{hour:'2-digit',timeZone:'America/Los_Angeles'}).slice(0,2);if(h(t)===23)t+=36e5;const x=new Date(t);return `${wd(x.toLocaleDateString('sv-SE'))} ${dd(x.toLocaleDateString('sv-SE'))}, ${x.toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'})} Uhr`}
-const LKEY=[['fgm','FG Treffer'],['fga','FG Versuche'],['ftm','FT Treffer'],['fta','FT Versuche'],['tpm','3PM'],['pts','PTS'],['reb','REB'],['ast','AST'],['stl','STL'],['blk','BLK'],['to','TO']];
+const LKEY=[['FG',['fgm','fga']],['FT',['ftm','fta']],['3PM',['tpm']],['PTS',['pts']],['REB',['reb']],['AST',['ast']],['STL',['stl']],['BLK',['blk']],['TO',['to']]],LNAME={fgm:'FG Treffer',fga:'FG Versuche',ftm:'FT Treffer',fta:'FT Versuche'};
 const dayOpen=()=>!document.getElementById('v-streaming').hidden&&!document.getElementById('p-day').hidden;
 function sdDays(){const from=S.addlag!==0?addCut().from:TODAY,L=[];SWEEKS.slice(0,3).forEach((w,i)=>Object.keys(RD).filter(d=>d>=from&&d>=w.start&&d<=w.end&&RD[d].length).sort().forEach(d=>L.push({d,i})));return L}
-// Zwischenstand, bester zuerst: Yahoo, eigene Eingabe für genau diesen Gegner, Schätzung aus den Boxscores. to = letzter Tag, der darin schon zählt, now(t) = Stand von Team t
+// Zwischenstand, bester zuerst: Yahoo, eigene Eingabe für genau diesen Gegner (Tage danach aus den Boxscores dazu, own = letzter eingetragener Tag), Schätzung aus den Boxscores. to = letzter Tag, der darin schon zählt, now(t) = Stand von Team t
 function sdLive(i,o){const w=SWEEKS[i];if(w.start>TODAY)return null;
  if(o>=0){const L={[ME]:liveT(w.live?.[TEAMS[ME]]),[o]:liveT(w.live?.[TEAMS[o]])};if(L[ME]&&L[o])return {src:'yahoo',now:t=>L[t],to:addD(LIVEDAY,-1)};
-  const m=S.wlive?.[w.week];if(m&&m.o===o)return {src:'own',now:t=>({...ZERO(),...(t===ME?m.a:m.b)}),to:m.to};
+  const m=S.wlive?.[w.week];if(m&&m.o===o){const b=sdBox(w,m.to),own=t=>({...ZERO(),...(t===ME?m.a:m.b)});return {src:'own',own:m.to,now:t=>b?sumT(own(t),b.now(t)):own(t),to:b?b.to:m.to}}
   const y=window.YSTAND;if(y&&y.week===w.week&&y.t[ME]&&y.t[o]){const b=sdBox(w);if(!b||b.to<=y.to)return {src:'hand',now:t=>({...ZERO(),...y.t[t]}),to:y.to}}}
  return sdBox(w)}
 // Schätzung: echte Spielwerte der laufenden Woche für die beste Aufstellung aus dem heutigen Kader. Ein Tag zählt erst, wenn alle Boxscores da sind.
@@ -1779,9 +1788,27 @@ function sdLoad(){const w=SWEEKS[0];if(!w||w.start>=TODAY||!window.SBR||Date.now
  const q=o=>fetch(`${SBR.url}gamelogs?select=game_date,name,team,min,fgm,fga,ftm,fta,tpm,pts,reb,ast,stl,blk,tov&game_date=gte.${w.start}&order=game_date,game_id,player_id&limit=1000&offset=${o}`,{headers:SBR.h}).then(r=>{if(!r.ok)throw 0;return r.json()});
  (async()=>{const L=[];for(let o=0;;o+=1000){const x=await q(o);L.push(...x);if(x.length<1000)break}
   const D={};for(const g of L){const d=D[g.game_date]||={t:new Set(),p:{}};d.t.add(g.team);if(g.min>0)d.p[nk(g.name)]=g}const neu=!SDB||L.length!==SDBn;SDB=D;SDBn=L.length;if(neu)weekNew();renderDay()})().catch(()=>{SDBt=Date.now()-84e4})}
-function sdBox(w){if(!SDB)return null;const dk=[];for(const d of Object.keys(RD).filter(d=>d>=w.start&&d<=w.end).sort()){if(!SDB[d]||SDB[d].t.size<RD[d].length)break;dk.push(d)}if(!dk.length)return null;
+function sdBox(w,after=''){if(!SDB)return null;const dk=[];for(const d of Object.keys(RD).filter(d=>d>=w.start&&d<=w.end).sort()){if(!SDB[d]||SDB[d].t.size<RD[d].length)break;if(d>after)dk.push(d)}if(!dk.length)return null;
  const C={};return {src:'box',to:dk[dk.length-1],now:t=>C[t]||=dk.reduce((T,d)=>{const G=SDB[d].p,key=keyOf(t),pl=rosterAll(t).filter(p=>G[nk(p.n)]).sort((a,b)=>gD(b,d,key)-gD(a,d,key)),m=SL.map(()=>-1);
   pl.map((p,i)=>tryP(pl,i,m,{})).forEach((on,i)=>{if(!on)return;const g=G[nk(pl[i].n)];addTo(T,{fgm:+g.fgm,fga:+g.fga,ftm:+g.ftm,fta:+g.fta,tpm:+g.tpm,pts:+g.pts,reb:+g.reb,ast:+g.ast,stl:+g.stl,blk:+g.blk,to:+g.tov},1)});return T},ZERO())}}
+// Eigener Stand der laufenden Woche: ein Fenster für Startseite und Streaming. Vorausgefüllt mit dem, womit die Seite gerade rechnet.
+const canLive=()=>{const w=SWEEKS[0];return !!w&&w.start<=TODAY&&oppOf(0,ME)>=0&&sdLive(0,oppOf(0,ME))?.src!=='yahoo'};
+function openLive(){if(!canLive())return;const g=id=>document.getElementById(id),w=SWEEKS[0],o=oppOf(0,ME),lv=sdLive(0,o),mine=S.wlive?.[w.week]?.o===o,N={a:lv?.now(ME),b:lv?.now(o)};
+ const td=Object.keys(RD).filter(x=>x>=w.start&&x<=TODAY).sort(),def=lv?.to||[...td].reverse().find(x=>x<TODAY)||td[0];
+ g('livetitle').textContent=`Stand Woche ${w.week} eintragen`;
+ g('liveinfo').textContent=(lv?'Vorausgefüllt ist der Stand, mit dem die Seite gerade rechnet. Ändere, was in Yahoo anders ist.':'Tipp die Zahlen aus deinem Yahoo-Matchup ab.')+' Bei FG und FT zuerst Treffer, dann Versuche. Neue Spieltage kommen danach automatisch dazu.';
+ g('liveto').innerHTML=td.map(x=>`<option value="${x}"${x===def?' selected':''}>${wd(x)} ${dd(x)}${x===TODAY?' (nur wenn heute alles gespielt ist)':''}</option>`).join('');
+ const inp=(s,k,l)=>`<input type="number" inputmode="numeric" min="0" step="1" data-lv="${s}.${k}" aria-label="${LNAME[k]||l}, ${esc(TEAMS[s==='a'?ME:o])}" value="${N[s]?Math.round(N[s][k]):''}">`;
+ g('livet').innerHTML=`<span></span><b>${esc(TEAMS[ME])}</b><b>${esc(TEAMS[o])}</b>`+LKEY.map(([l,ks])=>`<strong>${l}</strong>${['a','b'].map(s=>ks[1]?`<div class="two2">${inp(s,ks[0],l)}<span>/</span>${inp(s,ks[1],l)}</div>`:inp(s,ks[0],l)).join('')}`).join('');
+ const read=()=>{const m={o,to:g('liveto').value,a:{},b:{}};let bad=!m.to;g('livet').querySelectorAll('[data-lv]').forEach(e=>{const [s,k]=e.dataset.lv.split('.'),v=+e.value;if(e.value===''||!(v>=0)||v%1)bad=true;m[s][k]=v});return bad?null:m};
+ const sum=()=>{const m=read(),x=m&&nowScore(m.a,m.b);g('livemsg').textContent='';g('livesum').textContent=x?`Mit diesen Zahlen steht es ${x[0]} : ${x[1]}${x[0]+x[1]<NC?`, ${NC-x[0]-x[1]} unentschieden`:''}. Das muss zu Yahoo passen.`:''};
+ g('livet').oninput=sum;sum();g('livedel').hidden=!mine;
+ const done=()=>{save();g('live').close();weekNew();renderDay();snap()};
+ g('livef').onsubmit=e=>{e.preventDefault();const m=read();if(!m){g('livemsg').textContent='Bitte alle Felder mit ganzen Zahlen ausfüllen, bei null eine 0.';return}
+  if(['a','b'].some(s=>m[s].fgm>m[s].fga||m[s].ftm>m[s].fta)){g('livemsg').textContent='Es können nicht mehr Treffer als Versuche sein.';return}
+  (S.wlive||={})[w.week]=m;done()};
+ g('livedel').onclick=()=>{delete S.wlive[w.week];done()};
+ g('live').showModal();g('live').scrollTop=0}
 // Beste Aufstellung an einem Tag (gleiche Regel wie lineup)
 function dayLine(ros,d,key){const pl=ros.filter(p=>(RD[d]||[]).includes(team(p))&&avDay(p,d)>0).sort((a,b)=>gD(b,d,key)-gD(a,d,key)),match=SL.map(()=>-1),on=[];pl.forEach((p,i)=>{if(tryP(pl,i,match,{}))on.push(p)});
  const T=ZERO();for(const p of on)addTo(T,stD(p,d),avDay(p,d));for(const [p,w] of benchIn(pl,match,p=>avDay(p,d)))addTo(T,stD(p,d),w);return {T,on,match}}
@@ -1814,14 +1841,9 @@ function renderDay(){
  const R=sdCalc(d,i,o,UI.skeep||1,drop),lv=R.lv,first=w.start>TODAY;
  // Zwischenstand
  g('slived').hidden=first;
- if(!first){g('slives').textContent=({yahoo:'Zwischenstand aus Yahoo ist eingerechnet',hand:`Yahoo-Stand bis und mit ${wd(lv?.to||d)} ${dd(lv?.to||d)} ist eingerechnet`,own:`Dein Zwischenstand bis ${wd(lv?.to||d)} ${dd(lv?.to||d)} ist eingerechnet`,box:`Zwischenstand bis ${wd(lv?.to||d)} ${dd(lv?.to||d)} ist geschätzt, echten Stand eintragen`})[lv?.src]||'Zwischenstand eintragen (macht es genauer)';
-  g('slivex').textContent=lv?.src==='yahoo'?`Stand ${window.KSTAND}.`:(lv?.src==='box'?'Geschätzt aus den echten Boxscores dieser Woche, mit der besten Aufstellung aus dem gespeicherten Kader. Gedroppte Streamer und Spieler auf der Bank können abweichen. ':'')+(o<0?'Für den echten Stand wähl zuerst oben deinen Gegner.':'Sobald Yahoo freigeschaltet ist, kommt der Stand automatisch. Bis dahin kannst du ihn aus dem Yahoo-Matchup abtippen.');
-  if(lv?.src==='yahoo'||o<0)g('slivef').innerHTML='';else{const m=S.wlive?.[w.week],ok=m&&m.o===o?m:null,td=Object.keys(RD).filter(x=>x>=w.start&&x<=TODAY).sort(),def=ok?.to||[...td].reverse().find(x=>x<TODAY)||td[0];
-   g('slivef').innerHTML=`<div class="narrow" style="max-width:300px"><label for="slto">Gespielt bis und mit</label><select id="slto">${td.map(x=>`<option value="${x}"${x===def?' selected':''}>${wd(x)} ${dd(x)}</option>`).join('')}</select></div><div class="slt"><span></span><b>${esc(TEAMS[ME])}</b><b>${esc(TEAMS[o])}</b>${LKEY.map(([k,l])=>`<span>${l}</span>${['a','b'].map(s=>`<input type="number" inputmode="numeric" min="0" data-sl="${s}.${k}" aria-label="${l}, ${esc(TEAMS[s==='a'?ME:o])}" value="${ok?ok[s][k]??'':''}">`).join('')}`).join('')}</div><div class="row"><button type="button" id="slsave">Übernehmen</button><button type="button" class="ghost" id="slclear"${ok?'':' hidden'}>Löschen</button></div><p class="muted" id="slmsg" role="status"></p>`;
-   g('slsave').onclick=()=>{const m={o,to:g('slto').value,a:{},b:{}};let bad=!m.to;g('slivef').querySelectorAll('[data-sl]').forEach(e=>{const [s,k]=e.dataset.sl.split('.');if(e.value===''||!(+e.value>=0))bad=true;m[s][k]=+e.value});
-    if(bad){g('slmsg').textContent='Bitte alle Felder ausfüllen, bei null eine 0.';return}if(['a','b'].some(s=>m[s].fgm>m[s].fga||m[s].ftm>m[s].fta)){g('slmsg').textContent='Es können nicht mehr Treffer als Versuche sein.';return}
-    (S.wlive||={})[w.week]=m;save();weekNew();renderDay();snap()};
-   g('slclear').onclick=()=>{delete S.wlive[w.week];save();weekNew();renderDay();snap()}}}
+ if(!first){g('slives').textContent=({yahoo:'Zwischenstand aus Yahoo ist eingerechnet',hand:`Yahoo-Stand bis und mit ${wd(lv?.to||d)} ${dd(lv?.to||d)} ist eingerechnet`,own:`Dein Zwischenstand bis ${wd(lv?.own||d)} ${dd(lv?.own||d)} ist eingerechnet${lv?.own<lv?.to?', die Tage danach geschätzt':''}`,box:`Zwischenstand bis ${wd(lv?.to||d)} ${dd(lv?.to||d)} ist geschätzt, echten Stand eintragen`})[lv?.src]||'Zwischenstand eintragen (macht es genauer)';
+  g('slivex').textContent=lv?.src==='yahoo'?`Stand ${window.KSTAND}.`:(lv?.src==='box'?'Geschätzt aus den echten Boxscores dieser Woche, mit der besten Aufstellung aus dem gespeicherten Kader. Gedroppte Streamer und Spieler auf der Bank können abweichen. ':'')+(o<0?'Für den echten Stand wähl zuerst oben deinen Gegner.':'Sobald Yahoo freigeschaltet ist, kommt der Stand automatisch. Bis dahin kannst du ihn hier oder auf der Startseite eintragen.');
+  g('slivef').innerHTML=i===0&&canLive()?'<button type="button" class="ghost" data-live>Stand eintragen</button>':''}
  const pt=x=>{const r=Math.round(x*1000)/10||0;return `<span class="delta ${r>0?'pos':r<0?'neg':''}">${r>0?'+':r<0?'−':'±'}${Math.abs(r).toFixed(1).replace('.',',')} Pkt.</span>`};
  const cats=(x,s)=>CATS.filter(c=>s*Math.round(x.dc[c]*100)>0).sort((a,b)=>s*(x.dc[b]-x.dc[a])).map(c=>`${CL[c]} ${s>0?'+':'−'}${Math.abs(Math.round(x.dc[c]*100))}`).join(', ');
  const b=R.res[0],free=SL.filter((_,k)=>R.day.match[k]<0).map(x=>x==='UT'?'Util':x),n=R.opp.length;
@@ -1937,9 +1959,9 @@ function renderNow(){
  const g=id=>document.getElementById(id);
  if(!SWEEKS.length){document.querySelector('.hseg').hidden=true;TL_PANE('p-po');return}
  const R=seasonCalc(),r=R[0],w=r.w,started=w.start<=TODAY,o=oppOf(0,ME),A=r.T[ME],B=o>=0?r.T[o]:avgOpp(R,0),p=probs(A,B,zF(w.start));
- const a0=nowT(A),b0=o>=0?nowT(B):null,live=!!(a0&&b0),part=!r.live&&!r.now&&w.start<TODAY,on=w.pairs?esc(o>=0?TEAMS[o]:'spielfrei'):oppSelect(0,o),bis=r.now?.to?`${wd(r.now.to)} ${dd(r.now.to)}`:'',nt=r.now?.src==='box'?`Prognose bis Ende Woche, darunter der Zwischenstand bis ${bis}, geschätzt aus den Boxscores. Den echten Stand kannst du unter Streaming, „Finden“ eintragen.`:r.now?.src==='own'?`Prognose bis Ende Woche, darunter dein eingetragener Zwischenstand bis ${bis}.`:r.now?.src==='hand'?`Prognose bis Ende Woche, darunter der Yahoo-Stand bis und mit ${bis}.`:'Prognose bis Ende Woche, darunter der Zwischenstand.';
- g('hnow').innerHTML=`<div class="wkh"><h1>${started?'':'Nächstes Matchup, '}Woche ${w.week}</h1><span>${dd(w.start)}–${dd(w.end)}${r.live?' <span class="pill mid">läuft</span>':''}</span></div>${scoreBox(A,B,p,on,r.live||r.now||part?' offen':'',live?nowScore(a0,b0):null)}`;
- g('nownote').textContent=(live?nt:part?'Prognose nur für die restlichen Tage. Der Zwischenstand kommt, sobald Yahoo freigeschaltet ist.':'Prognose für die ganze Woche.')+(o>=0?'':' Ohne Gegner rechnet die Seite mit dem Liga-Schnitt.');
+ const a0=nowT(A),b0=o>=0?nowT(B):null,live=!!(a0&&b0),part=!r.live&&!r.now&&w.start<TODAY,on=w.pairs?esc(o>=0?TEAMS[o]:'spielfrei'):oppSelect(0,o),bis=r.now?.to?`${wd(r.now.to)} ${dd(r.now.to)}`:'',nt=r.now?.src==='box'?`Prognose bis Ende Woche, darunter der Zwischenstand bis ${bis}, geschätzt aus den Boxscores. Den echten Stand kannst du oben eintragen.`:r.now?.src==='own'?`Prognose bis Ende Woche, darunter dein eingetragener Zwischenstand bis ${wd(r.now.own)} ${dd(r.now.own)}${r.now.own<r.now.to?`, die Tage bis ${bis} aus den Boxscores dazu geschätzt.`:''}`:r.now?.src==='hand'?`Prognose bis Ende Woche, darunter der Yahoo-Stand bis und mit ${bis}.`:'Prognose bis Ende Woche, darunter der Zwischenstand.';
+ g('hnow').innerHTML=`<div class="wkh"><h1>${started?'':'Nächstes Matchup, '}Woche ${w.week}</h1><span>${dd(w.start)}–${dd(w.end)}${r.live?' <span class="pill mid">läuft</span>':''}</span></div>${scoreBox(A,B,p,on,r.live||r.now||part?' offen':'',live?nowScore(a0,b0):null)}${canLive()?`<div class="livebtn"><button type="button" data-live>${r.now?.src==='own'?'Stand ändern':'Stand eintragen'}</button></div>`:''}`;
+ g('nownote').textContent=(live?nt:part?'Prognose nur für die restlichen Tage, noch ohne Zwischenstand.'+(o>=0?' Du kannst ihn oben eintragen.':' Wähl oben deinen Gegner, dann kannst du ihn eintragen.'):'Prognose für die ganze Woche.')+(o>=0?'':' Ohne Gegner rechnet die Seite mit dem Liga-Schnitt.');
  g('nowcats').innerHTML=catRows(A,B,p,live?a0:null,live?b0:null);
  const sg=streamGain(r,B,p),D=sg?.d<=0?{...r.D[ME],L:sg.L,st:null}:r.D[ME],X=D.X,od=o>=0?r.D[o]:null,cnt=(Z,di)=>plays10(Z.L.days[di].on.length,Z.st,di);
  g('nowdays').innerHTML=X.dk.map((d,di)=>{if(d<TODAY)return '';const own=D.L.days[di].on.length,act=cnt(D,di),n=(RD[d]||[]).length/2,st=(D.st?.plans||[]).map(pl=>pl[di]).filter(x=>x&&(x.plays||x.add)).map(x=>esc(x.p.n)+(x.add?(x.plays?' holen':' holen, spielt ab morgen'):''));
@@ -2289,6 +2311,7 @@ function linkNames(){
  new MutationObserver(ms=>{for(const m of ms)for(const x of m.addedNodes)if(x.isConnected&&x.nodeType===1&&!x.classList.contains('pn'))walk(x);else if(x.isConnected&&x.nodeType===3&&x.data.includes(' ')&&x.parentElement&&!x.parentElement.querySelector(':scope>.pn'))walk(x.parentElement)}).observe(root,{childList:true,subtree:true});
  document.addEventListener('click',e=>{const b=e.target.closest?.('[data-pn]');if(b){e.preventDefault();openStats(b.dataset.pn)}});
  document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('span.pn')){e.preventDefault();openStats(e.target.dataset.pn)}});
+ const lvd=document.getElementById('live');document.getElementById('liveclose').onclick=()=>lvd.close();lvd.addEventListener('click',e=>{if(e.target===lvd)lvd.close()});document.addEventListener('click',e=>{if(e.target.closest?.('[data-live]'))openLive()});
  const d=document.getElementById('pstats');document.getElementById('psclose').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close()});
  document.getElementById('pstab').onclick=e=>{const b=e.target.closest('button');if(b)psTab(b.dataset.k)};document.getElementById('psedit').onclick=()=>{d.close();openEditor(PS.p.n);showEditor()}}
 function openEditor(n){
